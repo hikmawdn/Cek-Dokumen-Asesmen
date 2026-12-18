@@ -35,8 +35,9 @@ button{cursor:pointer}
 .movednote{margin:8px 0 0;padding:10px 14px;border-radius:12px;background:var(--warnbg);color:var(--warn);font-size:14px;max-width:760px}
 .movednote a{color:inherit;font-weight:700}
 body.moved #bUp{opacity:.45}
-.hback{border:0;background:none;padding:0;min-height:32px;font:inherit;font-weight:700;color:var(--ink);cursor:pointer;margin-right:10px}
-.hback:hover{text-decoration:underline}
+.seg button:focus{outline:none}.seg button:focus-visible{outline:2px solid var(--ink);outline-offset:-4px}
+.hback{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid var(--line);border-radius:50%;background:var(--bg);color:var(--ink);cursor:pointer;margin-right:10px;vertical-align:middle;padding:0}
+.hback:hover{background:var(--card);border-color:var(--ink)}
 body.home #whoLine,body.home .hback,body.home #mDl,body.home #bRenum,body.ro #bRenum,body.home #bRenumU,body.ro #bRenumU,body.home .stats,body.home .work,body.home .rekap{display:none!important}
 body:not(.home) #home{display:none}
 #home{max-width:1240px;margin:auto;padding:4px clamp(16px,4vw,40px) 24px}
@@ -95,7 +96,7 @@ body.home:not(.hsum) #hSum,body.home.hsum #hListW{display:none}
 </style>
 <header class="top">
   <div>
-    <p class="eb"><button type="button" id="bHome" class="hback">← Daftar isi</button><span class="ebt">Cek dokumen asesmen</span></p>
+    <p class="eb"><button type="button" id="bHome" class="hback" aria-label="Kembali ke daftar isi" title="Kembali ke daftar isi"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="ebt">Cek dokumen asesmen</span></p>
     <h1 id="hT">Belum ada kegiatan</h1>
     <p class="bt" id="hB"></p>
     <p id="conn">Menghubungkan penyimpanan…</p>
@@ -164,6 +165,7 @@ body.rk .work{display:none}body:not(.rk) .rekap{display:none}
 .ronote{margin:2px 0 8px;padding:8px 12px;border-radius:10px;background:var(--warnbg);color:var(--warn);font-size:14px;font-weight:600}
 #mSet.ro .hd{pointer-events:none;opacity:.35}
 .dhead{display:flex;gap:8px;align-items:center}.dhead .nmIn{flex:1}
+#dNama,#dAs{text-transform:uppercase}
 .dinfo{margin:4px 0 6px;border:1px solid var(--line);border-radius:12px;padding:0 12px}
 .dinfo summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px}
 .dinfo summary .ds{color:var(--mute);font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -248,7 +250,7 @@ details.ksec .kt{padding-top:0}
   <div class="seg" id="hTabs" style="margin:0 0 16px"><button type="button" data-ht="sum" class="on">Home</button><button type="button" data-ht="list">Daftar kegiatan</button></div>
   <div id="hSum"></div>
   <div id="hListW">
-  <div class="htools"><input id="hq" type="search" placeholder="Cari kegiatan, batch, atau skema" aria-label="Cari kegiatan"><select id="hYear" class="btn" aria-label="Filter tahun" style="min-height:44px"><option value="">Semua tahun</option></select><div class="seg" id="hSeg"><button type="button" data-hv="aktif" class="on">Aktif</button><button type="button" data-hv="arsip">Arsip</button><button type="button" data-hv="semua">Semua</button></div></div>
+  <div class="htools"><input id="hq" type="search" placeholder="Cari kegiatan, batch, atau skema" aria-label="Cari kegiatan"><select id="hYear" class="btn" aria-label="Filter tahun" style="min-height:44px"><option value="">Semua tahun</option></select><div class="seg" id="hSeg"><button type="button" data-hv="aktif" class="on">Aktif</button><button type="button" data-hv="arsip">Selesai</button><button type="button" data-hv="semua">Semua</button></div></div>
   <div id="hList"></div>
   </div>
 </section>
@@ -263,6 +265,8 @@ details.ksec .kt{padding-top:0}
         <option value="tidak">Tidak lengkap</option>
         <option value="proses">Belum selesai</option>
         <option value="noscan">Belum discan</option>
+        <option value="scanL">Sudah discan, ada link</option>
+        <option value="scanN">Sudah discan, belum ada link</option>
         <option value="lengkap">Lengkap</option>
         <option value="hK">Hasil K</option>
         <option value="hBK">Hasil BK</option>
@@ -358,7 +362,7 @@ dialog::backdrop{background:rgba(16,20,24,.55)}
 .foot{max-width:1240px;margin:8px auto 0;padding:18px clamp(16px,4vw,40px) 28px;border-top:1px solid var(--line);color:var(--mute);font-size:13px;line-height:1.6;text-align:center}
 .foot b{color:var(--ink);font-weight:600}
 </style>
-<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Versi 20261218.1752</span></footer>
+<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Versi 20261218.1824</span></footer>
 <script>document.getElementById('fYear').textContent = new Date().getFullYear();</script>
 
 <dialog id="mUp"><div class="mb">
@@ -408,7 +412,7 @@ dialog::backdrop{background:rgba(16,20,24,.55)}
 
 <dialog id="mSet" class="wide"><div class="mb">
   <h3>Pengaturan</h3>
-  <p class="ronote" id="sRo" hidden>Batch ini diarsipkan. Semua pengaturan dikunci; klik <b>Keluarkan dari arsip</b> di bawah untuk mengubahnya.</p>
+  <p class="ronote" id="sRo" hidden>Batch ini sudah selesai. Semua pengaturan dikunci; klik <b>Buka kembali</b> di bawah untuk mengubahnya.</p>
   <div class="seg" id="sNav" role="tablist" style="margin:4px 0 6px"><button type="button" data-ssec="b" class="on">Batch ini</button><button type="button" data-ssec="d">Dokumen</button><button type="button" data-ssec="s">Skema &amp; MAPA</button></div>
   <section data-ssec="b">
   <h4>Pemeriksa</h4>
@@ -461,7 +465,7 @@ dialog::backdrop{background:rgba(16,20,24,.55)}
   <button type="button" class="lnk" id="fAdd">+ Tambah dokumen</button>
   </section>
   <div class="mact">
-    <button type="button" class="btn" id="bArsip">Arsipkan batch ini</button>
+    <button type="button" class="btn" id="bArsip">Tandai batch selesai</button>
     <button type="button" class="btn dng" id="bDelBatch">Hapus batch ini</button>
     <span class="sp"></span>
     <button type="button" class="btn" data-close>Batal</button>
@@ -637,8 +641,10 @@ const batchMet = bid => { const b = B.get(bid); if (b?.metode) return b.metode; 
 // versi claude.ai sudah tidak dipakai: aplikasi pindah ke GitHub + Google Sheets
 const MOVED_URL = 'https://hikmawdn.github.io/Cek-Dokumen-Asesmen/', MOVED = MODE === 'online';
 const isRO = (bid = homeV ? '' : cur) => MOVED || !!B.get(bid)?.arsip;
-const RO_MSG = MOVED ? 'Versi ini sudah tidak dipakai dan hanya bisa dilihat. Silakan bekerja di ' + MOVED_URL : 'Batch ini diarsipkan dan hanya bisa dilihat. Keluarkan dari arsip lewat ⋯ → Pengaturan untuk mengubahnya.';
+const RO_MSG = MOVED ? 'Versi ini sudah tidak dipakai dan hanya bisa dilihat. Silakan bekerja di ' + MOVED_URL : 'Batch ini sudah selesai dan hanya bisa dilihat. Buka kembali lewat ⋯ → Pengaturan untuk mengubahnya.';
 // tahun batch: isian sendiri, atau tahun saat batch diupload
+// nama asesi & asesor selalu huruf kapital
+const UP = v => String(v ?? '').trim().replace(/\s+/g, ' ').toLocaleUpperCase('id-ID');
 const bYear = b => String(b?.tahun || (b?.created ? new Date(b.created).getFullYear() : '') || '');
 const bl = b => !b ? '' : b.kegiatan ? b.kegiatan + (b.batch ? ' – ' + b.batch : '') : (b.name || '');
 const kegs = () => [...new Set([...B.values()].map(b => b.kegiatan).filter(Boolean))].sort();
@@ -961,8 +967,8 @@ function renderBatches() {
   const showA = showArsip || !!B.get(cur)?.arsip;
   let h = act.map(opt).join('');
   if (arc.length) h += showA
-    ? `<optgroup label="Arsip (${arc.length})">${arc.map(opt).join('')}</optgroup>` + (B.get(cur)?.arsip ? '' : '<option value="__hide">Sembunyikan batch arsip</option>')
-    : `<option value="__show">Lihat batch arsip (${arc.length})…</option>`;
+    ? `<optgroup label="Selesai (${arc.length})">${arc.map(opt).join('')}</optgroup>` + (B.get(cur)?.arsip ? '' : '<option value="__hide">Sembunyikan batch selesai</option>')
+    : `<option value="__show">Lihat batch selesai (${arc.length})…</option>`;
   $('batch').innerHTML = bs.length ? h : '<option value="">Belum ada batch</option>';
   $('batch').disabled = !bs.length;
   const cb = B.get(cur);
@@ -973,7 +979,7 @@ function renderBatches() {
     return;
   }
   $('hT').textContent = cb ? (cb.kegiatan || cb.name || 'Tanpa nama kegiatan') : 'Belum ada kegiatan';
-  $('hB').textContent = [cb?.kegiatan && cb.batch ? cb.batch : '', cb ? bYear(cb) : '', cb ? MET[batchMet(cur)] || 'Metode belum dipilih' : '', cb?.arsip ? 'Diarsipkan' : ''].filter(Boolean).join(' · ');
+  $('hB').textContent = [cb?.kegiatan && cb.batch ? cb.batch : '', cb ? bYear(cb) : '', cb ? MET[batchMet(cur)] || 'Metode belum dipilih' : '', cb?.arsip ? 'Selesai' : ''].filter(Boolean).join(' · ');
 }
 /* ---------- daftar isi kegiatan ---------- */
 let hFilt = { q: '', v: 'aktif', y: '' }; const hOpen = new Set(); // kegiatan yang sedang dibuka
@@ -992,11 +998,11 @@ function renderHome() {
   if (hFilt.y && !ys.includes(hFilt.y)) hFilt.y = '';
   hy.innerHTML = '<option value="">Semua tahun</option>' + ys.map(y => `<option${y === hFilt.y ? ' selected' : ''}>${y}</option>`).join(''); hy.hidden = ys.length < 2 && !hFilt.y;
   const nArs = [...B.values()].filter(b => b.arsip).length;
-  $('hSeg').querySelector('[data-hv=arsip]').textContent = nArs ? `Arsip (${nArs})` : 'Arsip';
+  $('hSeg').querySelector('[data-hv=arsip]').textContent = nArs ? `Selesai (${nArs})` : 'Selesai';
   $('hSeg').querySelectorAll('[data-hv]').forEach(b => b.classList.toggle('on', b.dataset.hv === hFilt.v));
   const L = $('hList');
   if (!B.size) { L.innerHTML = '<div class="empty"><b>Belum ada kegiatan</b>Klik Upload Excel untuk memasukkan daftar asesi dan asesor batch pertama.</div>'; return; }
-  if (!bs.length) { L.innerHTML = `<div class="empty">${q ? 'Tidak ada kegiatan yang cocok dengan pencarian.' : hFilt.v === 'arsip' ? 'Belum ada batch yang diarsipkan.' : 'Semua batch sudah diarsipkan. Lihat di Arsip.'}</div>`; return; }
+  if (!bs.length) { L.innerHTML = `<div class="empty">${q ? 'Tidak ada kegiatan yang cocok dengan pencarian.' : hFilt.v === 'arsip' ? 'Belum ada batch yang ditandai selesai.' : 'Semua batch sudah selesai. Lihat di tab Selesai.'}</div>`; return; }
   const g = new Map();
   for (const [id, b] of bs) { const k = (b.kegiatan || b.name || 'Tanpa nama kegiatan').trim(); if (!g.has(k)) g.set(k, []); g.get(k).push([id, b]); }
   // urut nama (angka dibaca sebagai angka: Batch 2 sebelum Batch 10)
@@ -1007,7 +1013,7 @@ function renderHome() {
     return `<details class="keg" data-k="${esc(k)}"${hOpen.has(k) || q ? ' open' : ''}><summary class="kgh"><b>${esc(k)}</b><span class="m">${xs.length} batch · ${n} asesi</span><span class="sp"></span><span class="kbar" title="${l} lengkap · ${t} tidak lengkap · ${n - l - t} belum selesai"><span class="hbar"><i style="width:${l / w * 100}%"></i><i style="width:${t / w * 100}%"></i></span><span class="m">${l}/${n} lengkap</span></span></summary>`
       + xs.map(([id, b], i) => { const x = sm[i], w = x.n || 1, m = batchMet(id);
         const parts = [x.l && x.l + ' lengkap', x.t && x.t + ' tidak', x.p && x.p + ' belum'].filter(Boolean).join(' · ') || 'Belum ada asesi';
-        return `<button type="button" class="hbt${b.arsip ? ' ar' : ''}" data-hb="${esc(id)}"><div><div class="nm">${esc(b.batch || (b.kegiatan ? 'Tanpa nama batch' : b.name) || 'Batch')}${bYear(b) ? ` <span style="font-weight:600;color:var(--mute)">· ${bYear(b)}</span>` : ''}${b.arsip ? ' <span style="font-weight:600;color:var(--mute);font-size:13px">· Diarsipkan</span>' : ''}</div><div class="sk">${esc(b.skema || 'Skema belum diisi')}</div></div>
+        return `<button type="button" class="hbt${b.arsip ? ' ar' : ''}" data-hb="${esc(id)}"><div><div class="nm">${esc(b.batch || (b.kegiatan ? 'Tanpa nama batch' : b.name) || 'Batch')}${bYear(b) ? ` <span style="font-weight:600;color:var(--mute)">· ${bYear(b)}</span>` : ''}${b.arsip ? ' <span style="font-weight:600;color:var(--mute);font-size:13px">· Selesai</span>' : ''}</div><div class="sk">${esc(b.skema || 'Skema belum diisi')}</div></div>
           <span class="tag">${esc(MET[m] || 'Metode belum dipilih')}</span><span class="num">${x.n} asesi</span>
           <div class="pg"><div class="hbar"><i style="width:${x.l / w * 100}%"></i><i style="width:${x.t / w * 100}%"></i></div><span>${parts}</span></div>
           <span class="chip c-${x.st[0]}">${x.st[1]}</span><span class="go">›</span></button>`; }).join('') + '</details>';
@@ -1025,7 +1031,7 @@ function renderSum() {
   const k = s => xs.filter(a => cs.get(a.id).s === s);
   const L = k('lengkap').length, T = k('tidak'), P = k('proses'), sc = xs.filter(a => a.scan).length, n = xs.length || 1;
   const pb = new Set(P.map(a => a.b)).size;
-  if (!xs.length) { $('hSum').innerHTML = `<div class="empty"><b>Belum ada data</b>${B.size ? 'Semua batch sudah diarsipkan. Lihat di Daftar kegiatan → Arsip.' : 'Klik Upload Excel untuk memasukkan batch pertama.'}</div>`; return; }
+  if (!xs.length) { $('hSum').innerHTML = `<div class="empty"><b>Belum ada data</b>${B.size ? 'Semua batch sudah selesai. Lihat di Daftar kegiatan → Selesai.' : 'Klik Upload Excel untuk memasukkan batch pertama.'}</div>`; return; }
   // dokumen paling sering tidak lengkap
   const dc = new Map();
   for (const a of xs) for (const f of reqAll(a)) if (a.st?.[f.id] === 'T') dc.set(f.code, (dc.get(f.code) || 0) + 1);
@@ -1124,7 +1130,7 @@ function render() {
   $('fSt').value = filt.st;
 
   const q = filt.q.toLowerCase();
-  const vis = all.filter(a => (!q || String(a.nama).toLowerCase().includes(q)) && (!filt.as || a.asesor === filt.as) && (!filt.st || (filt.st === 'noscan' ? !a.scan : filt.st === 'hK' ? a.hasil === 'K' : filt.st === 'hBK' ? a.hasil === 'BK' : filt.st === 'h0' ? !a.hasil : cs.get(a.id).s === filt.st)));
+  const vis = all.filter(a => (!q || String(a.nama).toLowerCase().includes(q)) && (!filt.as || a.asesor === filt.as) && (!filt.st || (filt.st === 'noscan' ? !a.scan : filt.st === 'scanL' ? a.scan && !!(a.link || '').trim() : filt.st === 'scanN' ? a.scan && !(a.link || '').trim() : filt.st === 'hK' ? a.hasil === 'K' : filt.st === 'hBK' ? a.hasil === 'BK' : filt.st === 'h0' ? !a.hasil : cs.get(a.id).s === filt.st)));
   if (filt.sort === 'az') vis.sort((x, y) => String(x.nama || '').localeCompare(String(y.nama || ''), 'id', { sensitivity: 'base' }));
   const L = $('list');
   if (!all.length) L.innerHTML = '<div class="empty"><b>Belum ada data</b>Klik Upload Excel untuk memasukkan daftar asesi dan asesor.</div>';
@@ -1201,7 +1207,7 @@ function renderDet() {
   if (isRO(a.b)) {
     D.querySelectorAll('input, textarea, .tg button, .opt button, [data-ktall], #dAll, #dDel').forEach(el => { el.disabled = true; });
     $('dDel')?.remove(); $('dAll')?.closest('.dact')?.remove();
-    if (!$('roNote')) D.querySelector('.dhead')?.insertAdjacentHTML('afterend', '<p class="ronote" id="roNote">Batch diarsipkan: data hanya bisa dilihat dan diunduh.</p>');
+    if (!$('roNote')) D.querySelector('.dhead')?.insertAdjacentHTML('afterend', '<p class="ronote" id="roNote">Batch sudah selesai: data hanya bisa dilihat dan diunduh.</p>');
   }
   $('dProg').innerHTML = a.metode
     ? `<span class="chip c-${c.s}">${SL[c.s]}</span> &nbsp;${c.d} lengkap${c.p ? ' (' + c.p + ' sudah diperbaiki)' : ''} · ${c.t} tidak lengkap · ${c.b} belum dicek, dari ${c.n} dokumen (${c.w} wajib${c.ou ? ' + ' + c.ou + ' opsional' : ''})`
@@ -1316,9 +1322,9 @@ $('det').addEventListener('input', e => {
   pend[k] = setTimeout(() => { delete pend[k]; patchAsesi(id, { nt: { [fid]: ta.value } }); }, 700);
 });
 $('det').addEventListener('change', e => {
-  if (e.target.id === 'dAs' && sel) patchAsesi(sel, { asesor: e.target.value.trim() });
+  if (e.target.id === 'dAs' && sel) { const v = UP(e.target.value); e.target.value = v; patchAsesi(sel, { asesor: v }); }
   if (e.target.id === 'dScan' && sel) { patchAsesi(sel, { scan: e.target.checked }); const a = A.get(sel); $('dLinkW').hidden = !e.target.checked && !a?.link; if (e.target.checked && !a?.link) $('dLink').focus(); }
-  if (e.target.id === 'dNama' && sel) { const v = e.target.value.trim(); if (v) patchAsesi(sel, { nama: v }); else e.target.value = A.get(sel)?.nama || ''; }
+  if (e.target.id === 'dNama' && sel) { const v = UP(e.target.value); if (v) { e.target.value = v; patchAsesi(sel, { nama: v }); } else e.target.value = A.get(sel)?.nama || ''; }
   if (e.target.id === 'dNoIn' && sel) { const v = e.target.value.trim(); patchAsesi(sel, { no: Number(v) || v }); }
   if (e.target.id === 'dLink' && sel) {
     let v = e.target.value.trim();
@@ -1499,7 +1505,7 @@ function parse(buf) {
         const no = ino >= 0 && String(row[ino]).trim() !== '' ? row[ino] : out.length + 1;
         const lv = il >= 0 ? String(row[il] ?? '').trim() : '';
         const sv = isc >= 0 ? String(row[isc] ?? '').trim().toLowerCase() : '';
-        out.push({ scan: !!sv && !/^(0|tidak|belum|no|false|-|x)$/.test(sv), link: /^https?:\/\//i.test(lv) ? lv.replace(/^http:/i, 'https:') : '', no: Number(no) || no, nama, asesor: String(row[ia] ?? '').trim(), metode: /non/.test(mm) ? 'NBP' : /berpengalaman|^bp$/.test(mm) ? 'BP' : '' });
+        out.push({ scan: !!sv && !/^(0|tidak|belum|no|false|-|x)$/.test(sv), link: /^https?:\/\//i.test(lv) ? lv.replace(/^http:/i, 'https:') : '', no: Number(no) || no, nama: UP(nama), asesor: UP(row[ia]), metode: /non/.test(mm) ? 'NBP' : /berpengalaman|^bp$/.test(mm) ? 'BP' : '' });
       }
       const mset = [...new Set(out.map(x => x.metode).filter(Boolean))];
       return { sheet: sn, rows: out, hasMet: im >= 0, met: mset.length === 1 ? mset[0] : '', mixed: mset.length > 1 };
@@ -1637,7 +1643,7 @@ function drawDraft() {
 $('bSet').addEventListener('click', () => {
   draft = forms.map(f => ({ ...f })); drawDraft();
   $('bDelBatch').hidden = !cur || homeV;
-  $('bArsip').hidden = !cur || homeV; $('bArsip').textContent = B.get(cur)?.arsip ? 'Keluarkan dari arsip' : 'Arsipkan batch ini';
+  $('bArsip').hidden = !cur || homeV; $('bArsip').textContent = B.get(cur)?.arsip ? 'Buka kembali batch ini' : 'Tandai batch selesai';
   $('sNama').value = myName;
   $('sNamaHint').textContent = MODE === 'online' ? 'Di versi online, nama akun Claude dipakai otomatis. Isi ini untuk pemeriksa yang namanya tidak tampil.' : 'Nama ini disimpan di browser ini dan dicatat setiap kali Anda mengubah centang.';
   const cb = homeV ? null : B.get(cur); $('sInfo').hidden = !cb;
@@ -1852,7 +1858,7 @@ $('bArsip').addEventListener('click', () => {
   B.set(bid, { ...b, arsip: v }); $('mSet').close();
   queue('batches/' + bid, () => db.doc('batches/' + bid).update({ arsip: v }));
   if (v) goHome(); else { renderBatches(); render(); }
-  toast(v ? `"${bl(b)}" diarsipkan. Lihat lagi di Daftar isi → Arsip.` : `"${bl(b)}" dikeluarkan dari arsip.`);
+  toast(v ? `"${bl(b)}" ditandai selesai. Lihat lagi di Daftar kegiatan → Selesai.` : `"${bl(b)}" dibuka kembali.`);
 });
 $('bDelBatch').addEventListener('click', async () => {
   const b = B.get(cur); if (!b) return;
@@ -2168,7 +2174,7 @@ const SheetDB = (() => {
     if (method !== 'POST') {
       u.searchParams.set('token', sheetCfg.kode);
       if (method === 'LOG') { u.searchParams.set('log', '1'); u.searchParams.set('limit', String(body || 200)); }
-      else { u.searchParams.set('since', String(body || 0)); u.searchParams.set('sesi', SID); u.searchParams.set('by', myName || ''); u.searchParams.set('at', homeV ? 'Home' : bl(B.get(cur)) || ''); }
+      else { u.searchParams.set('since', String(body || 0)); u.searchParams.set('sesi', SID); u.searchParams.set('by', myName || ''); if (isIdle() || leftTab) u.searchParams.set('idle', '1'); else if (cameBack) { cameBack = false; u.searchParams.set('back', '1'); } u.searchParams.set('at', homeV ? 'Home' : bl(B.get(cur)) || ''); }
       if (useJsonp) return jsonp(u);
     }
     let r;
@@ -2233,7 +2239,7 @@ const SheetDB = (() => {
       // perubahan yang belum terkirim dari sesi sebelumnya: terapkan dulu di atas data server
       await poll(true).catch(e => { started = false; throw e; });
       if (pending.length) { const ch = []; for (const x of pending) { if (x.o === 'delete') docs.delete(x.p); else docs.set(x.p, x.o === 'update' ? deepMerge(docs.get(x.p), x.d) : x.d); ch.push({ p: x.p, del: x.o === 'delete' }); } emit(ch); flush(); }
-      setInterval(() => { if (document.visibilityState === 'visible') poll().catch(e => SheetDB.onState?.(e)); }, 7000);
+      setInterval(() => { if (document.visibilityState === 'visible') poll().catch(e => SheetDB.onState?.(e)); }, 4000);
       document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') poll().catch(() => {}); });
     },
     test: () => call('GET', Date.now() + 864e5),
@@ -2375,7 +2381,7 @@ function keyLabel(path, k) {
     if (m[0] === 'kt' && m[1] === 'e') return ['11.E metode & bukti'];
     return [{ scan: 'Sudah discan', link: 'Link scan MUK', hasil: 'Hasil asesmen', no: 'Nomor', nama: 'Nama', asesor: 'Asesor', metode: 'Metode' }[k] || k, v => v === true ? 'Ya' : v === false ? 'Tidak' : v];
   }
-  if (path.startsWith('batches/')) return [{ kegiatan: 'Nama kegiatan', batch: 'Nama batch', tahun: 'Tahun', skema: 'Skema', noSkema: 'Nomor skema', metode: 'Metode', arsip: 'Diarsipkan', periode: 'Periode', tanggal: 'Tanggal', tempat: 'Tempat' }[m[0]] || (m[0] === 'd11' ? '11.D per batch' : m[0] === 'va' ? 'Isian FR.VA' : k), v => v === true ? 'Ya' : v === false ? 'Tidak' : v];
+  if (path.startsWith('batches/')) return [{ kegiatan: 'Nama kegiatan', batch: 'Nama batch', tahun: 'Tahun', skema: 'Skema', noSkema: 'Nomor skema', metode: 'Metode', arsip: 'Selesai', periode: 'Periode', tanggal: 'Tanggal', tempat: 'Tempat' }[m[0]] || (m[0] === 'd11' ? '11.D per batch' : m[0] === 'va' ? 'Isian FR.VA' : k), v => v === true ? 'Ya' : v === false ? 'Tidak' : v];
   return [{ 'config/forms': 'Daftar dokumen', 'config/skema': 'Daftar skema', 'config/mapa': 'Data MAPA' }[path] || path];
 }
 const bLab = id => { const b = B.get(id); return b ? bl(b) : ''; };
@@ -2435,24 +2441,21 @@ $('lgBack').addEventListener('click', logList);
 async function loadLog(force) {
   if (logBusy || !live || (!force && Date.now() - logAt < 20000)) return;
   logBusy = true;
-  try { logCache = groupLog(await SheetDB.log(400)); logAt = Date.now(); if (homeV && hTab === 'sum') renderSum(); } catch (e) {}
+  try { logCache = groupLog(await SheetDB.log(400)); logAt = Date.now(); } catch (e) {}
   logBusy = false;
 }
 const _renderSum = renderSum;
 renderSum = function () {
   _renderSum();
+  // riwayat tidak ditampilkan di Home: dibuka lewat tombol jam di kanan atas
   const h = [...$('hSum').querySelectorAll('h3')].find(x => x.textContent.startsWith('Aktivitas terakhir')); if (!h) return;
-  let n = h.nextElementSibling; while (n) { const x = n.nextElementSibling; n.remove(); n = x; }
-  h.insertAdjacentHTML('afterend', logCache.length
-    ? logCache.slice(0, 6).map((g, i) => `<button type="button" class="lgi" data-lg="${i}"><time>${lTime(g.t)}</time><span><b>${esc(g.by || 'Tanpa nama')}</b> ${esc(describe(g))}</span><span class="go">›</span></button>`).join('') + `<button type="button" class="lnk dmore" data-lgall>Lihat semua riwayat</button>`
-    : `<p style="color:var(--mute);font-size:14px;margin:0">${logAt ? 'Belum ada aktivitas.' : 'Memuat riwayat…'}</p>`);
-  loadLog();
+  let n = h; while (n) { const x = n.nextElementSibling; n.remove(); n = x; }
 };
 $('hSum').addEventListener('click', e => { const b = e.target.closest('[data-lg]'); if (b) { delete $('mLog').dataset.list; logDetail(+b.dataset.lg); } if (e.target.closest('[data-lgall]')) { loadLog(true); logList(); } });
-setInterval(() => { if (homeV && hTab === 'sum' && document.visibilityState === 'visible') loadLog(); }, 20000);
+
 
 /* ---------- riwayat langsung diperbarui & siapa yang sedang aktif ---------- */
-SheetDB.onRemote = () => { if (homeV && hTab === 'sum') { logAt = 0; setTimeout(() => loadLog(true), 300); } };
+SheetDB.onRemote = () => { logAt = 0; if ($('mLog').open && $('mLog').dataset.list) setTimeout(() => loadLog(true).then(() => { if ($('mLog').open && $('mLog').dataset.list) logList(); }), 300); };
 document.head.insertAdjacentHTML('beforeend', `<style>
 #aktif{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0;font-size:13px;color:var(--mute);align-items:center}
 #aktif .pp{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border:1px solid var(--line);border-radius:999px;color:var(--ink);background:var(--bg)}
@@ -2516,6 +2519,49 @@ $('lgUndo').addEventListener('click', async () => {
   detKey = ''; renderBatches(); render();
   $('mLog').close(); toast('Perubahan dibatalkan.');
 });
+
+/* ---------- tombol Riwayat di kanan atas ---------- */
+$('bUp').insertAdjacentHTML('beforebegin', `<button type="button" class="btn" id="bLog" aria-label="Riwayat aktivitas" title="Riwayat aktivitas" style="padding:0 12px"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="vertical-align:middle"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>`);
+$('bLog').addEventListener('click', async () => {
+  $('mLog').dataset.list = '1'; logList(); $('lgBody').insertAdjacentHTML('afterbegin', logCache.length ? '' : '<p style="color:var(--mute)" id="lgLoad">Memuat riwayat…</p>');
+  await loadLog(true); if ($('mLog').open && $('mLog').dataset.list) logList();
+});
+document.head.insertAdjacentHTML('beforeend', `<style>
+#mLog .mb{padding-bottom:0}
+#mLog .mact{position:sticky;bottom:0;z-index:3;background:var(--bg);border-top:1px solid var(--line);margin:14px -22px 0;padding:12px 22px}
+#mLog #lgNote{position:sticky;bottom:68px;background:var(--bg)}
+</style>`);
+
+/* ---------- status aktif: 30 detik tanpa aktivitas = tidak aktif; tutup tab = langsung keluar ---------- */
+let lastAct = Date.now(), wasIdle = false; var leftTab = false, cameBack = false;
+function isIdle() { return document.visibilityState !== 'visible' || Date.now() - lastAct > 30000; }
+['pointerdown', 'keydown', 'mousemove', 'wheel', 'touchstart', 'scroll'].forEach(ev => addEventListener(ev, () => {
+  lastAct = Date.now();
+  if (wasIdle && live) { wasIdle = false; SheetDB.ping().catch(() => {}); }
+}, { passive: true, capture: true }));
+setInterval(() => { const i = isIdle(); if (i && !wasIdle && live) { wasIdle = true; SheetDB.ping().catch(() => {}); } }, 2000);
+window.__leave = leave; window.__sid = SID;
+function leave() {
+  if (!sheetCfg.url || !sheetCfg.kode) return;
+  leftTab = true;
+  const body = JSON.stringify({ token: sheetCfg.kode, leave: SID });
+  try { fetch(sheetCfg.url, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body }).catch(() => {}); }
+  catch (e) { try { navigator.sendBeacon(sheetCfg.url, new Blob([body], { type: 'text/plain' })); } catch (x) {} }
+}
+addEventListener('pagehide', leave);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') leave(); else if (live) { if (leftTab) cameBack = true; leftTab = false; lastAct = Date.now(); wasIdle = false; SheetDB.ping().catch(() => {}); } });
+
+/* ---------- nama asesi & asesor lama dijadikan huruf kapital (sekali, otomatis) ---------- */
+(function upOld() {
+  if (!live) { setTimeout(upOld, 1500); return; }
+  let n = 0;
+  for (const a of A.values()) {
+    const p = {}; if (a.nama && UP(a.nama) !== a.nama) p.nama = UP(a.nama); if (a.asesor && UP(a.asesor) !== a.asesor) p.asesor = UP(a.asesor);
+    if (!Object.keys(p).length) continue;
+    A.set(a.id, { ...a, ...p }); db.doc('asesi/' + a.id).update(p); n++;
+  }
+  if (n) { render(); toast(`Nama ${n} asesi/asesor diubah ke huruf kapital.`); }
+})();
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input:not([data-live]),select:not([data-live]),textarea:not([data-live])').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
