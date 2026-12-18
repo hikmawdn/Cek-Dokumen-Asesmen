@@ -27,10 +27,8 @@ button{cursor:pointer}
 .top h1{font-size:clamp(28px,3.6vw,40px);line-height:1.05;margin:0;font-weight:800;letter-spacing:-.02em}
 .top p{margin:6px 0 0;color:var(--mute);font-size:14px}
 .top p.warn{color:var(--warn)}
-#oldNote{margin:8px 0 0;font-size:14px;color:var(--warn)}
 .top p.who{margin:6px 0 0;font-size:14px;color:var(--ink);font-weight:600}
 .top p.who .lnk{min-height:auto;padding:0 4px;font-size:14px}
-#oldNote .btn{margin-left:6px}
 .top p.eb{margin:0 0 6px;font-weight:600;font-size:14px}
 .top p.bt{margin:6px 0 0;color:var(--ink);font-size:17px;font-weight:700}
 .top p.bt:empty{display:none}
@@ -94,7 +92,7 @@ body.home:not(.hsum) #hSum,body.home.hsum #hListW{display:none}
 </style>
 <header class="top">
   <div>
-    <p class="eb"><button type="button" id="bHome" class="hback">← Daftar isi</button><span class="ebt">Cek dokumen asesmen · versi offline</span></p>
+    <p class="eb"><button type="button" id="bHome" class="hback">← Daftar isi</button><span class="ebt">Cek dokumen asesmen</span></p>
     <h1 id="hT">Belum ada kegiatan</h1>
     <p class="bt" id="hB"></p>
     <p id="conn">Menghubungkan penyimpanan…</p>
@@ -577,7 +575,7 @@ const DEF = [
 const lvl = v => v === 'o' ? 'o' : v ? true : false;
 let forms = DEF.map(([id, code, name, bp, nbp]) => ({ id, code, name, bp: lvl(bp), nbp: lvl(nbp) }));
 const A = new Map(), B = new Map();
-const MODE = 'offline';
+const MODE = 'sheets';
 let db = null, dl = null, usr = null, myId = null, cur = '', sel = null, live = false, showArsip = false;
 let homeV = true; // halaman daftar isi kegiatan
 let myName = ''; try { myName = localStorage.getItem('cekdok.nama') || ''; } catch (e) {}
@@ -1794,7 +1792,7 @@ $('mpFile').addEventListener('change', async e => {
 $('fSave').addEventListener('click', async () => {
   if (isRO()) { toast(RO_MSG); return; }
   const nmV = $('sNama').value.trim().replace(/\s+/g, ' ');
-  if (MODE === 'offline' && !nmV) { toast('Nama pemeriksa wajib diisi.'); setSec('b'); $('sNama').focus(); return; }
+  if (MODE !== 'online' && !nmV) { toast('Nama pemeriksa wajib diisi.'); setSec('b'); $('sNama').focus(); return; }
   if (nmV && !validName(nmV)) { toast(NAME_MSG); setSec('b'); $('sNama').focus(); return; }
   $('sNama').value = nmV;
   const clean = draft.filter(f => f.code.trim()).map(f => ({ id: f.id, code: f.code.trim(), name: f.name.trim(), bp: lvl(f.bp), nbp: lvl(f.nbp) }));
@@ -2087,60 +2085,102 @@ $('bakReplace').addEventListener('click', async () => {
   sel = null; detKey = ''; skFill(); renderBatches(); render(); window.onBackupLoaded?.(); $('mBak').close(); toast('Data diganti dari cadangan.');
 });
 
-/* ---------- versi offline: data selalu kosong saat dibuka ---------- */
-const KEY = 'cekdok-offline-v1', SKEY = 'cekdok-offline-settings';
-let lastBak = '', setSaved = '', oldData = null;
-const dataJSON = () => JSON.stringify({ b: [...B], a: [...A] });
-function saveSettings() {
-  try { const j = JSON.stringify({ v2: true, v3: true, forms, skemas, mapa: mapaUser }); if (j !== setSaved) { localStorage.setItem(SKEY, j); setSaved = j; } } catch (e) {}
-}
-function dirty() { return A.size > 0 && dataJSON() !== lastBak; }
-function status() {
-  if (dirty()) setConn('Ada pekerjaan yang belum dicadangkan. Data tidak disimpan saat halaman ditutup: klik Cadangan → Simpan cadangan.', true);
-  else if (A.size) setConn('Semua pekerjaan sudah dicadangkan. Halaman ini selalu dibuka kosong; lanjutkan pekerjaan lewat Cadangan → Gabungkan.');
-  else setConn('Halaman ini selalu dibuka kosong. Upload Excel untuk mulai, atau buka file cadangan lewat tombol Cadangan.');
-  const n = $('oldNote'); if (n) n.hidden = !oldData;
-}
-function load(o, merge) {
-  if (!o || typeof o !== 'object' || !o.batches || !o.asesi) throw new Error('format');
-  if (!merge) { A.clear(); B.clear(); }
-  for (const [id, b] of Object.entries(o.batches)) if (b && typeof b === 'object') B.set(id, { ...b });
-  for (const [id, x] of Object.entries(o.asesi)) {
-    if (!x || typeof x !== 'object') continue;
-    const old = A.get(id);
-    if (!merge || !old || (x.up || 0) >= (old.up || 0)) A.set(id, { ...x, id });
+window.SHEETS_URL = "";
+/* ---------- versi Google Sheets: penyimpanan bersama lewat Apps Script ---------- */
+const CFG_KEY = 'cekdok-sheets-cfg', PEND_KEY = 'cekdok-sheets-pending';
+let sheetCfg = { url: window.SHEETS_URL || '', kode: '' };
+try { Object.assign(sheetCfg, JSON.parse(localStorage.getItem(CFG_KEY) || '{}')); } catch (e) {}
+if (window.SHEETS_URL) sheetCfg.url = window.SHEETS_URL;
+const SheetDB = (() => {
+  const docs = new Map();            // path -> data
+  const colL = new Map(), docL = new Map();
+  let pending = []; try { pending = JSON.parse(localStorage.getItem(PEND_KEY) || '[]'); } catch (e) {}
+  let since = 0, sending = false, timer = null, waiters = [], failN = 0, started = false;
+  const savePend = () => { try { localStorage.setItem(PEND_KEY, JSON.stringify(pending)); } catch (e) {} };
+  const colOf = p => p.split('/')[0], idOf = p => p.split('/')[1];
+  const snapDoc = p => ({ id: idOf(p), exists: docs.has(p), data: () => docs.get(p) });
+  function emit(changes, first) {
+    const byCol = new Map();
+    for (const c of changes) { const k = colOf(c.p); if (!byCol.has(k)) byCol.set(k, []); byCol.get(k).push(c); }
+    for (const [k, cs] of byCol) for (const cb of colL.get(k) || []) cb({ metadata: { fromCache: false }, docChanges: () => cs.map(c => ({ type: c.del ? 'removed' : 'modified', doc: snapDoc(c.p) })) });
+    for (const c of changes) for (const cb of docL.get(c.p) || []) cb(snapDoc(c.p));
+    if (first) for (const [k, cbs] of colL) if (!byCol.has(k)) for (const cb of cbs) cb({ metadata: { fromCache: false }, docChanges: () => [] });
+    if (first) for (const [p, cbs] of docL) if (!changes.some(c => c.p === p)) for (const cb of cbs) cb(snapDoc(p));
   }
-  if (Array.isArray(o.forms) && o.forms.length && !merge) forms = o.forms.map(f => ({ ...f }));
-  if (Array.isArray(o.skemas)) for (const x of o.skemas) if (x?.nama && !skFind(x.nama)) skemas.push({ ...x, nama: x.nama, nomor: x.nomor || '' });
-  if (Array.isArray(o.mapa)) for (const x of o.mapa) if (x?.sk && x.met) mapaUser = [...mapaUser.filter(u => mpKey(u) !== mpKey(x)), x];
-}
-const OLD_FORMS = '[{"id":"apl01","code":"FR.APL.01","name":"Permohonan Sertifikasi Kompetensi","bp":true,"nbp":true},{"id":"apl02","code":"FR.APL.02","name":"Asesmen Mandiri","bp":true,"nbp":true},{"id":"mapa01","code":"FR.MAPA.01","name":"Merencanakan Aktivitas dan Proses Asesmen","bp":true,"nbp":true},{"id":"mapa02","code":"FR.MAPA.02","name":"Peta Instrumen Asesmen","bp":true,"nbp":true},{"id":"ak07","code":"FR.AK.07","name":"Ceklis Penyesuaian yang Wajar dan Beralasan","bp":true,"nbp":true},{"id":"ak01","code":"FR.AK.01","name":"Persetujuan Asesmen dan Kerahasiaan","bp":true,"nbp":true},{"id":"ia04a","code":"FR.IA.04A","name":"DIT - Penjelasan Proyek Singkat","bp":false,"nbp":true},{"id":"ia04b","code":"FR.IA.04B","name":"Penilaian Proyek Singkat","bp":false,"nbp":true},{"id":"ia05a","code":"FR.IA.05A","name":"Pertanyaan Tertulis Pilihan Ganda","bp":false,"nbp":true},{"id":"ia05b","code":"FR.IA.05B","name":"Kunci Jawaban Pilihan Ganda","bp":false,"nbp":true},{"id":"ia05c","code":"FR.IA.05C","name":"Lembar Jawaban Pilihan Ganda","bp":false,"nbp":true},{"id":"ia06a","code":"FR.IA.06A","name":"Pertanyaan Tertulis Esai","bp":false,"nbp":true},{"id":"ia06b","code":"FR.IA.06B","name":"Kunci Jawaban Esai","bp":false,"nbp":true},{"id":"ia06c","code":"FR.IA.06C","name":"Lembar Jawaban Esai","bp":false,"nbp":true},{"id":"ia07","code":"FR.IA.07A","name":"Pertanyaan Lisan","bp":false,"nbp":true},{"id":"ia07b","code":"FR.IA.07B","name":"Kunci Jawaban Pertanyaan Lisan","bp":false,"nbp":true},{"id":"ia07c","code":"FR.IA.07C","name":"Lembar Jawaban Pertanyaan Lisan","bp":false,"nbp":true},{"id":"ia08","code":"FR.IA.08","name":"Ceklis Verifikasi Portofolio","bp":true,"nbp":false},{"id":"ia09","code":"FR.IA.09","name":"Pertanyaan Wawancara","bp":true,"nbp":false},{"id":"ia10","code":"FR.IA.10","name":"Klarifikasi Bukti Pihak Ketiga","bp":true,"nbp":false},{"id":"ak02","code":"FR.AK.02","name":"Rekaman Asesmen Kompetensi","bp":true,"nbp":true},{"id":"ak03","code":"FR.AK.03","name":"Umpan Balik dan Catatan Asesmen","bp":true,"nbp":true},{"id":"ak05","code":"FR.AK.05","name":"Laporan Asesmen","bp":true,"nbp":true},{"id":"ak06","code":"FR.AK.06","name":"Meninjau Proses Asesmen","bp":true,"nbp":true},{"id":"lik","code":"Print Out LIK","name":"Print out LIK","bp":false,"nbp":false},{"id":"dit","code":"Print Out DIT","name":"Print out DIT","bp":false,"nbp":false},{"id":"ak04","code":"FR.AK.04","name":"Banding Asesmen","bp":false,"nbp":false},{"id":"va","code":"FR.VA","name":"Kontribusi dalam Validasi Asesmen","bp":false,"nbp":false}]';
-const sig = f => JSON.stringify(f.map(x => ({ id: x.id, code: x.code, name: x.name, bp: !!x.bp, nbp: !!x.nbp })));
-try {
-  const st = localStorage.getItem(SKEY);
-  if (st) {
-    const o = JSON.parse(st); setSaved = st;
-    if (Array.isArray(o.forms) && o.forms.length) {
-      // pengaturan dari versi lama: dokumen yang sekarang bawaannya opsional ikut jadi opsional (sekali saja)
-      const dflt = Object.fromEntries(forms.map(f => [f.id, f]));
-      forms = o.v2 ? o.forms : o.forms.map(f => { const d = dflt[f.id]; if (!d) return f; const g = { ...f };
-        for (const k of ['bp', 'nbp']) if (d[k] === 'o' && f[k] === true) g[k] = 'o'; return g; });
+  function applyRemote(list) {
+    const ch = [];
+    for (const x of list) {
+      if (pending.some(o => o.p === x.p)) continue;   // perubahan sendiri yang belum terkirim lebih baru
+      const old = docs.get(x.p);
+      if (x.d === null) { if (docs.has(x.p)) { docs.delete(x.p); ch.push({ p: x.p, del: true }); } }
+      else if (JSON.stringify(old) !== JSON.stringify(x.d)) { docs.set(x.p, x.d); ch.push({ p: x.p }); }
     }
-    // dokumen baru (Cover & Ceklis Dokumen) ditambahkan sekali ke pengaturan lama, di urutan teratas
-    if (!o.v3) { const add = DEF.filter(([id]) => ['cover', 'ceklis'].includes(id) && !forms.some(f => f.id === id)).map(([id, code, name, bp, nbp]) => ({ id, code, name, bp: lvl(bp), nbp: lvl(nbp) })); forms = [...add, ...forms]; }
-    if (Array.isArray(o.skemas)) skemas = o.skemas;
-    if (Array.isArray(o.mapa)) mapaUser = o.mapa;
+    return ch;
   }
-  const j = localStorage.getItem(KEY);
-  if (j) {
-    const o = JSON.parse(j);
-    if (!st) {
-      if (Array.isArray(o.forms) && o.forms.length && sig(o.forms) !== OLD_FORMS) forms = o.forms;
-      if (Array.isArray(o.skemas) && o.skemas.length) skemas = o.skemas;
+  async function call(method, body) {
+    if (!sheetCfg.url) throw Object.assign(new Error('belum diatur'), { code: 'nocfg' });
+    const u = new URL(sheetCfg.url);
+    let r;
+    if (method === 'GET') { u.searchParams.set('token', sheetCfg.kode); u.searchParams.set('since', String(body || 0)); r = await fetch(u, { cache: 'no-store' }); }
+    else r = await fetch(u, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ token: sheetCfg.kode, ops: body }) });
+    const j = await r.json();
+    if (!j.ok) throw Object.assign(new Error(j.error || 'gagal'), { code: j.error === 'kode' ? 'kode' : 'server' });
+    return j;
+  }
+  async function poll(first) {
+    const j = await call('GET', first ? 0 : Math.max(0, since - 30000));
+    since = j.now;
+    const ch = applyRemote(j.docs);
+    if (first || ch.length) emit(ch, first);
+  }
+  async function flush() {
+    if (sending || !pending.length) return;
+    sending = true; clearTimeout(timer);
+    const ops = pending.slice(0, 150);
+    try {
+      await call('POST', ops.map(({ o, p, d }) => ({ o, p, d })));
+      pending = pending.slice(ops.length); savePend(); failN = 0;
+      const done = waiters.filter(w => w.seq <= ops[ops.length - 1].seq); waiters = waiters.filter(w => !done.includes(w)); done.forEach(w => w.res());
+      SheetDB.onState?.();
+    } catch (e) {
+      failN++; SheetDB.onState?.(e);
+      if (e.code === 'kode') { waiters.forEach(w => w.rej(e)); waiters = []; sending = false; return; }
+      timer = setTimeout(flush, Math.min(30000, 2000 * failN));
     }
-    if (o.asesi && Object.keys(o.asesi).length) oldData = o; else localStorage.removeItem(KEY);
+    sending = false;
+    if (pending.length && !timer) flush(); else if (pending.length) { clearTimeout(timer); timer = setTimeout(flush, 300); }
   }
-} catch (e) {}
+  let seq = Date.now();
+  function write(o, p, d) {
+    // terapkan langsung di sini, kirim ke Sheets beberapa saat kemudian (digabung)
+    if (o === 'delete') docs.delete(p); else docs.set(p, o === 'update' ? deepMerge(docs.get(p), d) : d);
+    const op = { o, p, d, seq: ++seq };
+    pending.push(op); savePend(); SheetDB.onState?.();
+    clearTimeout(timer); timer = setTimeout(() => { timer = null; flush(); }, 400);
+    return new Promise((res, rej) => waiters.push({ seq: op.seq, res, rej }));
+  }
+  const api = {
+    collection: name => ({ onSnapshot(cb, err) { if (!colL.has(name)) colL.set(name, []); colL.get(name).push(cb); api._err = err; } }),
+    doc: path => ({
+      set: d => write('set', path, JSON.parse(JSON.stringify(d))),
+      update: d => write('update', path, JSON.parse(JSON.stringify(d))),
+      delete: () => write('delete', path),
+      onSnapshot(cb) { if (!docL.has(path)) docL.set(path, []); docL.get(path).push(cb); }
+    }),
+    pendingCount: () => pending.length,
+    async start() {
+      if (started) return; started = true;
+      // perubahan yang belum terkirim dari sesi sebelumnya: terapkan dulu di atas data server
+      await poll(true).catch(e => { started = false; throw e; });
+      if (pending.length) { const ch = []; for (const x of pending) { if (x.o === 'delete') docs.delete(x.p); else docs.set(x.p, x.o === 'update' ? deepMerge(docs.get(x.p), x.d) : x.d); ch.push({ p: x.p, del: x.o === 'delete' }); } emit(ch); flush(); }
+      setInterval(() => { if (document.visibilityState === 'visible') poll().catch(e => SheetDB.onState?.(e)); }, 15000);
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') poll().catch(() => {}); });
+    },
+    test: () => call('GET', Date.now() + 864e5),
+    flush
+  };
+  return api;
+})();
 dl = {
   save: async ({ filename, data }) => {
     const ext = filename.split('.').pop().toLowerCase();
@@ -2152,53 +2192,85 @@ dl = {
     return { status: 'saved' };
   }
 };
-// catatan data lama dari versi sebelumnya
-$('conn').insertAdjacentHTML('afterend', '<p class="warn" id="oldNote" hidden>Ada data lama yang tersimpan di browser ini dari versi sebelumnya. <button type="button" class="btn" id="oldSave" style="min-height:36px;font-size:14px">Unduh sebagai cadangan</button> <button type="button" class="btn" id="oldLoad" style="min-height:36px;font-size:14px">Buka sekarang</button></p>');
-$('oldSave').addEventListener('click', async () => {
-  await dl.save({ filename: 'Cadangan data lama cek dokumen.json', data: JSON.stringify(oldData, null, 1) });
-  try { localStorage.removeItem(KEY); } catch (e) {}
-  oldData = null; status(); toast('Data lama diunduh sebagai file cadangan dan dihapus dari browser.');
-});
-$('oldLoad').addEventListener('click', () => {
-  load(oldData, true); try { localStorage.removeItem(KEY); } catch (e) {}
-  oldData = null; sel = null; detKey = ''; renderBatches(); render(); toast('Data lama dibuka. Simpan cadangan sebelum menutup halaman.');
-});
-// nama pemeriksa wajib
-document.body.insertAdjacentHTML('beforeend', `<dialog id="mNama"><div class="mb">
-  <label style="margin-top:0">Nama pemeriksa <input id="nmIn" type="text" autocomplete="name" placeholder="mis. Achsanul"></label>
-  <div class="mact"><button type="button" class="btn pri" id="nmOk">Mulai</button></div>
+// dialog: hubungkan ke database & nama pemeriksa
+document.body.insertAdjacentHTML('beforeend', `<dialog id="mSheet"><div class="mb">
+  <h3>Hubungkan ke database</h3>
+  <p style="font-size:14px;color:var(--mute);margin:0 0 6px">Isi sekali saja di browser ini. Minta link dan kode akses ke admin LSP.</p>
+  <label>Link database (Apps Script) <input id="shUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label>
+  <label>Kode akses tim <input id="shKode" type="password" autocomplete="off"></label>
+  <label>Nama pemeriksa <input id="nmIn" type="text" autocomplete="name" placeholder="mis. Achsanul"></label>
+  <p id="shErr" style="color:var(--bad);font-size:14px;margin:8px 0 0" hidden></p>
+  <div class="mact"><span class="sp"></span><button type="button" class="btn" id="shCancel" data-close hidden>Batal</button><button type="button" class="btn pri" id="shOk">Hubungkan</button></div>
 </div></dialog>`);
-function askName() {
-  const d = $('mNama'); $('nmIn').value = myName; d.showModal(); setTimeout(() => $('nmIn').focus(), 0);
+function askSetup(force) {
+  $('shUrl').value = sheetCfg.url; $('shKode').value = sheetCfg.kode; $('nmIn').value = myName;
+  $('shUrl').closest('label').hidden = !!window.SHEETS_URL;
+  $('shCancel').hidden = !live; $('shErr').hidden = true;
+  $('mSheet').showModal(); setTimeout(() => (sheetCfg.url ? (sheetCfg.kode ? $('nmIn') : $('shKode')) : $('shUrl')).focus(), 0);
 }
-$('mNama').addEventListener('cancel', e => { if (!myName) e.preventDefault(); });
-const nmSave = () => {
-  const v = $('nmIn').value.trim().replace(/\s+/g, ' ');
-  if (!v) { $('nmIn').focus(); toast('Nama pemeriksa wajib diisi.'); return; }
-  if (!validName(v)) { $('nmIn').focus(); toast(NAME_MSG); return; }
-  myName = v; try { localStorage.setItem('cekdok.nama', v); } catch (e) {}
-  $('mNama').close(); status();
-};
-$('nmOk').addEventListener('click', nmSave);
-$('nmIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); nmSave(); } });
-$('conn').insertAdjacentHTML('beforebegin', '<p class="who" id="whoLine"></p>');
-const _status = status;
-status = function () {
-  _status();
-  const w = $('whoLine'); if (!w) return;
+$('mSheet').addEventListener('cancel', e => { if (!live) e.preventDefault(); });
+$('shOk').addEventListener('click', async () => {
+  const url = $('shUrl').value.trim(), kode = $('shKode').value.trim(), nm = $('nmIn').value.trim().replace(/\s+/g, ' ');
+  const err = m => { $('shErr').textContent = m; $('shErr').hidden = false; };
+  if (!/^https:\/\/script\.google(usercontent)?\.com\//.test(url)) return err('Link harus diawali https://script.google.com/…');
+  if (!kode) return err('Isi kode akses tim.');
+  if (!nm) return err('Nama pemeriksa wajib diisi.');
+  if (!validName(nm)) return err(NAME_MSG);
+  const old = { ...sheetCfg };
+  sheetCfg = { url, kode }; $('shOk').disabled = true; $('shOk').textContent = 'Menghubungkan…';
+  try { await SheetDB.test(); }
+  catch (e) { sheetCfg = old; $('shOk').disabled = false; $('shOk').textContent = 'Hubungkan'; return err(e.code === 'kode' ? 'Kode akses salah.' : 'Database tidak bisa dihubungi. Periksa link-nya, atau coba lagi.'); }
+  $('shOk').disabled = false; $('shOk').textContent = 'Hubungkan';
+  try { localStorage.setItem(CFG_KEY, JSON.stringify(sheetCfg)); localStorage.setItem('cekdok.nama', nm); } catch (e) {}
+  const reload = live && (old.url !== url);
+  myName = nm; $('mSheet').close(); whoLine();
+  if (reload) { location.reload(); return; }
+  if (!live) connect();
+});
+function whoLine() {
+  let w = $('whoLine'); if (!w) { $('conn').insertAdjacentHTML('beforebegin', '<p class="who" id="whoLine"></p>'); w = $('whoLine'); }
   w.textContent = 'Pemeriksa: ' + (myName || '—') + ' ';
-  const b = document.createElement('button'); b.type = 'button'; b.className = 'lnk'; b.textContent = 'Ganti';
-  b.onclick = askName; w.append(b);
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'lnk'; b.textContent = 'Ganti'; b.onclick = () => askSetup(true); w.append(b);
+}
+SheetDB.onState = e => {
+  if (!live) return;
+  const n = SheetDB.pendingCount();
+  if (e && e.code === 'kode') setConn('Kode akses ditolak database. Klik Ganti untuk memperbarui kode.', true);
+  else if (e) setConn(`Belum tersimpan ke database (${n} perubahan). Mencoba lagi otomatis…`, true);
+  else if (n) setConn('Menyimpan…');
+  else setConn('Tersimpan di Google Sheets');
 };
-const _render = render;
-render = function () { _render(); saveSettings(); status(); };
-skFill(); renderBatches(); render();
-if (!myName) askName();
-
-window.replaceAll = o => load(o, false);
-window.onBackupSaved = () => { lastBak = dataJSON(); status(); };
-window.onBackupLoaded = () => { lastBak = dataJSON(); status(); };
-window.addEventListener('beforeunload', e => { if (dirty()) { e.preventDefault(); e.returnValue = ''; } });
+window.addEventListener('beforeunload', e => { if (SheetDB.pendingCount()) { SheetDB.flush(); e.preventDefault(); e.returnValue = ''; } });
+renderBatches(); render(); whoLine();
+async function connect() {
+  setConn('Menghubungkan ke database…');
+  try { await SheetDB.start(); }
+  catch (e) { setConn(e.code === 'kode' ? 'Kode akses ditolak database. Klik Ganti untuk memperbarui kode.' : 'Database tidak bisa dihubungi. Periksa internet, lalu muat ulang halaman.', true); if (e.code === 'kode' || e.code === 'nocfg') askSetup(); return; }
+}
+(async () => {
+  db = SheetDB;
+  let ok = { a: false, b: false };
+  const ready = () => { if (ok.a && ok.b && !live) { live = true; SheetDB.onState(); } };
+  db.collection('batches').onSnapshot(s => {
+    for (const ch of s.docChanges()) { if (ch.type === 'removed') B.delete(ch.doc.id); else B.set(ch.doc.id, ch.doc.data()); }
+    ok.b = true; ready(); renderBatches(); render();
+  });
+  db.collection('asesi').onSnapshot(s => {
+    for (const ch of s.docChanges()) { if (ch.type === 'removed') A.delete(ch.doc.id); else A.set(ch.doc.id, { ...ch.doc.data(), id: ch.doc.id }); }
+    ok.a = true; ready(); render();
+  });
+  db.doc('config/skema').onSnapshot(s => {
+    if (s.exists && Array.isArray(s.data().list)) { skemas = s.data().list.map(x => ({ ...x, nama: x.nama || '', nomor: x.nomor || '' })); skFill(); }
+  });
+  db.doc('config/mapa').onSnapshot(s => {
+    mapaUser = s.exists && Array.isArray(s.data().list) ? s.data().list : []; detKey = ''; render(); if ($('mSet').open) drawMp();
+  });
+  db.doc('config/forms').onSnapshot(s => {
+    if (s.exists && Array.isArray(s.data().forms) && s.data().forms.length) { forms = s.data().forms.map(f => ({ ...f })); detKey = ''; render(); }
+  });
+  if (!sheetCfg.url || !sheetCfg.kode || !myName) { setConn('Belum terhubung ke database.', true); askSetup(); return; }
+  connect();
+})();
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input:not([data-live]),select:not([data-live]),textarea:not([data-live])').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
