@@ -2094,6 +2094,18 @@ if (window.SHEETS_URL) sheetCfg.url = window.SHEETS_URL;
 // kode akses hanya diingat selama tab ini terbuka: setelah tab ditutup harus diisi lagi
 try { sheetCfg.kode = sessionStorage.getItem('cekdok-sheets-kode') || ''; } catch (e) {}
 const SID = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+let useJsonp = false, noCors = false, jpN = 0;
+function jsonp(u) {
+  return new Promise((res, rej) => {
+    const cb = '__cekdok' + (++jpN), sc = document.createElement('script');
+    const done = () => { delete window[cb]; sc.remove(); clearTimeout(t); };
+    const t = setTimeout(() => { done(); rej(Object.assign(new Error('waktu habis'), { code: 'net' })); }, 20000);
+    window[cb] = j => { done(); if (!j.ok) rej(Object.assign(new Error(j.error || 'gagal'), { code: j.error === 'kode' ? 'kode' : 'server' })); else res(j); };
+    u.searchParams.set('callback', cb);
+    sc.src = u.toString(); sc.onerror = () => { done(); rej(Object.assign(new Error('script gagal dimuat'), { code: 'net' })); };
+    document.head.appendChild(sc);
+  });
+}
 const SheetDB = (() => {
   const docs = new Map();            // path -> data
   const colL = new Map(), docL = new Map();
@@ -2123,10 +2135,26 @@ const SheetDB = (() => {
   async function call(method, body) {
     if (!sheetCfg.url) throw Object.assign(new Error('belum diatur'), { code: 'nocfg' });
     const u = new URL(sheetCfg.url);
+    if (method === 'POST' && noCors) {
+      // browser ini menolak membaca jawaban Google: kirim tanpa membaca, lalu pastikan lewat pengecekan berikutnya
+      await fetch(u, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ token: sheetCfg.kode, by: body[0]?.by || myName, ops: body.map(({ o, p, d }) => ({ o, p, d })) }) });
+      return { ok: true };
+    }
+    if (method !== 'POST') {
+      u.searchParams.set('token', sheetCfg.kode);
+      if (method === 'LOG') { u.searchParams.set('log', '1'); u.searchParams.set('limit', String(body || 200)); }
+      else { u.searchParams.set('since', String(body || 0)); u.searchParams.set('sid', SID); u.searchParams.set('by', myName || ''); u.searchParams.set('at', homeV ? 'Home' : bl(B.get(cur)) || ''); }
+      if (useJsonp) return jsonp(u);
+    }
     let r;
-    if (method === 'GET') { u.searchParams.set('token', sheetCfg.kode); u.searchParams.set('since', String(body || 0)); u.searchParams.set('sid', SID); u.searchParams.set('by', myName || ''); u.searchParams.set('at', homeV ? 'Home' : bl(B.get(cur)) || ''); r = await fetch(u, { cache: 'no-store' }); }
-    else if (method === 'LOG') { u.searchParams.set('token', sheetCfg.kode); u.searchParams.set('log', '1'); u.searchParams.set('limit', String(body || 200)); r = await fetch(u, { cache: 'no-store' }); }
-    else r = await fetch(u, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ token: sheetCfg.kode, by: body[0]?.by || myName, ops: body.map(({ o, p, d }) => ({ o, p, d })) }) });
+    try {
+      if (method !== 'POST') r = await fetch(u, { cache: 'no-store' });
+      else r = await fetch(u, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ token: sheetCfg.kode, by: body[0]?.by || myName, ops: body.map(({ o, p, d }) => ({ o, p, d })) }) });
+    } catch (e) {
+      // fetch ditolak (jaringan/ekstensi/CORS): pakai jalur cadangan
+      if (method !== 'POST') { useJsonp = true; return jsonp(u); }
+      noCors = true; return call(method, body);
+    }
     const j = await r.json();
     if (!j.ok) throw Object.assign(new Error(j.error || 'gagal'), { code: j.error === 'kode' ? 'kode' : 'server' });
     return j;
@@ -2228,7 +2256,7 @@ $('shOk').addEventListener('click', async () => {
   const old = { ...sheetCfg };
   sheetCfg = { url, kode }; $('shOk').disabled = true; $('shOk').textContent = 'Menghubungkan…';
   try { await SheetDB.test(); }
-  catch (e) { sheetCfg = old; $('shOk').disabled = false; $('shOk').textContent = 'Masuk'; return err(e.code === 'kode' ? 'Kode akses salah.' : 'Database tidak bisa dihubungi. Periksa link-nya, atau coba lagi.'); }
+  catch (e) { sheetCfg = old; $('shOk').disabled = false; $('shOk').textContent = 'Masuk'; return err(e.code === 'kode' ? 'Kode akses salah.' : 'Database tidak bisa dihubungi (' + (e.message || e) + '). Coba lagi, atau buka di jendela Incognito.'); }
   $('shOk').disabled = false; $('shOk').textContent = 'Masuk';
   try { if (!window.SHEETS_URL) localStorage.setItem(CFG_KEY, JSON.stringify({ url: sheetCfg.url })); localStorage.removeItem(CFG_KEY + '-old'); sessionStorage.setItem('cekdok-sheets-kode', kode); localStorage.setItem('cekdok.nama', nm); } catch (e) {}
   const reload = live && (old.url !== url);
