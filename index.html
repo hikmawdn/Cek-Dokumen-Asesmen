@@ -42,7 +42,12 @@ body:not(.home) #home{display:none}
 .htools{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
 .htools input{flex:1;min-width:200px;max-width:380px;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:var(--bg);font-size:16px}
 .keg{border:1px solid var(--line);border-radius:16px;margin:0 0 14px;overflow:hidden}
-.kgh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:12px 18px;background:var(--card)}
+.kgh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:12px 18px;background:var(--card);cursor:pointer;list-style:none;min-height:56px}
+.kgh::-webkit-details-marker{display:none}
+.kgh::before{content:'▸';color:var(--mute);font-size:14px;width:12px}
+details.keg[open]>.kgh::before{content:'▾'}
+details.keg:not([open])>.kgh{background:var(--bg)}
+.kgh:hover{background:var(--card)}
 .kgh b{font-size:18px}.kgh .m{color:var(--mute);font-size:14px}.kgh .sp{flex:1}
 .hbt{display:grid;grid-template-columns:minmax(0,1.6fr) 160px 84px minmax(160px,1fr) 120px 16px;gap:12px;align-items:center;width:100%;padding:12px 18px;border:0;border-top:1px solid var(--line);background:var(--bg);text-align:left;font:inherit;color:inherit;cursor:pointer}
 .hbt:hover{background:var(--card)}
@@ -933,7 +938,7 @@ function renderBatches() {
   $('hB').textContent = [cb?.kegiatan && cb.batch ? cb.batch : '', cb ? MET[batchMet(cur)] || 'Metode belum dipilih' : '', cb?.arsip ? 'Diarsipkan' : ''].filter(Boolean).join(' · ');
 }
 /* ---------- daftar isi kegiatan ---------- */
-let hFilt = { q: '', v: 'aktif' };
+let hFilt = { q: '', v: 'aktif' }; const hOpen = new Set(); // kegiatan yang sedang dibuka
 function batchSum(bid) {
   const xs = rowsOf(bid), cs = xs.map(calc), k = s => cs.filter(c => c.s === s).length;
   const l = k('lengkap'), t = k('tidak'), p = k('proses'), dicek = cs.some(c => c.d || c.t || c.p);
@@ -957,13 +962,13 @@ function renderHome() {
   const groups = [...g.entries()].map(([k, xs]) => [k, xs.sort((x, y) => byName(x[1].batch || x[1].name || '', y[1].batch || y[1].name || ''))]).sort((x, y) => byName(x[0], y[0]));
   L.innerHTML = groups.map(([k, xs]) => {
     const sm = xs.map(([id]) => batchSum(id)), n = sm.reduce((s, x) => s + x.n, 0), l = sm.reduce((s, x) => s + x.l, 0);
-    return `<div class="keg"><div class="kgh"><b>${esc(k)}</b><span class="m">${xs.length} batch · ${n} asesi</span><span class="sp"></span><span class="m">${l}/${n} lengkap</span></div>`
+    return `<details class="keg" data-k="${esc(k)}"${hOpen.has(k) || q ? ' open' : ''}><summary class="kgh"><b>${esc(k)}</b><span class="m">${xs.length} batch · ${n} asesi</span><span class="sp"></span><span class="m">${l}/${n} lengkap</span></summary>`
       + xs.map(([id, b], i) => { const x = sm[i], w = x.n || 1, m = batchMet(id);
         const parts = [x.l && x.l + ' lengkap', x.t && x.t + ' tidak', x.p && x.p + ' belum'].filter(Boolean).join(' · ') || 'Belum ada asesi';
         return `<button type="button" class="hbt${b.arsip ? ' ar' : ''}" data-hb="${esc(id)}"><div><div class="nm">${esc(b.batch || (b.kegiatan ? 'Tanpa nama batch' : b.name) || 'Batch')}${b.arsip ? ' <span style="font-weight:600;color:var(--mute);font-size:13px">· Diarsipkan</span>' : ''}</div><div class="sk">${esc(b.skema || 'Skema belum diisi')}</div></div>
           <span class="tag">${esc(MET[m] || 'Metode belum dipilih')}</span><span class="num">${x.n} asesi</span>
           <div class="pg"><div class="hbar"><i style="width:${x.l / w * 100}%"></i><i style="width:${x.t / w * 100}%"></i></div><span>${parts}</span></div>
-          <span class="chip c-${x.st[0]}">${x.st[1]}</span><span class="go">›</span></button>`; }).join('') + '</div>';
+          <span class="chip c-${x.st[0]}">${x.st[1]}</span><span class="go">›</span></button>`; }).join('') + '</details>';
   }).join('');
 }
 function openBatch(bid) {
@@ -974,6 +979,7 @@ function openBatch(bid) {
 function goHome() { homeV = true; document.body.classList.add('home'); sel = null; renderBatches(); render(); scrollTo({ top: 0 }); }
 $('bHome').addEventListener('click', goHome);
 $('hList').addEventListener('click', e => { const b = e.target.closest('[data-hb]'); if (b) openBatch(b.dataset.hb); });
+$('hList').addEventListener('toggle', e => { const d = e.target; if (!d.matches?.('details.keg') || hFilt.q) return; d.open ? hOpen.add(d.dataset.k) : hOpen.delete(d.dataset.k); }, true);
 $('hq').addEventListener('input', e => { hFilt.q = e.target.value; renderHome(); });
 $('hSeg').addEventListener('click', e => { const b = e.target.closest('[data-hv]'); if (b) { hFilt.v = b.dataset.hv; renderHome(); } });
 document.body.classList.add('home');
