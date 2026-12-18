@@ -36,7 +36,7 @@ button{cursor:pointer}
 .top p.bt:empty{display:none}
 .hback{border:0;background:none;padding:0;min-height:32px;font:inherit;font-weight:700;color:var(--ink);cursor:pointer;margin-right:10px}
 .hback:hover{text-decoration:underline}
-body.home .hback,body.home #mDl,body.home .stats,body.home .work,body.home .rekap{display:none!important}
+body.home .hback,body.home #mDl,body.home #bRenum,body.ro #bRenum,body.home #bRenumU,body.ro #bRenumU,body.home .stats,body.home .work,body.home .rekap{display:none!important}
 body:not(.home) #home{display:none}
 #home{max-width:1240px;margin:auto;padding:4px clamp(16px,4vw,40px) 24px}
 .htools{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
@@ -83,6 +83,8 @@ body:not(.home) #home{display:none}
     <div class="menu"><button class="btn" data-menu="popMore" aria-haspopup="true" aria-expanded="false" aria-label="Menu lainnya">⋯</button>
       <div class="pop" id="popMore" hidden>
         <button id="bSet">Pengaturan</button>
+        <button id="bRenum">Nomori ulang A–Z</button>
+        <button id="bRenumU" hidden>Kembalikan nomor sebelumnya</button>
         <button id="bBak">Cadangan</button>
       </div></div>
   </div>
@@ -222,6 +224,7 @@ details.ksec .kt{padding-top:0}
     <div class="filt">
       <input id="q" type="search" placeholder="Cari nama asesi" aria-label="Cari nama asesi">
       <select id="fAs" aria-label="Filter asesor"><option value="">Semua asesor</option></select>
+      <select id="fSort" aria-label="Urutan"><option value="">Urut nomor</option><option value="az">Nama A–Z</option></select>
       <select id="fSt" aria-label="Filter status">
         <option value="">Semua status</option>
         <option value="tidak">Tidak lengkap</option>
@@ -546,7 +549,7 @@ const MODE = 'offline';
 let db = null, dl = null, usr = null, myId = null, cur = '', sel = null, live = false, showArsip = false;
 let homeV = true; // halaman daftar isi kegiatan
 let myName = ''; try { myName = localStorage.getItem('cekdok.nama') || ''; } catch (e) {}
-const filt = { q: '', as: '', st: '' };
+const filt = { q: '', as: '', st: '', sort: '' };
 const $ = i => document.getElementById(i);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const MET = { BP: 'Berpengalaman', NBP: 'Non Berpengalaman' };
@@ -673,6 +676,18 @@ function patchAsesi(id, p) {
   queue('asesi/' + id, () => db.doc('asesi/' + id).update({ ...p, up: n.up }));
 }
 function strip(a) { const { id, ...r } = a; return r; }
+// nomori ulang asesi satu batch 1..n sesuai urutan nomor sekarang; kembalikan jumlah yang berubah
+function renumber(bid, az) {
+  let n = 0;
+  const xs = rowsOf(bid);
+  if (az) xs.sort((x, y) => String(x.nama || '').localeCompare(String(y.nama || ''), 'id', { sensitivity: 'base' }));
+  xs.forEach((a, i) => {
+    if (Number(a.no) === i + 1) return;
+    const x = { ...a, no: i + 1, up: Date.now() }; A.set(a.id, x); n++;
+    queue('asesi/' + a.id, () => db.doc('asesi/' + a.id).update({ no: i + 1, up: x.up }));
+  });
+  return n;
+}
 
 const fmtT = t => t ? new Date(t).toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
 async function whoName(list) {
@@ -982,6 +997,7 @@ function render() {
 
   const q = filt.q.toLowerCase();
   const vis = all.filter(a => (!q || String(a.nama).toLowerCase().includes(q)) && (!filt.as || a.asesor === filt.as) && (!filt.st || (filt.st === 'noscan' ? !a.scan : filt.st === 'hK' ? a.hasil === 'K' : filt.st === 'hBK' ? a.hasil === 'BK' : filt.st === 'h0' ? !a.hasil : cs.get(a.id).s === filt.st)));
+  if (filt.sort === 'az') vis.sort((x, y) => String(x.nama || '').localeCompare(String(y.nama || ''), 'id', { sensitivity: 'base' }));
   const L = $('list');
   if (!all.length) L.innerHTML = '<div class="empty"><b>Belum ada data</b>Klik Upload Excel untuk memasukkan daftar asesi dan asesor.</div>';
   else if (!vis.length) L.innerHTML = '<div class="empty">Tidak ada asesi yang cocok dengan filter.</div>';
@@ -1086,6 +1102,33 @@ $('list').addEventListener('click', e => {
 $('q').addEventListener('input', e => { filt.q = e.target.value; render(); });
 $('fAs').addEventListener('change', e => { filt.as = e.target.value; render(); });
 $('fSt').addEventListener('change', e => { filt.st = e.target.value; render(); });
+$('bRenum').addEventListener('click', async () => {
+  if (!cur || homeV) return; if (isRO()) { toast(RO_MSG); return; }
+  const n = rowsOf(cur).length; if (!n) { toast('Batch ini belum punya asesi.'); return; }
+  if (!await ask('Nomori ulang A–Z?', `Nomor ${n} asesi di batch ini akan diganti mengikuti abjad nama (A = nomor 1). Nomor baru juga dipakai di Excel dan formulir.`, 'Nomori ulang')) return;
+  const bid = cur, snap = Object.fromEntries(rowsOf(bid).map(a => [a.id, a.no]));
+  const c = renumber(bid, true); filt.sort = ''; $('fSort').value = '';
+  if (c) renumUndo.set(bid, snap);
+  render(); renumBtn();
+  if (c) toast(`Nomor ${c} asesi disesuaikan dengan urutan A–Z.`, () => renumRestore(bid)); else toast('Nomor sudah urut A–Z.');
+});
+// simpan nomor lama selama halaman terbuka, supaya penomoran ulang bisa dibatalkan
+const renumUndo = new Map();
+function renumBtn() { $('bRenumU').hidden = !renumUndo.has(cur); }
+function renumRestore(bid) {
+  const snap = renumUndo.get(bid); if (!snap) return;
+  if (isRO(bid)) { toast(RO_MSG); return; }
+  let n = 0;
+  for (const [id, no] of Object.entries(snap)) {
+    const a = A.get(id); if (!a || a.no === no) continue;
+    const x = { ...a, no, up: Date.now() }; A.set(id, x); n++;
+    queue('asesi/' + id, () => db.doc('asesi/' + id).update({ no, up: x.up }));
+  }
+  renumUndo.delete(bid); render(); renumBtn();
+  toast(`Nomor ${n} asesi dikembalikan seperti sebelumnya.`);
+}
+$('bRenumU').addEventListener('click', () => renumRestore(cur));
+$('fSort').addEventListener('change', e => { filt.sort = e.target.value; render(); });
 document.querySelectorAll('.st').forEach(b => b.addEventListener('click', () => { filt.st = filt.st === b.dataset.f ? '' : b.dataset.f; render(); }));
 $('rek').addEventListener('click', e => {
   const tr = e.target.closest('tr[data-as]'); if (!tr) return;
@@ -1131,8 +1174,9 @@ $('det').addEventListener('click', e => {
     if (isRO(a.b)) { toast(RO_MSG); return; }
     ask('Hapus asesi?', `${a.nama} dan semua centangnya akan dihapus dari batch ini.`, 'Hapus').then(ok => {
       if (!ok) return;
-      A.delete(a.id); sel = null; render();
+      A.delete(a.id); sel = null;
       queue('asesi/' + a.id, () => db.doc('asesi/' + a.id).delete());
+      const n = renumber(a.b); render(); if (n) toast(`${a.nama} dihapus. Nomor ${n} asesi disesuaikan.`);
     });
   }
 });
@@ -1182,7 +1226,7 @@ function fitPop(p) {
 function closeMenus(except) { document.querySelectorAll('.pop').forEach(p => { if (p !== except) { p.hidden = true; document.querySelector(`[data-menu="${p.id}"]`)?.setAttribute('aria-expanded', 'false'); } }); }
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-menu]');
-  if (t) { const p = $(t.dataset.menu); closeMenus(p); p.hidden = !p.hidden; t.setAttribute('aria-expanded', String(!p.hidden)); if (!p.hidden) { fitPop(p); p.querySelector('button')?.focus(); } return; }
+  if (t) { const p = $(t.dataset.menu); closeMenus(p); p.hidden = !p.hidden; t.setAttribute('aria-expanded', String(!p.hidden)); if (!p.hidden) { if (p.id === 'popMore') renumBtn(); fitPop(p); p.querySelector('button')?.focus(); } return; }
   if (!e.target.closest('.pop') || e.target.closest('.pop button')) closeMenus();
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenus(); });
