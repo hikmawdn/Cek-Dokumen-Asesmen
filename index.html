@@ -174,6 +174,10 @@ body.rk .work{display:none}body:not(.rk) .rekap{display:none}
 .nmIn{display:block;width:100%;font-size:clamp(22px,2.6vw,28px);line-height:1.15;font-weight:800;border:1px solid transparent;border-radius:10px;padding:4px 8px;margin:0 0 2px -9px;background:transparent}
 .nmIn:hover{border-color:var(--line)}.nmIn:focus{border-color:var(--ink);background:var(--bg)}
 .meta input.noIn{width:72px}
+.mro #maNew,.mro #maUp,.mro #skAdd,.mro #mpUp,.mro #mpAdd,.mro [data-skdel],.mro [data-mp]{display:none!important}
+body.r-tamu #bUp,body.r-tamu #mDl,body.r-tamu .menu:has(>[data-menu=popMore]),body.r-tamu #bLog,body.r-tamu #bAdd,body.r-tamu .meta.nip,body.r-tamu #dLinkW,body.r-tamu #dOpen,body.r-tamu .dhead .menu,body.r-tamu .dact,body.r-tamu .khint,body.r-tamu #bHomeUp{display:none!important}
+body.r-pemeriksa #bDelBatch,body.r-pemeriksa #dDel,body.home.r-pemeriksa #bSet,body.r-pemeriksa #bakMerge,body.r-pemeriksa #bakReplace,body.r-pemeriksa #bakOpenW{display:none!important}
+body.r-pemeriksa .dcfg.cfgsk summary{pointer-events:none}body.r-pemeriksa .dcfg.cfgsk summary>span:last-child{display:none}
 .matool{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.matool .sp{flex:1}
 #maQ{min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:inherit;min-width:200px;flex:1;max-width:320px;background:var(--bg);color:var(--ink)}
 #maF{min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 8px;font:inherit;background:var(--bg);color:var(--ink)}
@@ -404,7 +408,7 @@ dialog::backdrop{background:rgba(16,20,24,.55)}
 .foot{max-width:1240px;margin:8px auto 0;padding:18px clamp(16px,4vw,40px) 28px;border-top:1px solid var(--line);color:var(--mute);font-size:13px;line-height:1.6;text-align:center}
 .foot b{color:var(--ink);font-weight:600}
 </style>
-<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Versi 20261218.2243</span></footer>
+<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Versi 20261218.2313</span></footer>
 <script>document.getElementById('fYear').textContent = new Date().getFullYear();</script>
 
 <dialog id="mUp"><div class="mb">
@@ -594,7 +598,7 @@ dialog::backdrop{background:rgba(16,20,24,.55)}
   <p id="bakInfo"></p>
   <div class="mact" style="justify-content:flex-start;flex-wrap:wrap"><button type="button" class="btn pri" id="bakXlsx">Unduh cadangan Excel</button><button type="button" class="btn" id="bakSave">Unduh cadangan JSON</button></div>
   <p style="font-size:13px;color:var(--mute);margin-top:6px"><b>Excel</b> untuk dibaca, dicetak, atau dilaporkan: semua batch dan asesi dalam satu file. <b>JSON</b> untuk memulihkan data ke aplikasi (Buka file cadangan di bawah).</p>
-  <label>Buka file cadangan (.json)
+  <label id="bakOpenW">Buka file cadangan (.json)
     <input type="file" id="bakFile" accept=".json,application/json" style="display:block;margin-top:8px;max-width:100%">
   </label>
   <div class="prev" id="bakPrev"></div>
@@ -689,6 +693,13 @@ const MODE = 'sheets';
 let db = null, dl = null, usr = null, myId = null, cur = '', sel = null, live = false, showArsip = false;
 let homeV = true; // halaman daftar isi kegiatan
 let myName = ''; try { myName = localStorage.getItem('cekdok.nama') || ''; } catch (e) {}
+// peran akun (versi Google Sheets): admin, pemeriksa, tamu. Versi lain selalu admin.
+let myRole = 'admin';
+const isAdmin = () => myRole === 'admin', isGuest = () => myRole === 'tamu';
+function applyRole() {
+  if (isGuest()) RO_MSG = 'Akun tamu hanya bisa melihat data.';
+  document.body.classList.toggle('r-tamu', isGuest()); document.body.classList.toggle('r-pemeriksa', myRole === 'pemeriksa'); }
+const ADMIN_MSG = 'Hanya admin yang bisa melakukan ini.';
 const filt = { q: '', as: '', st: '', sort: '' };
 const $ = i => document.getElementById(i);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -730,6 +741,7 @@ function skGuess(keg) {
   return hit ? { ...hit } : null;
 }
 function skRemember(nama, nomor) {
+  if (!isAdmin()) return;   // daftar skema hanya diubah admin
   if (!nama || skFind(nama)) { const f = skFind(nama); if (f && nomor && !f.nomor) { f.nomor = nomor; skSave(); } return; }
   skemas.push({ nama, nomor }); skSave();
 }
@@ -737,8 +749,8 @@ function skSave() { skFill(); if (db) queue('config/skema', () => db.doc('config
 const batchMet = bid => { const b = B.get(bid); if (b?.metode) return b.metode; const ms = [...new Set([...A.values()].filter(a => a.b === bid && a.metode).map(a => a.metode))]; return ms.length === 1 ? ms[0] : ''; };
 // versi claude.ai sudah tidak dipakai: aplikasi pindah ke GitHub + Google Sheets
 const MOVED_URL = 'https://hikmawdn.github.io/Cek-Dokumen-Asesmen/', MOVED = MODE === 'online';
-const isRO = (bid = homeV ? '' : cur) => MOVED || !!B.get(bid)?.arsip;
-const RO_MSG = MOVED ? 'Versi ini sudah tidak dipakai dan hanya bisa dilihat. Silakan bekerja di ' + MOVED_URL : 'Batch ini sudah selesai dan hanya bisa dilihat. Buka kembali lewat ⋯ → Pengaturan untuk mengubahnya.';
+const isRO = (bid = homeV ? '' : cur) => MOVED || isGuest() || !!B.get(bid)?.arsip;
+let RO_MSG = MOVED ? 'Versi ini sudah tidak dipakai dan hanya bisa dilihat. Silakan bekerja di ' + MOVED_URL : 'Batch ini sudah selesai dan hanya bisa dilihat. Buka kembali lewat ⋯ → Pengaturan untuk mengubahnya.';
 // tahun batch: isian sendiri, atau tahun saat batch diupload
 // nama asesi & asesor selalu huruf kapital
 const UP = v => String(v ?? '').trim().replace(/\s+/g, ' ').toLocaleUpperCase('id-ID');
@@ -988,7 +1000,7 @@ function ktPanel(tab, a) {
       <div class="opt">${optB('d.' + k + '.v', 'K', 'K', 'g')}${optB('d.' + k + '.v', 'BK', 'BK', 'r')}</div>
       ${ktGet(a, 'd.' + k + '.k') ? '' : `<button type="button" class="kadd" data-kadd="d.${k}.k">+ Keterangan</button>`}<input type="text" class="kk" data-ktt="d.${k}.k" data-live placeholder="Keterangan (opsional)" aria-label="Keterangan ${c}"${ktGet(a, 'd.' + k + '.k') ? '' : ' hidden'}></div>`;
     return `<div class="kt"><p class="kh"><b>Wajib</b> otomatis K (ganti ke BK bila perlu). <b>Opsional</b> otomatis K bila dokumennya diisi di checklist.</p>
-    <details class="dcfg"><summary><span>Instrumen ${src.kind === 'skema' ? 'skema' : 'batch'} <b>${esc(src.label)}</b> · ${esc(MET[a.metode] || '')} — wajib: ${esc(sh(wl) || '-')}${ol.length ? ' · opsional: ' + esc(sh(ol)) : ''}</span> <span style="text-decoration:underline">Ubah</span></summary>
+    <details class="dcfg${src.kind === 'skema' ? ' cfgsk' : ''}"><summary><span>Instrumen ${src.kind === 'skema' ? 'skema' : 'batch'} <b>${esc(src.label)}</b> · ${esc(MET[a.metode] || '')} — wajib: ${esc(sh(wl) || '-')}${ol.length ? ' · opsional: ' + esc(sh(ol)) : ''}</span> <span style="text-decoration:underline">Ubah</span></summary>
       <p class="ks" style="margin:4px 0 8px">Atur status tiap instrumen. Berlaku untuk semua asesi ${src.kind === 'skema' ? 'dengan skema ini dan' : 'di batch ini dengan'} metode ${esc(MET[a.metode] || '')}.</p>
       ${KT_D.map(([k, c]) => `<div class="kr" style="padding:6px 0"><div class="kl" style="font-size:14px">${c}</div><div class="opt">${[['w', 'Wajib', 'g'], ['o', 'Opsional', ''], ['', 'Tidak dipakai', '']].map(([v, lb, cl]) => `<button type="button" data-d11="${k}" data-st="${v}" class="${d11State(a, k) === v ? 'on ' + cl : ''}" aria-pressed="${d11State(a, k) === v}">${lb}</button>`).join('')}</div></div>`).join('')}
     </details>
@@ -1349,7 +1361,7 @@ function renderDet() {
     D.innerHTML = `<button class="btn back" id="dBack">← Kembali ke daftar</button>
       <div class="dhead"><input id="dNama" class="nmIn" data-live autocomplete="off" aria-label="Nama asesi" placeholder="Ketik nama asesi">
         <div class="menu"><button class="btn" data-menu="popAs" aria-haspopup="true" aria-expanded="false" aria-label="Menu asesi">⋯</button>
-          <div class="pop" id="popAs" hidden>${a.metode ? '<button id="dVA">Unduh FR.VA</button><button id="dKT">Unduh Analisa Imparsialitas</button>' : ''}<button id="dDel" class="dng">Hapus asesi</button></div></div></div>
+          <div class="pop" id="popAs" hidden>${a.metode ? '<button id="dVA">Unduh FR.VA</button><button id="dKT">Unduh Analisa Imparsialitas</button>' : ''}${isAdmin() ? '<button id="dDel" class="dng">Hapus asesi</button>' : ''}</div></div></div>
       <details class="dinfo" id="dInfo"${detInfo ? ' open' : ''}><summary id="dInfoS">Data asesi</summary>
       <div class="meta"><label for="dNoIn">No.</label><input id="dNoIn" class="noIn" data-live inputmode="numeric" autocomplete="off"><span>·</span><label for="dAs">Asesor</label><input id="dAs" data-live list="asList" autocomplete="off"><datalist id="asList"></datalist></div>
       <p class="aswarn" id="dAsWarn" hidden></p>
@@ -1376,6 +1388,7 @@ function renderDet() {
   if (document.activeElement !== $('dNip')) $('dNip').value = a.nip || '';
   if (document.activeElement !== $('dAsNip')) $('dAsNip').value = asNipOf(a.asesor); $('dAsNip').disabled = !a.asesor;
   if (document.activeElement !== $('dAsMet')) $('dAsMet').value = asMetOf(a.asesor); $('dAsMet').disabled = !a.asesor;
+  if (!isAdmin()) { $('dAsNip').disabled = $('dAsMet').disabled = true; $('dAsNip').title = $('dAsMet').title = 'NIP & MET asesor diubah admin lewat Data master'; }
   const li = $('dLink'); if (document.activeElement !== li) li.value = a.link || '';
   $('dScan').checked = !!a.scan; $('dLinkW').hidden = !a.scan && !a.link;
   $('det').querySelectorAll('[data-hasil]').forEach(b => b.classList.toggle('on', a.hasil === b.dataset.hasil));
@@ -1391,7 +1404,7 @@ function renderDet() {
   if (isRO(a.b)) {
     D.querySelectorAll('input, textarea, .tg button, .opt button, [data-ktall], #dAll, #dDel').forEach(el => { el.disabled = true; });
     $('dDel')?.remove(); $('dAll')?.closest('.dact')?.remove();
-    if (!$('roNote')) D.querySelector('.dhead')?.insertAdjacentHTML('afterend', '<p class="ronote" id="roNote">Batch sudah selesai: data hanya bisa dilihat dan diunduh.</p>');
+    if (!$('roNote')) D.querySelector('.dhead')?.insertAdjacentHTML('afterend', `<p class="ronote" id="roNote">${isGuest() ? 'Akun tamu: data hanya bisa dilihat.' : 'Batch sudah selesai: data hanya bisa dilihat dan diunduh.'}</p>`);
   }
   $('dProg').innerHTML = a.metode
     ? `<span class="chip c-${c.s}">${SL[c.s]}</span> &nbsp;${c.d} lengkap${c.p ? ' (' + c.p + ' sudah diperbaiki)' : ''} · ${c.t} tidak lengkap · ${c.b} belum dicek, dari ${c.n} dokumen (${c.w} wajib${c.ou ? ' + ' + c.ou + ' opsional' : ''})`
@@ -1511,6 +1524,7 @@ $('det').addEventListener('change', e => {
       (async () => {
         let use = v;
         if (sg && await ask('Asesor belum ada di Data master', `"${v}" belum ada di Data master asesor.\n\nMaksud Anda ${sg.x}?`, 'Ya, pakai ' + sg.x)) use = sg.x;
+        else if (!isAdmin()) { toast(`"${v}" belum ada di Data master. Asesor baru hanya bisa ditambahkan admin.`); $('dAs').value = A.get(id)?.asesor || ''; return; }
         else if (!await ask('Tambahkan asesor baru?', `Tambahkan "${v}" sebagai asesor baru di Data master?`, 'Tambahkan')) { $('dAs').value = A.get(id)?.asesor || ''; return; }
         if (use === v) { maAdd(v); asNipSave(); }
         $('dAs').value = use; patchAsesi(id, { asesor: use }); $('dAsNip').value = asNipOf(use); $('dAsMet').value = asMetOf(use);
@@ -1753,9 +1767,11 @@ function upAsMap() {
   const off = [...new Set(parsed.rows.map(r => r.asesor).filter(n => n && asOff[n]))];
   parsed.asMap = parsed.asMap || {};
   if (!un.length && !off.length) { W.innerHTML = ''; return; }
-  W.innerHTML = (un.length ? `<div class="asmap"><b>${un.length} asesor belum ada di Data master.</b> Pilih nama yang benar, atau tambahkan sebagai asesor baru:` + un.map(n => {
-    const sg = maSuggest(n); if (!(n in parsed.asMap)) parsed.asMap[n] = sg[0] && sg[0].s >= .75 ? sg[0].x : '';
-    return `<label class="amr"><span>${esc(n)}</span><select data-asmap="${esc(n)}">${sg.map(o => `<option value="${esc(o.x)}"${parsed.asMap[n] === o.x ? ' selected' : ''}>Ganti jadi ${esc(o.x)} (${Math.round(o.s * 100)}% mirip)</option>`).join('')}<option value=""${parsed.asMap[n] === '' ? ' selected' : ''}>Tambahkan sebagai asesor baru</option></select></label>`;
+  const adm = isAdmin(); parsed.asBlock = [];
+  W.innerHTML = (un.length ? `<div class="asmap"><b>${un.length} asesor belum ada di Data master.</b> ${adm ? 'Pilih nama yang benar, atau tambahkan sebagai asesor baru:' : 'Pilih nama yang benar. Asesor baru hanya bisa ditambahkan admin lewat Data master.'}` + un.map(n => {
+    const sg = maSuggest(n); if (!(n in parsed.asMap)) parsed.asMap[n] = sg[0] && (sg[0].s >= .75 || !adm) ? sg[0].x : '';
+    if (!adm && !sg.length) { parsed.asBlock.push(n); return `<div class="amr"><span>${esc(n)}</span><span class="er" style="font-weight:400">Tidak ada nama yang mirip. Minta admin menambahkannya dulu.</span></div>`; }
+    return `<label class="amr"><span>${esc(n)}</span><select data-asmap="${esc(n)}">${sg.map(o => `<option value="${esc(o.x)}"${parsed.asMap[n] === o.x ? ' selected' : ''}>Ganti jadi ${esc(o.x)} (${Math.round(o.s * 100)}% mirip)</option>`).join('')}${adm ? `<option value=""${parsed.asMap[n] === '' ? ' selected' : ''}>Tambahkan sebagai asesor baru</option>` : ''}</select></label>`;
   }).join('') + '</div>' : '') + (off.length ? `<div class="asmap"><b>Asesor nonaktif di Data master:</b> ${esc(off.join(', '))}</div>` : '');
 }
 document.addEventListener('change', e => { const s_ = e.target.closest?.('[data-asmap]'); if (s_ && parsed) parsed.asMap[s_.dataset.asmap] = s_.value; });
@@ -1771,6 +1787,7 @@ $('upGo').addEventListener('click', async () => {
   let bid = $('upTo').value;
   const now = Date.now(), dm = $('upMet').value;
   if (!dm) { toast('Pilih metode asesmen untuk batch ini.'); go.disabled = false; return; }
+  if (parsed.asBlock?.length) { toast(`${parsed.asBlock.length} asesor belum ada di Data master: ${parsed.asBlock.slice(0, 3).join(', ')}. Minta admin menambahkannya dulu.`); go.disabled = false; return; }
   if (parsed.asMap) { let add = false;
     for (const r of parsed.rows) if (r.asesor && r.asesor in parsed.asMap) { const t = parsed.asMap[r.asesor]; if (t) r.asesor = t; else add = maAdd(r.asesor) || add; }
     parsed.asMap = null; if (add) asNipSave(); }
@@ -2356,7 +2373,7 @@ function maDraw() {
       <td data-l="NIP">${asNip[n] ? esc(asNip[n]) : '<span class="miss">Belum ada</span>'}</td><td data-l="MET">${asMet[n] ? esc(asMet[n]) : '<span class="miss">Belum ada</span>'}</td>
       <td class="skl" data-l="Skema">${sk.length ? esc(sk.join('; ')) : '<span style="color:var(--mute)">Semua skema</span>'}</td>
       <td class="num" data-l="Asesi">${u ? u.n : 0}${u ? `<small class="bsn"> · ${u.bs.size} batch</small>` : ''}</td>
-      <td><button type="button" class="lnk" data-maed="${esc(n)}"${MOVED ? ' disabled' : ''}>Ubah</button></td></tr>`; }).join('')
+      <td>${isAdmin() ? `<button type="button" class="lnk" data-maed="${esc(n)}"${MOVED ? ' disabled' : ''}>Ubah</button>` : ''}</td></tr>`; }).join('')
     : '<tr><td colspan="6" style="color:var(--mute)">Tidak ada asesor yang cocok.</td></tr>';
 }
 function maOpen(n) {
@@ -2370,15 +2387,17 @@ function maOpen(n) {
   $('meDel').hidden = !n || !!u;
   $('mMaEd').showModal(); setTimeout(() => $(n ? 'meNip' : 'meNama').focus(), 0);
 }
-$('bMaster').addEventListener('click', () => { closeMenus?.(); skDraft = skemas.map(x => ({ ...x, _o: x.nama })); drawSk(); drawMp(); maDraw(); maTab('as'); $('mMaster').showModal(); });
+$('bMaster').addEventListener('click', () => { closeMenus?.(); skDraft = skemas.map(x => ({ ...x, _o: x.nama })); drawSk(); drawMp(); maDraw(); maTab('as');
+  const ro = !isAdmin(); $('mMaster').classList.toggle('mro', ro); $('maSk').querySelectorAll('input, button, select').forEach(el => { el.disabled = ro || MOVED; });
+  $('mMaster').showModal(); });
 function maTab(k) { $('maNav').querySelectorAll('[data-mtab]').forEach(b => b.classList.toggle('on', b.dataset.mtab === k)); $('mMaster').querySelectorAll('section[data-mtab]').forEach(x => x.hidden = x.dataset.mtab !== k); }
 $('maNav').addEventListener('click', e => { const b = e.target.closest('[data-mtab]'); if (b) maTab(b.dataset.mtab); });
 // pindahkan bagian Skema & MAPA dari Pengaturan ke Data master
 $('maSk').append(...[...document.querySelector('#mSet section[data-ssec="s"]').childNodes]); document.querySelector('#mSet section[data-ssec="s"]').remove();
 $('maQ').addEventListener('input', maDraw); $('maF').addEventListener('change', maDraw);
 $('matb').addEventListener('click', e => { const b = e.target.closest('[data-maed]'); if (b) maOpen(b.dataset.maed); });
-$('matb').addEventListener('dblclick', e => { const r = e.target.closest('[data-ma]'); if (r && !MOVED) maOpen(r.dataset.ma); });
-$('maNew').addEventListener('click', () => { if (!MOVED) maOpen(null); });
+$('matb').addEventListener('dblclick', e => { const r = e.target.closest('[data-ma]'); if (r && !MOVED && isAdmin()) maOpen(r.dataset.ma); });
+$('maNew').addEventListener('click', () => { if (!MOVED && isAdmin()) maOpen(null); });
 $('meOk').addEventListener('click', async () => {
   const err = m => { $('meErr').textContent = m; $('meErr').hidden = false; };
   const nm = UP($('meNama').value), old = maEdit || '';
@@ -2417,7 +2436,7 @@ $('maXl').addEventListener('click', () => {
   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Asesor'); XLSX.utils.book_append_sheet(wb, wsk, 'Daftar skema');
   save('Data master asesor', wb);
 });
-$('maUp').addEventListener('click', () => { if (!MOVED) $('maFile').click(); });
+$('maUp').addEventListener('click', () => { if (!MOVED && isAdmin()) $('maFile').click(); });
 $('maFile').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   if (!window.XLSX) { toast('Pembaca Excel belum termuat.'); return; }
@@ -2631,7 +2650,9 @@ if (window.SHEETS_URL) sheetCfg.url = window.SHEETS_URL;
 // sesi login hanya diingat selama tab ini terbuka: setelah tab ditutup harus masuk lagi
 // (sheetCfg.kode sekarang berisi token sesi dari server, bukan kode tim)
 let myUser = '';
-try { const z = JSON.parse(sessionStorage.getItem('cekdok-sheets-sesi') || '{}'); sheetCfg.kode = z.t || ''; myUser = z.u || ''; if (z.n) myName = z.n; } catch (e) {}
+try { const z = JSON.parse(sessionStorage.getItem('cekdok-sheets-sesi') || '{}'); sheetCfg.kode = z.t || ''; myUser = z.u || ''; if (z.n) myName = z.n; myRole = z.r || (myUser ? 'pemeriksa' : 'tamu'); } catch (e) {}
+if (!sheetCfg.kode) myRole = 'tamu';
+const PERAN_L = { admin: 'Admin', pemeriksa: 'Pemeriksa', tamu: 'Tamu' };
 /* SHA-256 (dipakai untuk mengubah password jadi hash sebelum dikirim) */
 function sha256(str) {
   const K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
@@ -2728,8 +2749,12 @@ const SheetDB = (() => {
     const ops = pending.slice(0, 150);
     try {
       const by = ops[0].by, same = ops.filter(o => o.by === by); ops.length = same.length;
-      await call('POST', ops);
+      const jr = await call('POST', ops);
       pending = pending.slice(ops.length); savePend(); failN = 0;
+      if (jr && jr.ditolak && jr.ditolak.length) {   // tidak diizinkan untuk peran ini: kembalikan dari server
+        const ch = []; for (const p of new Set(jr.ditolak)) if (docs.has(p)) { docs.delete(p); ch.push({ p, del: true }); }
+        if (ch.length) emit(ch); since = 0; poll().catch(() => {}); SheetDB.onDenied?.(jr.ditolak);
+      }
       const done = waiters.filter(w => w.seq <= ops[ops.length - 1].seq); waiters = waiters.filter(w => !done.includes(w)); done.forEach(w => w.res());
       SheetDB.onState?.(); SheetDB.onRemote?.();
     } catch (e) {
@@ -2839,8 +2864,9 @@ async function askSetup(msg) {
 }
 $('mSheet').addEventListener('cancel', e => e.preventDefault());
 function sesiSimpan(j) {
-  sheetCfg.kode = j.token; myUser = j.u; myName = j.nama;
-  try { sessionStorage.setItem('cekdok-sheets-sesi', JSON.stringify({ t: j.token, u: j.u, n: j.nama })); localStorage.setItem('cekdok.nama', j.nama); } catch (e) {}
+  sheetCfg.kode = j.token; myUser = j.u; myName = j.nama; myRole = j.peran || 'pemeriksa';
+  try { sessionStorage.setItem('cekdok-sheets-sesi', JSON.stringify({ t: j.token, u: j.u, n: j.nama, r: myRole })); localStorage.setItem('cekdok.nama', j.nama); } catch (e) {}
+  applyRole(); detKey = ''; renderBatches(); render();
 }
 $('shOk').addEventListener('click', async () => {
   const url = $('shUrl').value.trim(), u = $('shUser').value.trim().toLowerCase(), pw = $('shPw').value;
@@ -2861,6 +2887,7 @@ $('shOk').addEventListener('click', async () => {
   $('shOk').disabled = false; $('shOk').textContent = t0;
   if (!j.ok) { if (!live) sheetCfg.url = oldUrl || url;
     if (j.error === 'net') return err('Database tidak bisa dihubungi. Periksa internet lalu coba lagi.');
+    if (j.error === 'habis') return err('Masa berlaku akun ini sudah habis. Hubungi admin.');
     if (j.error === 'kunci') return err(`Terlalu banyak percobaan salah. Akun dikunci ${j.menit || 15} menit.`);
     if (j.error === 'salah' && j.sisa && j.sisa <= 2) return err(`Username atau password salah. ${j.sisa} percobaan lagi sebelum akun dikunci sementara.`);
     if (j.error === 'sudahada') { shSet('login'); }
@@ -2909,7 +2936,7 @@ async function keluar() {
 }
 function whoLine() {
   let w = $('whoLine'); if (!w) { $('conn').insertAdjacentHTML('beforebegin', '<p class="who" id="whoLine"></p>'); w = $('whoLine'); }
-  w.hidden = !myUser; w.textContent = 'Pemeriksa: ' + (myName || '—') + (myUser ? ' (' + myUser + ')' : '') + ' ';
+  w.hidden = !myUser; w.textContent = 'Masuk sebagai: ' + (myName || '—') + (myUser ? ' (' + myUser + ', ' + (PERAN_L[myRole] || myRole) + ')' : '') + ' ';
   const mk = (t, f) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'lnk'; b.textContent = t; b.onclick = f; return b; };
   if (myUser) w.append(mk('Ganti password', () => pwOpen(false)), ' · ', mk('Keluar', keluar));
 }
@@ -2927,6 +2954,7 @@ SheetDB.onState = e => {
   else if (n && lastErr) connSet(`<b>${n} perubahan belum terkirim.</b> Mencoba lagi otomatis… <button type="button" class="lnk" id="svNow">Kirim sekarang</button>`, 'warn sv bad');
   else if (n) connSet(`Menyimpan ${n} perubahan…`, 'sv busy');
   else if (!navigator.onLine) connSet('<b>Tidak ada internet.</b> Data yang tampil mungkin belum terbaru.', 'warn sv bad');
+  else if (isGuest()) connSet('Mode lihat saja · data diperbarui otomatis', 'sv ok');
   else connSet(`✓ Semua perubahan tersimpan di Google Sheets${jam ? ' · ' + jam : ''}`, 'sv ok');
 };
 document.addEventListener('click', e => { if (e.target.id === 'svNow') { SheetDB.flush(); SheetDB.onState(); } });
@@ -3082,7 +3110,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 </style>`);
 let lastPres = [];
 // posisi yang dikirim: "idAsesi<SOH>label batch" saat sedang membuka asesi
-function presAt() { if (homeV) return 'Home'; const l = bl(B.get(cur)) || ''; return sel && A.has(sel) ? sel + '\u0001' + l : l; }
+function presAt() { if (homeV) return 'Home'; const l = bl(B.get(cur)) || ''; return sel && A.has(sel) && !isGuest() ? sel + '\u0001' + l : l; }
 const presSplit = at => { const s = String(at || ''), i = s.indexOf('\u0001'); return i < 0 ? { aid: '', lbl: s } : { aid: s.slice(0, i), lbl: s.slice(i + 1) }; };
 function markPres() {
   const others = new Map();
@@ -3091,7 +3119,7 @@ function markPres() {
     r.querySelector('.pv')?.remove(); const who = others.get(r.dataset.id); if (!who) return;
     r.querySelector('.nm')?.insertAdjacentHTML('beforeend', ` <span class="pv" title="Sedang dibuka oleh ${esc([...who].join(', '))}">● ${esc([...who].join(', '))}</span>`);
   });
-  const det = $('det'); if (!det) return; det.querySelector('#pvBan')?.remove();
+  const det = $('det'); if (!det) return; det.querySelector('#pvBan')?.remove(); if (isGuest()) return;
   const who = sel && others.get(sel);
   if (who && !homeV) det.insertAdjacentHTML('afterbegin', `<div id="pvBan" role="status"><b>${esc([...who].join(' dan '))}</b> juga sedang membuka asesi ini. Sebaiknya satu asesi dikerjakan satu orang, supaya isian tidak saling menimpa.</div>`);
 }
@@ -3118,10 +3146,12 @@ const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null) |
 // susun langkah pembatalan; lewati yang sudah diubah lagi oleh orang lain
 function undoPlan(g) {
   const ops = [], skip = [];
+  if (isGuest()) return { ops, skip };
+  if (!isAdmin() && g.by !== myName) return { ops, skip: ['aktivitas orang lain hanya bisa dibatalkan admin'] };
   for (const x of g.d || []) {
     const [col, id] = x.p.split('/'), cur = col === 'asesi' ? A.get(id) : col === 'batches' ? B.get(id) : null, name = entTitle(x).split(' · ')[0];
     if (col === 'config') { skip.push(name + ' (pengaturan dibatalkan lewat menu Pengaturan)'); continue; }
-    if (x.o === 'baru') { if (cur) ops.push({ t: 'del', col, id, p: x.p }); continue; }
+    if (x.o === 'baru') { if (cur) { if (isAdmin()) ops.push({ t: 'del', col, id, p: x.p }); else skip.push(name + ' (menghapus data hanya oleh admin)'); } continue; }
     if (x.o === 'hapus') { if (cur) continue; if (x.old) ops.push({ t: 'set', col, id, p: x.p, d: x.old }); else skip.push(name + ' (data lama tidak tersimpan)'); continue; }
     if (!cur) { skip.push(name + ' (sudah dihapus)'); continue; }
     let upd = {}, n = 0;
@@ -3206,19 +3236,16 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 #pvBan{background:#e8efff;color:#1e3a8a;border-radius:10px;padding:10px 12px;margin:0 0 12px;font-size:14px;line-height:1.4}
 </style>`);
 
-/* ---------- Data master → Pengguna (akun login) ---------- */
-$('maNav').insertAdjacentHTML('beforeend', '<button type="button" data-mtab="us">Pengguna</button>');
+/* ---------- Data master → Pengguna (akun login, khusus admin) ---------- */
+$('maNav').insertAdjacentHTML('beforeend', '<button type="button" data-mtab="us" id="maUsTab">Pengguna</button>');
+const PERAN_OPT = v => ['admin', 'pemeriksa', 'tamu'].map(k => `<option value="${k}"${v === k ? ' selected' : ''}>${PERAN_L[k]}</option>`).join('');
+const PERAN_D = 'Admin: semua, termasuk aturan, data master, hapus, dan kelola pengguna. Pemeriksa: cek dokumen, upload, tandai/buka batch selesai; tidak bisa mengubah aturan, data master, atau menghapus. Tamu: hanya melihat di layar, tanpa NIP dan link scan, tanpa unduh.';
 $('maSk').insertAdjacentHTML('afterend', `<section data-mtab="us" hidden>
-  <p style="margin-top:0">Setiap pemeriksa masuk dengan akun sendiri. Password disimpan dalam bentuk hash, tidak bisa dilihat siapa pun termasuk dari Google Sheets. Lupa password? Klik <b>Reset password</b> lalu berikan password sementara secara langsung.</p>
+  <p style="margin-top:0">Setiap orang masuk dengan akun sendiri. Password disimpan dalam bentuk hash, tidak bisa dilihat siapa pun termasuk dari Google Sheets.</p>
+  <p style="font-size:13.5px;color:var(--mute);margin-top:0">${PERAN_D}</p>
   <div class="matool"><span class="sp"></span><button type="button" class="btn" id="usNew">+ Tambah pengguna</button></div>
-  <div id="usForm" class="usform" hidden>
-    <div class="two"><label>Nama lengkap <input id="usNama" type="text" autocomplete="off" placeholder="mis. Hikmawati DN"></label>
-    <label>Username <input id="usUser" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="mis. hikmawati"></label></div>
-    <p id="usErr" class="er" hidden></p>
-    <div class="mact" style="margin-top:8px"><span class="sp"></span><button type="button" class="btn" id="usCancel">Batal</button><button type="button" class="btn pri" id="usOk">Buat akun</button></div>
-  </div>
-  <p id="usInfo" style="font-size:14px;color:var(--mute);margin:8px 0"></p>
-  <div class="scroll"><table class="ftab matab"><thead><tr><th>Nama</th><th>Username</th><th>Status</th><th>Login terakhir</th><th></th></tr></thead><tbody id="ustb"></tbody></table></div>
+  <div id="usInfo" style="font-size:14px;color:var(--mute);margin:8px 0"></div>
+  <div class="scroll"><table class="ftab matab"><thead><tr><th>Nama</th><th>Username</th><th>Peran</th><th>Status</th><th>Login terakhir</th><th></th></tr></thead><tbody id="ustb"></tbody></table></div>
 </section>`);
 document.body.insertAdjacentHTML('beforeend', `<dialog id="mTmp"><div class="mb">
   <h3>Password sementara</h3>
@@ -3226,60 +3253,100 @@ document.body.insertAdjacentHTML('beforeend', `<dialog id="mTmp"><div class="mb"
   <div class="tmpbox"><code id="tmpPw"></code><button type="button" class="btn" id="tmpCopy">Salin</button></div>
   <p style="font-size:13.5px;color:var(--mute)">Berikan password ini langsung ke orangnya (jangan lewat grup). Password ini hanya tampil sekali; saat masuk pertama, ia diminta membuat password baru.</p>
   <div class="mact"><span class="sp"></span><button type="button" class="btn pri" data-close>Selesai</button></div>
+</div></dialog>
+<dialog id="mUs"><div class="mb">
+  <h3 id="ueT">Pengguna</h3>
+  <div class="two"><label>Nama lengkap <input id="ueNama" type="text" autocomplete="off" placeholder="mis. Hikmawati DN"></label>
+  <label>Username <input id="ueUser" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="mis. hikmawati"></label>
+  <label>Peran <select id="uePeran">${PERAN_OPT('pemeriksa')}</select></label>
+  <label>Berlaku sampai <input id="ueSampai" type="date"></label></div>
+  <p style="font-size:13px;color:var(--mute);margin:4px 0 0">Kosongkan "Berlaku sampai" bila tidak dibatasi. Cocok untuk tamu seperti auditor, mis. satu minggu. Akun otomatis tidak bisa masuk setelah tanggal itu.</p>
+  <p id="ueErr" class="er" hidden></p>
+  <div class="mact"><button type="button" class="btn dng" id="ueDel">Hapus akun</button><span class="sp"></span><button type="button" class="btn" data-close>Batal</button><button type="button" class="btn pri" id="ueOk">Simpan</button></div>
 </div></dialog>`);
 document.head.insertAdjacentHTML('beforeend', `<style>
-.usform{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0;background:var(--card)}
 .tmpbox{display:flex;gap:10px;align-items:center;margin:8px 0}.tmpbox code{flex:1;font-size:22px;font-weight:700;letter-spacing:.06em;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;text-align:center}
 .ust{display:inline-block;font-size:12.5px;font-weight:700;border-radius:6px;padding:1px 7px}.ust.on{background:#e3f4e8;color:#1f6b3a}.ust.off{background:var(--card);color:var(--mute)}.ust.w{background:#fff4e0;color:#8a4b00}
-#mSheet [hidden],#mPw [hidden],#mMaster [hidden]{display:none!important}
-@media(max-width:600px){.matab td[data-l]::before{content:attr(data-l) ': ';color:var(--mute);font-size:12.5px}#ustb td:last-child{grid-row:auto;grid-column:1/-1;white-space:normal!important}}
+.upr{display:inline-block;font-size:12.5px;font-weight:700;border-radius:6px;padding:1px 7px;background:var(--card)}.upr.admin{background:#111;color:#fff}.upr.tamu{background:#e8efff;color:#1e3a8a}
 #mSet section[data-ssec="b"]>h4:first-child,#mSet section[data-ssec="b"]>label:has(#sNama),#sNamaHint{display:none}
+body:not(.r-admin) #maUsTab{display:none}
 </style>`);
-let usList = [], usMe = '';
+const _applyRole0 = applyRole; applyRole = function () { _applyRole0(); document.body.classList.toggle('r-admin', isAdmin()); };
+let usList = [], usMe = '', usEd = null;
 const tmpPass = () => { const c = 'abcdefghjkmnpqrstuvwxyz23456789', r = crypto.getRandomValues(new Uint32Array(12)); let s = ''; for (let i = 0; i < 12; i++) s += c[r[i] % c.length]; return s.slice(0, 4) + '-' + s.slice(4, 8) + '-' + s.slice(8); };
+const dYmd = ms => { if (!ms) return ''; const d = new Date(ms); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const ymdEnd = v => { if (!v) return 0; const [y, m, d] = v.split('-').map(Number); return new Date(y, m - 1, d, 23, 59, 59).getTime(); };
+const US_ERR = { diri: 'Tidak bisa mengubah peran, masa berlaku, status, atau menghapus akun sendiri.', adminterakhir: 'Harus tetap ada minimal satu admin aktif.', akses: 'Hanya admin yang bisa mengelola pengguna.', username: 'Username tidak valid.', isian: 'Isian belum lengkap.', tidakada: 'Akun tidak ditemukan.', net: 'Database tidak bisa dihubungi.' };
+async function usAct(o) { let j; try { j = await SheetDB.act({ token: sheetCfg.kode, ...o }); } catch (e) { j = { ok: false, error: 'net' }; } return j; }
 async function usLoad() {
   $('usInfo').textContent = 'Memuat daftar pengguna…';
-  let j; try { j = await SheetDB.act({ act: 'users', token: sheetCfg.kode }); } catch (e) { j = { ok: false, error: 'net' }; }
-  if (!j.ok) { $('usInfo').textContent = j.error === 'kode' ? 'Sesi login berakhir. Masuk lagi.' : j.error === 'act' ? 'Code.gs belum versi terbaru.' : 'Daftar pengguna tidak bisa dimuat.'; return; }
+  const j = await usAct({ act: 'users' });
+  if (!j.ok) { $('usInfo').textContent = j.error === 'kode' ? 'Sesi login berakhir. Masuk lagi.' : j.error === 'act' ? 'Code.gs belum versi terbaru.' : US_ERR[j.error] || 'Daftar pengguna tidak bisa dimuat.'; $('ustb').innerHTML = ''; return; }
   usList = j.users; usMe = j.me; usDraw();
 }
 function usDraw() {
-  const xs = usList.slice().sort((x, y) => (y.aktif - x.aktif) || x.nama.localeCompare(y.nama, 'id'));
-  $('usInfo').textContent = `${xs.filter(x => x.aktif).length} akun aktif${xs.some(x => !x.aktif) ? ', ' + xs.filter(x => !x.aktif).length + ' nonaktif' : ''}.`;
-  $('ustb').innerHTML = xs.map(x => `<tr data-us="${esc(x.u)}"${x.aktif ? '' : ' class="off"'}><td class="nm"><b>${esc(x.nama)}</b>${x.u === usMe ? '<small>Anda</small>' : ''}</td><td data-l="Username">${esc(x.u)}</td>
-    <td>${!x.aktif ? '<span class="ust off">Nonaktif</span>' : x.kunci ? '<span class="ust w">Terkunci sementara</span>' : x.ganti ? '<span class="ust w">Belum ganti password</span>' : '<span class="ust on">Aktif</span>'}</td>
+  const now = Date.now(), xs = usList.slice().sort((x, y) => (y.aktif - x.aktif) || ['admin', 'pemeriksa', 'tamu'].indexOf(x.peran) - ['admin', 'pemeriksa', 'tamu'].indexOf(y.peran) || x.nama.localeCompare(y.nama, 'id'));
+  const cnt = k => xs.filter(x => x.aktif && x.peran === k).length;
+  $('usInfo').textContent = `${xs.filter(x => x.aktif).length} akun aktif: ${cnt('admin')} admin, ${cnt('pemeriksa')} pemeriksa, ${cnt('tamu')} tamu.${xs.some(x => !x.aktif) ? ' ' + xs.filter(x => !x.aktif).length + ' nonaktif.' : ''}`;
+  $('ustb').innerHTML = xs.map(x => { const habis = x.sampai && x.sampai < now;
+    return `<tr data-us="${esc(x.u)}"${x.aktif && !habis ? '' : ' class="off"'}><td class="nm"><b>${esc(x.nama)}</b>${x.u === usMe ? '<small>Anda</small>' : ''}</td><td data-l="Username">${esc(x.u)}</td>
+    <td><span class="upr ${x.peran}">${PERAN_L[x.peran] || x.peran}</span></td>
+    <td>${!x.aktif ? '<span class="ust off">Nonaktif</span>' : habis ? '<span class="ust off">Masa berlaku habis</span>' : x.kunci ? '<span class="ust w">Terkunci sementara</span>' : x.ganti ? '<span class="ust w">Belum ganti password</span>' : '<span class="ust on">Aktif</span>'}${x.sampai && !habis ? `<small style="display:block;color:var(--mute)">s.d. ${esc(new Date(x.sampai).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }))}</small>` : ''}</td>
     <td data-l="Login terakhir">${x.login ? esc(new Date(x.login).toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })) : '<span style="color:var(--mute)">Belum pernah</span>'}</td>
-    <td style="white-space:nowrap"><button type="button" class="lnk" data-usa="nama">Ubah nama</button> · ${x.u === usMe ? '<button type="button" class="lnk" data-usa="pw">Ganti password</button>' : `<button type="button" class="lnk" data-usa="reset">Reset password</button> · <button type="button" class="lnk" data-usa="aktif">${x.aktif ? 'Nonaktifkan' : 'Aktifkan'}</button>`}</td></tr>`).join('');
+    <td style="white-space:nowrap"><button type="button" class="lnk" data-usa="ubah">Ubah</button> · ${x.u === usMe ? '<button type="button" class="lnk" data-usa="pw">Ganti password</button>' : `<button type="button" class="lnk" data-usa="reset">Reset password</button> · <button type="button" class="lnk" data-usa="aktif">${x.aktif ? 'Nonaktifkan' : 'Aktifkan'}</button>`}</td></tr>`; }).join('');
 }
 function tmpShow(nama, u, pw) { $('tmpFor').innerHTML = `Akun <b>${esc(nama)}</b> (username <b>${esc(u)}</b>):`; $('tmpPw').textContent = pw; $('mTmp').showModal(); }
 $('tmpCopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('tmpPw').textContent); toast('Password sementara disalin.'); } catch (e) { toast('Salin manual: pilih teksnya lalu Ctrl+C.'); } });
 $('maNav').addEventListener('click', e => { if (e.target.closest('[data-mtab="us"]')) usLoad(); });
-$('usNew').addEventListener('click', () => { $('usForm').hidden = false; $('usErr').hidden = true; $('usNama').value = ''; $('usUser').value = ''; $('usNama').focus(); });
-$('usCancel').addEventListener('click', () => { $('usForm').hidden = true; });
-$('usNama').addEventListener('input', () => { if (!$('usUser').dataset.t) $('usUser').value = $('usNama').value.trim().toLowerCase().split(/\s+/)[0]?.replace(/[^a-z0-9._-]/g, '') || ''; });
-$('usUser').addEventListener('input', () => { $('usUser').dataset.t = $('usUser').value ? '1' : ''; });
-$('usOk').addEventListener('click', async () => {
-  const err = m => { $('usErr').textContent = m; $('usErr').hidden = false; };
-  const nama = $('usNama').value.trim().replace(/\s+/g, ' '), u = $('usUser').value.trim().toLowerCase();
+function usOpen(x) {
+  usEd = x || null; $('ueErr').hidden = true;
+  $('ueT').textContent = x ? 'Ubah pengguna' : 'Tambah pengguna';
+  $('ueNama').value = x?.nama || ''; $('ueUser').value = x?.u || ''; $('ueUser').disabled = !!x; $('ueUser').dataset.t = '';
+  $('uePeran').value = x?.peran || 'pemeriksa'; $('ueSampai').value = dYmd(x?.sampai);
+  const self = x && x.u === usMe; $('uePeran').disabled = $('ueSampai').disabled = self; $('ueDel').hidden = !x || self;
+  $('ueOk').textContent = x ? 'Simpan' : 'Buat akun';
+  $('mUs').showModal(); setTimeout(() => $('ueNama').focus(), 0);
+}
+$('usNew').addEventListener('click', () => usOpen(null));
+$('ueNama').addEventListener('input', () => { if (!usEd && !$('ueUser').dataset.t) $('ueUser').value = $('ueNama').value.trim().toLowerCase().split(/\s+/)[0]?.replace(/[^a-z0-9._-]/g, '') || ''; });
+$('ueUser').addEventListener('input', () => { $('ueUser').dataset.t = $('ueUser').value ? '1' : ''; });
+$('uePeran').addEventListener('change', () => { if ($('uePeran').value === 'tamu' && !$('ueSampai').value && !usEd) { const d = new Date(Date.now() + 7 * 864e5); $('ueSampai').value = dYmd(d.getTime()); } });
+$('ueOk').addEventListener('click', async () => {
+  const err = m => { $('ueErr').textContent = m; $('ueErr').hidden = false; };
+  const nama = $('ueNama').value.trim().replace(/\s+/g, ' '), u = $('ueUser').value.trim().toLowerCase(), peran = $('uePeran').value, sampai = ymdEnd($('ueSampai').value);
   if (!nama) return err('Isi nama lengkap.');
   if (!/^[a-z0-9._-]{3,30}$/.test(u)) return err('Username 3–30 huruf kecil/angka, boleh titik, minus, atau garis bawah (tanpa spasi).');
-  if (usList.some(x => x.u === u)) return err('Username sudah dipakai.');
-  const pw = tmpPass(); $('usOk').disabled = true;
-  let j; try { j = await SheetDB.act({ act: 'userSet', token: sheetCfg.kode, u, nama, ph: pwHash(u, pw) }); } catch (e) { j = { ok: false, error: 'net' }; }
-  $('usOk').disabled = false;
-  if (!j.ok) return err(j.error === 'net' ? 'Database tidak bisa dihubungi.' : 'Gagal membuat akun (' + j.error + ').');
-  $('usForm').hidden = true; $('usUser').dataset.t = ''; tmpShow(nama, u, pw); usLoad();
+  if (sampai && sampai < Date.now()) return err('Tanggal "Berlaku sampai" sudah lewat.');
+  if (!usEd && usList.some(x => x.u === u)) return err('Username sudah dipakai.');
+  $('ueOk').disabled = true;
+  let j, pw = '';
+  if (!usEd) { pw = tmpPass(); j = await usAct({ act: 'userSet', u, nama, peran, sampai, ph: pwHash(u, pw) }); }
+  else { const o = { act: 'userSet', u, nama }; if (usEd.u !== usMe) { o.peran = peran; o.sampai = sampai; } j = await usAct(o); }
+  $('ueOk').disabled = false;
+  if (!j.ok) return err(US_ERR[j.error] || 'Gagal menyimpan (' + j.error + ').');
+  $('mUs').close();
+  if (pw) tmpShow(nama, u, pw);
+  else toast(usEd.peran !== peran || (usEd.sampai || 0) !== sampai ? `Disimpan. ${nama} perlu masuk lagi agar perubahan peran berlaku.` : 'Data pengguna disimpan.');
+  usLoad();
+});
+$('ueDel').addEventListener('click', async () => {
+  const x = usEd; if (!x) return;
+  if (!await ask('Hapus akun?', `Akun ${x.nama} (${x.u}) dihapus permanen dan tidak bisa masuk lagi. Riwayat aktivitasnya tetap tersimpan. Kalau hanya sementara, pilih Nonaktifkan saja.`, 'Hapus akun')) return;
+  const j = await usAct({ act: 'userDel', u: x.u });
+  if (!j.ok) { toast(US_ERR[j.error] || 'Gagal menghapus (' + j.error + ').'); return; }
+  $('mUs').close(); toast(`Akun ${x.u} dihapus.`); usLoad();
 });
 $('ustb').addEventListener('click', async e => {
   const b = e.target.closest('[data-usa]'); if (!b) return; const x = usList.find(y => y.u === b.closest('[data-us]').dataset.us); if (!x) return;
-  const send = async o => { let j; try { j = await SheetDB.act({ act: 'userSet', token: sheetCfg.kode, u: x.u, ...o }); } catch (er) { j = { ok: false, error: 'net' }; } if (!j.ok) toast(j.error === 'diri' ? 'Tidak bisa menonaktifkan akun sendiri.' : 'Gagal menyimpan (' + j.error + ').'); return j.ok; };
   if (b.dataset.usa === 'pw') { pwOpen(false); return; }
-  if (b.dataset.usa === 'nama') { const n = prompt('Nama lengkap untuk ' + x.u, x.nama); if (!n || !n.trim() || n.trim() === x.nama) return; if (await send({ nama: n.trim().replace(/\s+/g, ' ') })) { toast('Nama disimpan. Berlaku saat ' + x.u + ' masuk lagi.'); usLoad(); } return; }
+  if (b.dataset.usa === 'ubah') { usOpen(x); return; }
   if (b.dataset.usa === 'reset') { if (!await ask('Reset password?', `Password ${x.nama} (${x.u}) diganti dengan password sementara. Sesi ${x.nama} yang sedang terbuka akan keluar.`, 'Reset password')) return;
-    const pw = tmpPass(); if (await send({ ph: pwHash(x.u, pw) })) { tmpShow(x.nama, x.u, pw); usLoad(); } return; }
+    const pw = tmpPass(), j = await usAct({ act: 'userSet', u: x.u, ph: pwHash(x.u, pw) }); if (!j.ok) { toast(US_ERR[j.error] || 'Gagal (' + j.error + ').'); return; } tmpShow(x.nama, x.u, pw); usLoad(); return; }
   if (b.dataset.usa === 'aktif') { if (x.aktif && !await ask('Nonaktifkan akun?', `${x.nama} (${x.u}) tidak bisa masuk lagi dan sesi yang sedang terbuka langsung keluar. Riwayat aktivitasnya tetap tersimpan.`, 'Nonaktifkan')) return;
-    if (await send({ aktif: !x.aktif })) { toast(x.aktif ? 'Akun dinonaktifkan.' : 'Akun diaktifkan lagi.'); usLoad(); } }
+    const j = await usAct({ act: 'userSet', u: x.u, aktif: !x.aktif }); if (!j.ok) { toast(US_ERR[j.error] || 'Gagal (' + j.error + ').'); return; } toast(x.aktif ? 'Akun dinonaktifkan.' : 'Akun diaktifkan lagi.'); usLoad(); }
 });
+SheetDB.onDenied = ps => toast(isGuest() ? 'Akun tamu hanya bisa melihat data.' : `${ps.length} perubahan ditolak: hanya admin yang boleh melakukannya. Data dikembalikan.`);
+applyRole(); whoLine();
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input:not([data-live]),select:not([data-live]),textarea:not([data-live])').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
