@@ -355,7 +355,7 @@ dialog::backdrop{background:rgba(16,20,24,.55)}
 .foot{max-width:1240px;margin:8px auto 0;padding:18px clamp(16px,4vw,40px) 28px;border-top:1px solid var(--line);color:var(--mute);font-size:13px;line-height:1.6;text-align:center}
 .foot b{color:var(--ink);font-weight:600}
 </style>
-<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Versi 20261218.1635</span></footer>
+<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Versi 20261218.1647</span></footer>
 <script>document.getElementById('fYear').textContent = new Date().getFullYear();</script>
 
 <dialog id="mUp"><div class="mb">
@@ -2256,7 +2256,13 @@ $('shOk').addEventListener('click', async () => {
   const old = { ...sheetCfg };
   sheetCfg = { url, kode }; $('shOk').disabled = true; $('shOk').textContent = 'Menghubungkan…';
   try { await SheetDB.test(); }
-  catch (e) { sheetCfg = old; $('shOk').disabled = false; $('shOk').textContent = 'Masuk'; return err(e.code === 'kode' ? 'Kode akses salah.' : 'Database tidak bisa dihubungi (' + (e.message || e) + '). Coba lagi, atau buka di jendela Incognito.'); }
+  catch (e) { sheetCfg = old; $('shOk').disabled = false; $('shOk').textContent = 'Masuk'; if (e.code !== 'kode') {
+      const t = new URL(sheetCfg.url || url); t.searchParams.set('token', kode); t.searchParams.set('since', '0'); t.searchParams.set('sid', 'tes'); t.searchParams.set('by', nm); t.searchParams.set('at', 'Home');
+      err('Database tidak bisa dihubungi (' + (e.message || e) + '). ');
+      const a = document.createElement('a'); a.href = t.toString(); a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Buka tes koneksi di tab baru'; a.style.fontWeight = '700';
+      $('shErr').append(a, ' lalu kirim tangkapan layar isinya ke admin.'); return;
+    }
+    return err('Kode akses salah.'); }
   $('shOk').disabled = false; $('shOk').textContent = 'Masuk';
   try { if (!window.SHEETS_URL) localStorage.setItem(CFG_KEY, JSON.stringify({ url: sheetCfg.url })); localStorage.removeItem(CFG_KEY + '-old'); sessionStorage.setItem('cekdok-sheets-kode', kode); localStorage.setItem('cekdok.nama', nm); } catch (e) {}
   const reload = live && (old.url !== url);
