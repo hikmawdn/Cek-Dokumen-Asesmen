@@ -408,7 +408,7 @@ dialog::backdrop{background:rgba(16,20,24,.55)}
 .foot{max-width:1240px;margin:8px auto 0;padding:18px clamp(16px,4vw,40px) 28px;border-top:1px solid var(--line);color:var(--mute);font-size:13px;line-height:1.6;text-align:center}
 .foot b{color:var(--ink);font-weight:600}
 </style>
-<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Versi 20261218.2313</span></footer>
+<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Versi 20261218.2339</span></footer>
 <script>document.getElementById('fYear').textContent = new Date().getFullYear();</script>
 
 <dialog id="mUp"><div class="mb">
@@ -2829,7 +2829,6 @@ document.body.insertAdjacentHTML('beforeend', `<dialog id="mSheet"><div class="m
   </div>
   <label>Username <input id="shUser" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="mis. hikmawati"></label>
   <label>Password <input id="shPw" type="password" autocomplete="current-password"></label>
-  <label id="shPw2W" hidden>Ulangi password <input id="shPw2" type="password" autocomplete="new-password"></label>
   <p id="shErr" style="color:var(--bad);font-size:14px;margin:8px 0 0" hidden></p>
   <div class="mact"><span class="sp"></span><button type="button" class="btn pri" id="shOk">Masuk</button></div>
 </div></dialog>
@@ -2838,7 +2837,6 @@ document.body.insertAdjacentHTML('beforeend', `<dialog id="mSheet"><div class="m
   <p id="pwIntro" style="font-size:14px;color:var(--mute);margin:0 0 6px"></p>
   <label id="pwLamaW">Password lama <input id="pwLama" type="password" autocomplete="current-password"></label>
   <label>Password baru <input id="pwBaru" type="password" autocomplete="new-password"></label>
-  <label>Ulangi password baru <input id="pwBaru2" type="password" autocomplete="new-password"></label>
   <p style="font-size:13px;color:var(--mute);margin:6px 0 0">Minimal 8 karakter. Jangan pakai password yang sama dengan akun kantor atau email.</p>
   <p id="pwErr" style="color:var(--bad);font-size:14px;margin:8px 0 0" hidden></p>
   <div class="mact"><span class="sp"></span><button type="button" class="btn" id="pwCancel" data-close>Batal</button><button type="button" class="btn pri" id="pwOk">Simpan password</button></div>
@@ -2849,20 +2847,28 @@ const pwBad = (u, pw) => pw.length < 8 ? 'Password minimal 8 karakter.' : pw.toL
 function shSet(mode, msg) {
   shMode = mode;
   $('shT').textContent = mode === 'setup' ? 'Buat akun pertama' : 'Masuk';
-  $('shIntro').textContent = msg || (mode === 'setup' ? 'Belum ada akun di database ini. Buat akun pertama dengan kode akses tim; setelah itu, akun untuk rekan lain dibuat lewat ⋯ → Data master → Pengguna.' : 'Masuk dengan akun Anda. Lupa password? Minta rekan tim mereset lewat ⋯ → Data master → Pengguna.');
-  $('shSetup').hidden = mode !== 'setup'; $('shPw2W').hidden = mode !== 'setup';
+  $('shIntro').textContent = msg || (mode === 'setup' ? 'Belum ada akun di database ini. Buat akun pertama dengan kode akses tim; setelah itu, akun untuk rekan lain dibuat lewat ⋯ → Data master → Pengguna.' : 'Masuk dengan akun Anda. Lupa password? Minta admin mereset lewat ⋯ → Data master → Pengguna.');
+  $('shSetup').hidden = mode !== 'setup';
   $('shPw').autocomplete = mode === 'setup' ? 'new-password' : 'current-password';
   $('shOk').textContent = mode === 'setup' ? 'Buat akun & masuk' : 'Masuk';
 }
 async function askSetup(msg) {
   $('shUrl').value = sheetCfg.url; $('shUrl').closest('label').style.display = window.SHEETS_URL ? 'none' : '';
-  $('shErr').hidden = true; $('shPw').value = ''; $('shPw2').value = ''; $('shUser').value = myUser || '';
+  $('shErr').hidden = true; $('shPw').value = ''; $('shUser').value = myUser || ''; $('shPw').type = $('shKode').type = 'password'; pwEyes();
   shSet('login', msg);
   if (!$('mSheet').open) $('mSheet').showModal();
   setTimeout(() => (!sheetCfg.url ? $('shUrl') : myUser ? $('shPw') : $('shUser')).focus(), 0);
   if (sheetCfg.url) { try { const st = await SheetDB.act({ act: 'status' }); if (st.ok && !st.adaUser) { shSet('setup'); setTimeout(() => $('shKode').focus(), 0); } } catch (e) {} }
 }
 $('mSheet').addEventListener('cancel', e => e.preventDefault());
+// tombol lihat/sembunyikan password (pengganti "ulangi password")
+const EYE = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+const EYE_X = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+['shKode', 'shPw', 'pwLama', 'pwBaru'].forEach(id => { const i = $(id); const w = document.createElement('span'); w.className = 'pwrap'; i.replaceWith(w); w.append(i);
+  w.insertAdjacentHTML('beforeend', `<button type="button" class="pweye" data-eye="${id}" aria-label="Tampilkan password" title="Tampilkan password">${EYE}</button>`); });
+function pwEyes() { document.querySelectorAll('[data-eye]').forEach(b => { const on = $(b.dataset.eye).type === 'text'; b.innerHTML = on ? EYE_X : EYE; b.setAttribute('aria-label', on ? 'Sembunyikan password' : 'Tampilkan password'); b.title = b.getAttribute('aria-label'); b.setAttribute('aria-pressed', on); }); }
+document.addEventListener('click', e => { const b = e.target.closest?.('[data-eye]'); if (!b) return; const i = $(b.dataset.eye); i.type = i.type === 'password' ? 'text' : 'password'; pwEyes(); i.focus(); });
+document.head.insertAdjacentHTML('beforeend', `<style>.pwrap{position:relative;display:block}.pwrap input{padding-right:48px!important;width:100%}.pweye{position:absolute;right:4px;top:50%;transform:translateY(-50%);margin-top:4px;width:40px;height:40px;border:0;background:none;color:var(--mute);cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:8px}.pweye:hover{color:var(--ink);background:var(--card)}</style>`);
 function sesiSimpan(j) {
   sheetCfg.kode = j.token; myUser = j.u; myName = j.nama; myRole = j.peran || 'pemeriksa';
   try { sessionStorage.setItem('cekdok-sheets-sesi', JSON.stringify({ t: j.token, u: j.u, n: j.nama, r: myRole })); localStorage.setItem('cekdok.nama', j.nama); } catch (e) {}
@@ -2878,7 +2884,7 @@ $('shOk').addEventListener('click', async () => {
   if (shMode === 'setup') {
     const kode = $('shKode').value.trim(), nama = $('shNama').value.trim().replace(/\s+/g, ' ');
     if (!kode) return err('Isi kode akses tim.'); if (!nama) return err('Isi nama lengkap.');
-    const bad = pwBad(u, pw); if (bad) return err(bad); if (pw !== $('shPw2').value) return err('Ulangi password belum sama.');
+    const bad = pwBad(u, pw); if (bad) return err(bad);
     Object.assign(o, { kode, nama });
   }
   const oldUrl = sheetCfg.url; sheetCfg.url = url;
@@ -2893,13 +2899,13 @@ $('shOk').addEventListener('click', async () => {
     if (j.error === 'sudahada') { shSet('login'); }
     return err(PW_ERR[j.error] || ('Gagal masuk (' + j.error + '). Pastikan Code.gs sudah versi terbaru.')); }
   try { if (!window.SHEETS_URL) localStorage.setItem(CFG_KEY, JSON.stringify({ url })); } catch (e) {}
-  sesiSimpan(j); $('shPw').value = ''; $('shPw2').value = ''; $('shKode').value = '';
+  sesiSimpan(j); $('shPw').value = ''; $('shKode').value = '';
   $('mSheet').close(); whoLine();
   if (j.ganti) pwOpen(true);
   if (live && oldUrl && oldUrl !== url) { location.reload(); return; }
   if (!live) connect(); else { SheetDB.ping().catch(() => {}); SheetDB.flush(); SheetDB.onState(); }
 });
-['shKode', 'shNama', 'shUser', 'shPw', 'shPw2', 'shUrl'].forEach(id => $(id).addEventListener('keydown', e => {
+['shKode', 'shNama', 'shUser', 'shPw', 'shUrl'].forEach(id => $(id).addEventListener('keydown', e => {
   if (e.key !== 'Enter' || e.isComposing) return; e.preventDefault();
   const next = [...$('mSheet').querySelectorAll('input')].filter(x => x.offsetParent && !x.value && x.id !== id)[0];
   if (next && !(id === 'shPw' && shMode === 'login')) { next.focus(); return; }
@@ -2907,7 +2913,7 @@ $('shOk').addEventListener('click', async () => {
 }));
 let pwForced = false;
 function pwOpen(forced) {
-  pwForced = !!forced; $('pwErr').hidden = true; ['pwLama', 'pwBaru', 'pwBaru2'].forEach(i => $(i).value = '');
+  pwForced = !!forced; $('pwErr').hidden = true; ['pwLama', 'pwBaru'].forEach(i => { $(i).value = ''; $(i).type = 'password'; }); pwEyes();
   $('pwLamaW').hidden = forced; $('pwCancel').hidden = forced;
   $('pwT').textContent = forced ? 'Buat password baru' : 'Ganti password';
   $('pwIntro').textContent = forced ? 'Akun Anda memakai password sementara. Buat password baru sebelum mulai bekerja.' : '';
@@ -2919,7 +2925,6 @@ $('pwOk').addEventListener('click', async () => {
   const lama = $('pwLama').value, baru = $('pwBaru').value;
   if (!pwForced && !lama) return err('Isi password lama.');
   const bad = pwBad(myUser, baru); if (bad) return err(bad);
-  if (baru !== $('pwBaru2').value) return err('Ulangi password baru belum sama.');
   if (!pwForced && lama === baru) return err('Password baru harus berbeda dari yang lama.');
   $('pwOk').disabled = true;
   let j; try { j = await SheetDB.act({ act: 'gantiPw', token: sheetCfg.kode, ph: pwHash(myUser, baru), lama: pwForced ? undefined : pwHash(myUser, lama) }); } catch (e) { j = { ok: false, error: 'net' }; }
@@ -2927,7 +2932,7 @@ $('pwOk').addEventListener('click', async () => {
   if (!j.ok) return err(j.error === 'net' ? 'Database tidak bisa dihubungi. Coba lagi.' : j.error === 'kode' ? 'Sesi berakhir. Muat ulang halaman lalu masuk lagi.' : PW_ERR[j.error] || 'Gagal: ' + j.error);
   pwForced = false; $('mPw').close(); toast('Password baru disimpan. Sesi di perangkat lain otomatis keluar.');
 });
-$('pwBaru2').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); $('pwOk').click(); } });
+$('pwBaru').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); $('pwOk').click(); } });
 async function keluar() {
   if (SheetDB.pendingCount() && !await ask('Keluar sekarang?', `${SheetDB.pendingCount()} perubahan belum terkirim dan akan hilang bila keluar sekarang.`, 'Tetap keluar')) return;
   try { await SheetDB.act({ act: 'logout', token: sheetCfg.kode }); } catch (e) {}
@@ -3110,18 +3115,22 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 </style>`);
 let lastPres = [];
 // posisi yang dikirim: "idAsesi<SOH>label batch" saat sedang membuka asesi
-function presAt() { if (homeV) return 'Home'; const l = bl(B.get(cur)) || ''; return sel && A.has(sel) && !isGuest() ? sel + '\u0001' + l : l; }
+function presAt() { if (homeV) return 'Home'; const l = bl(B.get(cur)) || ''; return sel && A.has(sel) ? sel + '\u0001' + l : l; }
 const presSplit = at => { const s = String(at || ''), i = s.indexOf('\u0001'); return i < 0 ? { aid: '', lbl: s } : { aid: s.slice(0, i), lbl: s.slice(i + 1) }; };
 function markPres() {
-  const others = new Map();
-  for (const x of lastPres) { if (x.sid === SID) continue; const { aid } = presSplit(x.at); if (!aid) continue; if (!others.has(aid)) others.set(aid, new Set()); others.get(aid).add(x.by); }
+  // ed: pemeriksa/admin yang membuka asesi (bisa saling menimpa); vw: tamu yang sedang melihat
+  const ed = new Map(), vw = new Map(), add = (m, k, v) => { if (!m.has(k)) m.set(k, new Set()); m.get(k).add(v); };
+  for (const x of lastPres) { if (x.sid === SID) continue; const { aid } = presSplit(x.at); if (!aid) continue; add(x.g ? vw : ed, aid, x.by); }
+  const J = s_ => [...s_].join(', ');
   $('list')?.querySelectorAll('.row[data-id]').forEach(r => {
-    r.querySelector('.pv')?.remove(); const who = others.get(r.dataset.id); if (!who) return;
-    r.querySelector('.nm')?.insertAdjacentHTML('beforeend', ` <span class="pv" title="Sedang dibuka oleh ${esc([...who].join(', '))}">● ${esc([...who].join(', '))}</span>`);
+    r.querySelectorAll('.pv').forEach(x => x.remove()); const e = ed.get(r.dataset.id), v = isGuest() ? null : vw.get(r.dataset.id), nm = r.querySelector('.nm');
+    if (e) nm?.insertAdjacentHTML('beforeend', ` <span class="pv" title="Sedang dibuka oleh ${esc(J(e))}">● ${esc(J(e))}</span>`);
+    if (v) nm?.insertAdjacentHTML('beforeend', ` <span class="pv pvg" title="Tamu sedang melihat: ${esc(J(v))}">👁 ${esc(J(v))}</span>`);
   });
-  const det = $('det'); if (!det) return; det.querySelector('#pvBan')?.remove(); if (isGuest()) return;
-  const who = sel && others.get(sel);
-  if (who && !homeV) det.insertAdjacentHTML('afterbegin', `<div id="pvBan" role="status"><b>${esc([...who].join(' dan '))}</b> juga sedang membuka asesi ini. Sebaiknya satu asesi dikerjakan satu orang, supaya isian tidak saling menimpa.</div>`);
+  const det = $('det'); if (!det) return; det.querySelectorAll('.pvb').forEach(x => x.remove()); if (isGuest() || homeV || !sel) return;
+  const e = ed.get(sel), v = vw.get(sel);
+  if (v) det.insertAdjacentHTML('afterbegin', `<div class="pvb pvbg" role="status">👁 <b>${esc([...v].join(' dan '))}</b> (tamu) sedang melihat asesi ini.</div>`);
+  if (e) det.insertAdjacentHTML('afterbegin', `<div class="pvb" id="pvBan" role="status"><b>${esc([...e].join(' dan '))}</b> juga sedang membuka asesi ini. Sebaiknya satu asesi dikerjakan satu orang, supaya isian tidak saling menimpa.</div>`);
 }
 const _render1 = render; render = function () { const r = _render1.apply(this, arguments); try { markPres(); } catch (e) {} return r; };
 const _renderDet1 = renderDet; renderDet = function () { const r = _renderDet1.apply(this, arguments); try { markPres(); } catch (e) {} return r; };
@@ -3131,7 +3140,7 @@ SheetDB.onPresence = list => {
   let el = $('aktif'); if (!el) { $('conn').insertAdjacentHTML('afterend', '<div id="aktif" aria-live="polite"></div>'); el = $('aktif'); }
   const seen = new Set(), xs = list.filter(x => { const k = x.by + '|' + x.at; if (seen.has(k)) return false; seen.add(k); return true; })
     .sort((a, b) => (b.sid === SID) - (a.sid === SID) || a.by.localeCompare(b.by));
-  el.innerHTML = xs.length ? '<span>Sedang aktif:</span>' + xs.map(x => `<span class="pp" title="${esc(x.at + (x.an ? ' · ' + x.an : ''))}">${esc(x.by)}${x.sid === SID ? ' (Anda)' : ''}<small>${esc(x.at)}</small></span>`).join('') : '';
+  el.innerHTML = xs.length ? '<span>Sedang aktif:</span>' + xs.map(x => `<span class="pp${x.g ? ' ppg' : ''}" title="${esc(x.at + (x.an ? ' · ' + x.an : ''))}">${x.g ? '👁 ' : ''}${esc(x.by)}${x.sid === SID ? ' (Anda)' : x.g ? ' (tamu)' : ''}<small>${esc(x.at)}</small></span>`).join('') : '';
 };
 // detak segera saat pindah halaman/batch, supaya posisi orang lain cepat terlihat
 let lastAt = '';
@@ -3233,7 +3242,9 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 #conn.sv.ok{color:var(--ok)}#conn.sv.busy{color:var(--warn)}#conn.sv.bad{color:var(--bad)}
 #conn.sv .lnk{font-size:inherit}
 .row .pv{display:inline-block;font-size:12px;font-weight:700;color:#1d4ed8;background:#e8efff;border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:middle;white-space:nowrap}
-#pvBan{background:#e8efff;color:#1e3a8a;border-radius:10px;padding:10px 12px;margin:0 0 12px;font-size:14px;line-height:1.4}
+#pvBan,.pvb{background:#e8efff;color:#1e3a8a;border-radius:10px;padding:10px 12px;margin:0 0 12px;font-size:14px;line-height:1.4}
+.pvb.pvbg{background:var(--card);color:var(--mute);border:1px solid var(--line)}
+.row .pv.pvg{color:#4b5563;background:#eef0f3;font-weight:600}
 </style>`);
 
 /* ---------- Data master → Pengguna (akun login, khusus admin) ---------- */
