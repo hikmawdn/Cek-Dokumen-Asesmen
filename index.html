@@ -242,7 +242,7 @@ details.ksec .kt{padding-top:0}
 .hint{color:var(--mute);font-size:14px;padding:14px 0 18px}
 </style>
 <section id="home" aria-label="Daftar isi kegiatan">
-  <div class="seg" id="hTabs" style="margin:0 0 16px"><button type="button" data-ht="sum" class="on">Ringkasan</button><button type="button" data-ht="list">Daftar kegiatan</button></div>
+  <div class="seg" id="hTabs" style="margin:0 0 16px"><button type="button" data-ht="sum" class="on">Home</button><button type="button" data-ht="list">Daftar kegiatan</button></div>
   <div id="hSum"></div>
   <div id="hListW">
   <div class="htools"><input id="hq" type="search" placeholder="Cari kegiatan, batch, atau skema" aria-label="Cari kegiatan"><div class="seg" id="hSeg"><button type="button" data-hv="aktif" class="on">Aktif</button><button type="button" data-hv="arsip">Arsip</button><button type="button" data-hv="semua">Semua</button></div></div>
@@ -2093,6 +2093,7 @@ try { const c = JSON.parse(localStorage.getItem(CFG_KEY) || '{}'); if (c.url) sh
 if (window.SHEETS_URL) sheetCfg.url = window.SHEETS_URL;
 // kode akses hanya diingat selama tab ini terbuka: setelah tab ditutup harus diisi lagi
 try { sheetCfg.kode = sessionStorage.getItem('cekdok-sheets-kode') || ''; } catch (e) {}
+const SID = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
 const SheetDB = (() => {
   const docs = new Map();            // path -> data
   const colL = new Map(), docL = new Map();
@@ -2123,7 +2124,7 @@ const SheetDB = (() => {
     if (!sheetCfg.url) throw Object.assign(new Error('belum diatur'), { code: 'nocfg' });
     const u = new URL(sheetCfg.url);
     let r;
-    if (method === 'GET') { u.searchParams.set('token', sheetCfg.kode); u.searchParams.set('since', String(body || 0)); r = await fetch(u, { cache: 'no-store' }); }
+    if (method === 'GET') { u.searchParams.set('token', sheetCfg.kode); u.searchParams.set('since', String(body || 0)); u.searchParams.set('sid', SID); u.searchParams.set('by', myName || ''); u.searchParams.set('at', homeV ? 'Home' : bl(B.get(cur)) || ''); r = await fetch(u, { cache: 'no-store' }); }
     else if (method === 'LOG') { u.searchParams.set('token', sheetCfg.kode); u.searchParams.set('log', '1'); u.searchParams.set('limit', String(body || 200)); r = await fetch(u, { cache: 'no-store' }); }
     else r = await fetch(u, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ token: sheetCfg.kode, by: body[0]?.by || myName, ops: body.map(({ o, p, d }) => ({ o, p, d })) }) });
     const j = await r.json();
@@ -2133,8 +2134,10 @@ const SheetDB = (() => {
   async function poll(first) {
     const j = await call('GET', first ? 0 : Math.max(0, since - 30000));
     since = j.now;
+    if (j.aktif) SheetDB.onPresence?.(j.aktif);
     const ch = applyRemote(j.docs);
     if (first || ch.length) emit(ch, first);
+    if (ch.length) SheetDB.onRemote?.();
   }
   async function flush() {
     if (sending || !pending.length) return;
@@ -2145,7 +2148,7 @@ const SheetDB = (() => {
       await call('POST', ops);
       pending = pending.slice(ops.length); savePend(); failN = 0;
       const done = waiters.filter(w => w.seq <= ops[ops.length - 1].seq); waiters = waiters.filter(w => !done.includes(w)); done.forEach(w => w.res());
-      SheetDB.onState?.();
+      SheetDB.onState?.(); SheetDB.onRemote?.();
     } catch (e) {
       failN++; SheetDB.onState?.(e);
       if (e.code === 'kode') { waiters.forEach(w => w.rej(e)); waiters = []; sending = false; return; }
@@ -2177,10 +2180,11 @@ const SheetDB = (() => {
       // perubahan yang belum terkirim dari sesi sebelumnya: terapkan dulu di atas data server
       await poll(true).catch(e => { started = false; throw e; });
       if (pending.length) { const ch = []; for (const x of pending) { if (x.o === 'delete') docs.delete(x.p); else docs.set(x.p, x.o === 'update' ? deepMerge(docs.get(x.p), x.d) : x.d); ch.push({ p: x.p, del: x.o === 'delete' }); } emit(ch); flush(); }
-      setInterval(() => { if (document.visibilityState === 'visible') poll().catch(e => SheetDB.onState?.(e)); }, 15000);
+      setInterval(() => { if (document.visibilityState === 'visible') poll().catch(e => SheetDB.onState?.(e)); }, 7000);
       document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') poll().catch(() => {}); });
     },
     test: () => call('GET', Date.now() + 864e5),
+    ping: () => poll(),
     log: n => call('LOG', n).then(j => j.log),
     flush
   };
@@ -2345,16 +2349,20 @@ function logDetail(i) {
       + (x.o === 'ubah' ? `<table class="lgc">${(x.c || []).map(([k, a, b]) => { const [lab, f] = keyLabel(x.p, k); return `<tr><td>${esc(lab)}</td><td>${fmtV(a, f)}</td><td>→</td><td><b>${fmtV(b, f)}</b></td></tr>`; }).join('')}</table>` : '') + '</div>').join('');
   $('lgBack').hidden = !$('mLog').dataset.list;
   $('lgTitle').textContent = 'Detail aktivitas';
+  const pl = undoPlan(g); $('mLog').dataset.i = i;
+  $('lgUndo').hidden = !pl.ops.length; $('lgNote').hidden = !pl.skip.length;
+  $('lgNote').textContent = pl.skip.length ? 'Tidak ikut dibatalkan: ' + pl.skip.join('; ') + '.' : '';
   if (!$('mLog').open) $('mLog').showModal();
 }
 function logList() {
-  $('mLog').dataset.list = '1'; $('lgBack').hidden = true; $('lgTitle').textContent = 'Riwayat aktivitas';
+  $('mLog').dataset.list = '1'; $('lgBack').hidden = true; $('lgUndo').hidden = true; $('lgNote').hidden = true; $('lgTitle').textContent = 'Riwayat aktivitas';
   $('lgBody').innerHTML = logCache.length ? logCache.map((g, i) => `<button type="button" class="lgi" data-lg="${i}"><time>${lTime(g.t)}</time><span><b>${esc(g.by || 'Tanpa nama')}</b> ${esc(describe(g))}</span><span class="go">›</span></button>`).join('') : '<p style="color:var(--mute)">Belum ada aktivitas.</p>';
   if (!$('mLog').open) $('mLog').showModal();
 }
 document.body.insertAdjacentHTML('beforeend', `<dialog id="mLog" class="wide"><div class="mb">
   <h3 id="lgTitle">Riwayat aktivitas</h3><div id="lgBody"></div>
-  <div class="mact"><button type="button" class="btn" id="lgBack" hidden>← Semua riwayat</button><span class="sp"></span><button type="button" class="btn pri" data-close>Tutup</button></div>
+  <p id="lgNote" style="font-size:13px;color:var(--mute);margin:10px 0 0" hidden></p>
+  <div class="mact"><button type="button" class="btn" id="lgBack" hidden>← Semua riwayat</button><span class="sp"></span><button type="button" class="btn" id="lgUndo" hidden>Batalkan perubahan ini</button><button type="button" class="btn pri" data-close>Tutup</button></div>
 </div></dialog>`);
 document.head.insertAdjacentHTML('beforeend', `<style>
 .lgi{display:grid;grid-template-columns:96px 1fr 16px;gap:10px;align-items:start;width:100%;padding:10px 4px;border:0;border-top:1px solid var(--line);background:none;font:inherit;font-size:14px;color:inherit;text-align:left;cursor:pointer}
@@ -2383,6 +2391,72 @@ renderSum = function () {
 };
 $('hSum').addEventListener('click', e => { const b = e.target.closest('[data-lg]'); if (b) { delete $('mLog').dataset.list; logDetail(+b.dataset.lg); } if (e.target.closest('[data-lgall]')) { loadLog(true); logList(); } });
 setInterval(() => { if (homeV && hTab === 'sum' && document.visibilityState === 'visible') loadLog(); }, 20000);
+
+/* ---------- riwayat langsung diperbarui & siapa yang sedang aktif ---------- */
+SheetDB.onRemote = () => { if (homeV && hTab === 'sum') { logAt = 0; setTimeout(() => loadLog(true), 300); } };
+document.head.insertAdjacentHTML('beforeend', `<style>
+#aktif{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0;font-size:13px;color:var(--mute);align-items:center}
+#aktif .pp{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border:1px solid var(--line);border-radius:999px;color:var(--ink);background:var(--bg)}
+#aktif .pp::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--ok)}
+#aktif .pp small{color:var(--mute);font-size:12px}
+</style>`);
+let lastPres = [];
+SheetDB.onPresence = list => {
+  lastPres = list;
+  let el = $('aktif'); if (!el) { $('conn').insertAdjacentHTML('afterend', '<div id="aktif" aria-live="polite"></div>'); el = $('aktif'); }
+  const seen = new Set(), xs = list.filter(x => { const k = x.by + '|' + x.at; if (seen.has(k)) return false; seen.add(k); return true; })
+    .sort((a, b) => (b.sid === SID) - (a.sid === SID) || a.by.localeCompare(b.by));
+  el.innerHTML = xs.length ? '<span>Sedang aktif:</span>' + xs.map(x => `<span class="pp" title="${esc(x.at)}">${esc(x.by)}${x.sid === SID ? ' (Anda)' : ''}<small>${esc(x.at)}</small></span>`).join('') : '';
+};
+// detak segera saat pindah halaman/batch, supaya posisi orang lain cepat terlihat
+let lastAt = '';
+setInterval(() => { const at = homeV ? 'Home' : bl(B.get(cur)) || ''; if (live && at !== lastAt) { lastAt = at; SheetDB.ping().catch(() => {}); } }, 1500);
+
+/* ---------- batalkan perubahan dari riwayat ---------- */
+const BOOL_K = new Set(['scan', 'arsip']);
+const getK = (o, k) => k.split('.').reduce((x, p) => x == null ? undefined : x[p], o);
+const setK = (k, v) => k.split('.').reduceRight((acc, p) => ({ [p]: acc }), v);
+const cutV = v => typeof v === 'string' && v.length > 200 && v.endsWith('…');
+const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null) || ((a ?? '') === '' && (b ?? '') === '') || (a == null && b === false) || (b == null && a === false);
+// susun langkah pembatalan; lewati yang sudah diubah lagi oleh orang lain
+function undoPlan(g) {
+  const ops = [], skip = [];
+  for (const x of g.d || []) {
+    const [col, id] = x.p.split('/'), cur = col === 'asesi' ? A.get(id) : col === 'batches' ? B.get(id) : null, name = entTitle(x).split(' · ')[0];
+    if (col === 'config') { skip.push(name + ' (pengaturan dibatalkan lewat menu Pengaturan)'); continue; }
+    if (x.o === 'baru') { if (cur) ops.push({ t: 'del', col, id, p: x.p }); continue; }
+    if (x.o === 'hapus') { if (cur) continue; if (x.old) ops.push({ t: 'set', col, id, p: x.p, d: x.old }); else skip.push(name + ' (data lama tidak tersimpan)'); continue; }
+    if (!cur) { skip.push(name + ' (sudah dihapus)'); continue; }
+    let upd = {}, n = 0;
+    for (const [k, a, b] of x.c || []) {
+      const [lab] = keyLabel(x.p, k);
+      if (cutV(a) || cutV(b) || (typeof a === 'string' && /^[\[{]/.test(a))) { skip.push(name + ': ' + lab + ' (isi terlalu panjang)'); continue; }
+      const now = getK(cur, k);
+      if (!same(now, b)) { skip.push(name + ': ' + lab + ' (sudah diubah lagi)'); continue; }
+      upd = deepMerge(upd, setK(k, a == null ? (BOOL_K.has(k) ? false : '') : a)); n++;
+    }
+    if (n) ops.push({ t: 'upd', col, id, p: x.p, d: upd });
+  }
+  return { ops, skip };
+}
+$('lgUndo').addEventListener('click', async () => {
+  const g = logCache[+$('mLog').dataset.i]; if (!g) return;
+  const pl = undoPlan(g); if (!pl.ops.length) return;
+  const nd = pl.ops.filter(o => o.t === 'del').length;
+  if (!await ask('Batalkan perubahan ini?', `Isian akan dikembalikan seperti sebelum aktivitas ${g.by || ''} ini.` + (nd ? ` ${nd} data yang dibuat di aktivitas ini akan dihapus.` : '') + (pl.skip.length ? '\nTidak ikut dibatalkan: ' + pl.skip.join('; ') + '.' : ''), 'Batalkan perubahan')) return;
+  const dels = pl.ops.filter(o => o.t === 'del');
+  // hapus asesi dulu, lalu batch
+  dels.sort((a, b) => (a.col === 'batches') - (b.col === 'batches'));
+  for (const o of pl.ops.filter(o => o.t !== 'del').concat(dels)) {
+    const M = o.col === 'asesi' ? A : B;
+    if (o.t === 'del') { M.delete(o.id); db.doc(o.p).delete(); }
+    else if (o.t === 'set') { M.set(o.id, o.col === 'asesi' ? { ...o.d, id: o.id } : { ...o.d }); db.doc(o.p).set(o.d); }
+    else { M.set(o.id, deepMerge(M.get(o.id), o.d)); db.doc(o.p).update(o.d); }
+  }
+  if (cur && !B.has(cur)) { cur = ''; if (!homeV) goHome(); }
+  detKey = ''; renderBatches(); render();
+  $('mLog').close(); toast('Perubahan dibatalkan.');
+});
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input:not([data-live]),select:not([data-live]),textarea:not([data-live])').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
