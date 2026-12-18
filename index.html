@@ -34,7 +34,7 @@ button{cursor:pointer}
 .top p.bt:empty{display:none}
 .hback{border:0;background:none;padding:0;min-height:32px;font:inherit;font-weight:700;color:var(--ink);cursor:pointer;margin-right:10px}
 .hback:hover{text-decoration:underline}
-body.home .hback,body.home #mDl,body.home #bRenum,body.ro #bRenum,body.home #bRenumU,body.ro #bRenumU,body.home .stats,body.home .work,body.home .rekap{display:none!important}
+body.home #whoLine,body.home .hback,body.home #mDl,body.home #bRenum,body.ro #bRenum,body.home #bRenumU,body.ro #bRenumU,body.home .stats,body.home .work,body.home .rekap{display:none!important}
 body:not(.home) #home{display:none}
 #home{max-width:1240px;margin:auto;padding:4px clamp(16px,4vw,40px) 24px}
 .htools{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
@@ -2085,7 +2085,7 @@ $('bakReplace').addEventListener('click', async () => {
   sel = null; detKey = ''; skFill(); renderBatches(); render(); window.onBackupLoaded?.(); $('mBak').close(); toast('Data diganti dari cadangan.');
 });
 
-window.SHEETS_URL = "";
+window.SHEETS_URL = "https://script.google.com/macros/s/AKfycbycSENHwMf1P8-TfbE9MTu9GDHEMpz8wHqMcTO9A6l121T_tADY5-v320P6mkzRsVmxaA/exec";
 /* ---------- versi Google Sheets: penyimpanan bersama lewat Apps Script ---------- */
 const CFG_KEY = 'cekdok-sheets-cfg', PEND_KEY = 'cekdok-sheets-pending';
 let sheetCfg = { url: window.SHEETS_URL || '', kode: '' };
