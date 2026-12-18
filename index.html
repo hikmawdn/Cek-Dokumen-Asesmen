@@ -1172,10 +1172,17 @@ document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click'
   document.body.classList.toggle('rk', b.dataset.view === 'rekap');
   document.querySelectorAll('[data-view]').forEach(x => x.classList.toggle('on', x === b));
 }));
+// menu selalu di dalam layar: buka ke kanan bila tombolnya di sisi kiri
+function fitPop(p) {
+  p.style.left = ''; p.style.right = '';
+  const r = p.getBoundingClientRect();
+  if (r.left < 8) { p.style.left = '0'; p.style.right = 'auto'; }
+  else if (r.right > innerWidth - 8) { p.style.right = '0'; p.style.left = 'auto'; }
+}
 function closeMenus(except) { document.querySelectorAll('.pop').forEach(p => { if (p !== except) { p.hidden = true; document.querySelector(`[data-menu="${p.id}"]`)?.setAttribute('aria-expanded', 'false'); } }); }
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-menu]');
-  if (t) { const p = $(t.dataset.menu); closeMenus(p); p.hidden = !p.hidden; t.setAttribute('aria-expanded', String(!p.hidden)); if (!p.hidden) p.querySelector('button')?.focus(); return; }
+  if (t) { const p = $(t.dataset.menu); closeMenus(p); p.hidden = !p.hidden; t.setAttribute('aria-expanded', String(!p.hidden)); if (!p.hidden) { fitPop(p); p.querySelector('button')?.focus(); } return; }
   if (!e.target.closest('.pop') || e.target.closest('.pop button')) closeMenus();
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenus(); });
