@@ -116,7 +116,6 @@ body.home:not(.hsum) #hSum,body.home.hsum #hListW{display:none}
         <button id="bRenum">Nomori ulang A–Z</button>
         <button id="bRenumU" hidden>Kembalikan nomor sebelumnya</button>
         <button id="bMaster">Data master asesor &amp; skema</button>
-        <button id="bNip">Isi NIP asesi dari Excel</button>
         <button id="bBak">Cadangan</button>
       </div></div>
   </div>
@@ -405,12 +404,12 @@ dialog::backdrop{background:rgba(16,20,24,.55)}
 .foot{max-width:1240px;margin:8px auto 0;padding:18px clamp(16px,4vw,40px) 28px;border-top:1px solid var(--line);color:var(--mute);font-size:13px;line-height:1.6;text-align:center}
 .foot b{color:var(--ink);font-weight:600}
 </style>
-<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Versi 20261218.2224</span></footer>
+<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Versi 20261218.2243</span></footer>
 <script>document.getElementById('fYear').textContent = new Date().getFullYear();</script>
 
 <dialog id="mUp"><div class="mb">
   <h3>Upload data peserta</h3>
-  <p>File Excel berisi kolom <b>Nama Asesi</b> (atau Asesi / Peserta) dan <b>Asesor</b>. Kolom <b>No</b>, <b>Link Scan MUK</b> dan <b>Sudah Discan</b> (isi Ya/Sudah) boleh ada, boleh tidak.</p>
+  <p>File Excel berisi kolom <b>Nama Asesi</b> (atau Asesi / Peserta) dan <b>Asesor</b>. Kolom <b>No</b>, <b>NIP Asesi</b>, <b>Link Scan MUK</b> dan <b>Sudah Discan</b> (isi Ya/Sudah) boleh ada, boleh tidak. Buat kolom NIP berformat Teks supaya 18 digit tidak berubah.</p>
   <label class="drop" id="drop">Pilih file atau seret ke sini
     <input type="file" id="upFile" accept=".xlsx,.xls,.csv">
   </label>
@@ -1633,7 +1632,8 @@ async function preOk(list, kind) {
 }
 
 /* ---------- dialogs ---------- */
-document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
+// tombol [data-close] menutup dialognya, termasuk dialog yang dibuat belakangan
+document.addEventListener('click', e => { const b = e.target.closest?.('[data-close]'); if (b && !b.disabled) b.closest('dialog')?.close(); });
 function ask(t, m, ok) {
   $('askT').textContent = t; $('askM').textContent = m; $('askOk').textContent = ok || 'Ya';
   const d = $('mAsk'); d.showModal();
@@ -1825,8 +1825,12 @@ async function save(name, wb) {
 }
 $('upTpl').addEventListener('click', () => {
   if (!window.XLSX) { toast('Pembuat Excel belum termuat.'); return; }
-  const ws = XLSX.utils.aoa_to_sheet([['No', 'Nama Asesi', 'Asesor', 'Metode', 'Link Scan MUK', 'Sudah Discan'], [1, 'Contoh Nama Asesi', 'Contoh Nama Asesor', 'Berpengalaman', 'https://drive.google.com/...', 'Ya'], [2, 'Contoh Nama Asesi 2', 'Contoh Nama Asesor', 'Non Berpengalaman', '', '']]);
-  ws['!cols'] = [{ wch: 5 }, { wch: 32 }, { wch: 26 }, { wch: 20 }, { wch: 45 }, { wch: 14 }];
+  const aoa = [['No', 'Nama Asesi', 'NIP Asesi', 'Asesor', 'Metode', 'Link Scan MUK', 'Sudah Discan'], [1, 'Contoh Nama Asesi', '198705122010011002', 'Contoh Nama Asesor', 'Berpengalaman', 'https://drive.google.com/...', 'Ya'], [2, 'Contoh Nama Asesi 2', '', 'Contoh Nama Asesor', 'Non Berpengalaman', '', '']];
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  // kolom NIP berformat Teks supaya 18 digit tidak berubah jadi 1,98E+17
+  for (let r = 1; r <= 200; r++) ws[XLSX.utils.encode_cell({ r, c: 2 })] = { t: 's', v: String(aoa[r]?.[2] ?? ''), z: '@' };
+  ws['!ref'] = XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: 200, c: 6 } });
+  ws['!cols'] = [{ wch: 5 }, { wch: 32 }, { wch: 22 }, { wch: 26 }, { wch: 20 }, { wch: 45 }, { wch: 14 }];
   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Peserta');
   save('Template data peserta asesmen', wb);
 });
@@ -1886,7 +1890,9 @@ $('bSet').addEventListener('click', () => {
   $('mSet').querySelectorAll('input, select, textarea, #fAdd, #skAdd, #mpUp, #mpAdd, [data-mp], [data-del], [data-skdel], .hd').forEach(el => { el.disabled = ro; });
   $('mSet').classList.toggle('ro', ro);
   $('fSave').hidden = ro; $('bDelBatch').hidden = !cur || ro || homeV;
-  setSec('b'); $('mSet').showModal();
+  // Home: hanya pengaturan dokumen (berlaku semua batch). Di dalam batch: hanya pengaturan batch itu.
+  $('sNav').style.display = 'none'; $('mSet').querySelector('h3').textContent = homeV ? 'Pengaturan dokumen' : 'Pengaturan batch';
+  setSec(homeV ? 'd' : 'b'); $('mSet').showModal();
 });
 function setSec(k) { $('mSet').querySelectorAll('#sNav [data-ssec]').forEach(b => b.classList.toggle('on', b.dataset.ssec === k)); $('mSet').querySelectorAll('section[data-ssec]').forEach(x => x.hidden = x.dataset.ssec !== k); }
 $('sNav').addEventListener('click', e => { const b = e.target.closest('[data-ssec]'); if (b) setSec(b.dataset.ssec); });
@@ -2502,7 +2508,7 @@ function nipShow() {
   if ([...nipRows.as, ...nipRows.ar, ...nipRows.any].some(([, v]) => /e\+/i.test(v))) L.push('<span class="er">Ada NIP terbaca seperti 1,98E+17.</span> Ubah kolom NIP jadi format Teks, ketik ulang NIP-nya, lalu upload lagi.');
   P.innerHTML = L.join('<br>'); $('nipGo').disabled = !(pl.upd.length || pl.ar.length || pl.mt.length);
 }
-$('bNip').addEventListener('click', () => {
+$('bNip')?.addEventListener('click', () => {
   nipPlan = nipRows = null; $('nipFile').value = ''; $('nipPrev').textContent = ''; $('nipGo').disabled = true;
   const inB = !homeV && cur && B.has(cur); $('nipScopeW').hidden = !inB; $('nipScope').checked = true;
   if (inB) $('nipScopeL').textContent = 'Hanya batch ini (' + bl(B.get(cur)) + ')';
