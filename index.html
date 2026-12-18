@@ -355,7 +355,7 @@ dialog::backdrop{background:rgba(16,20,24,.55)}
 .foot{max-width:1240px;margin:8px auto 0;padding:18px clamp(16px,4vw,40px) 28px;border-top:1px solid var(--line);color:var(--mute);font-size:13px;line-height:1.6;text-align:center}
 .foot b{color:var(--ink);font-weight:600}
 </style>
-<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Versi 20261218.1647</span></footer>
+<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Versi 20261218.1704</span></footer>
 <script>document.getElementById('fYear').textContent = new Date().getFullYear();</script>
 
 <dialog id="mUp"><div class="mb">
@@ -2143,7 +2143,7 @@ const SheetDB = (() => {
     if (method !== 'POST') {
       u.searchParams.set('token', sheetCfg.kode);
       if (method === 'LOG') { u.searchParams.set('log', '1'); u.searchParams.set('limit', String(body || 200)); }
-      else { u.searchParams.set('since', String(body || 0)); u.searchParams.set('sid', SID); u.searchParams.set('by', myName || ''); u.searchParams.set('at', homeV ? 'Home' : bl(B.get(cur)) || ''); }
+      else { u.searchParams.set('since', String(body || 0)); u.searchParams.set('sesi', SID); u.searchParams.set('by', myName || ''); u.searchParams.set('at', homeV ? 'Home' : bl(B.get(cur)) || ''); }
       if (useJsonp) return jsonp(u);
     }
     let r;
@@ -2257,7 +2257,7 @@ $('shOk').addEventListener('click', async () => {
   sheetCfg = { url, kode }; $('shOk').disabled = true; $('shOk').textContent = 'Menghubungkan…';
   try { await SheetDB.test(); }
   catch (e) { sheetCfg = old; $('shOk').disabled = false; $('shOk').textContent = 'Masuk'; if (e.code !== 'kode') {
-      const t = new URL(sheetCfg.url || url); t.searchParams.set('token', kode); t.searchParams.set('since', '0'); t.searchParams.set('sid', 'tes'); t.searchParams.set('by', nm); t.searchParams.set('at', 'Home');
+      const t = new URL(sheetCfg.url || url); t.searchParams.set('token', kode); t.searchParams.set('since', '0'); t.searchParams.set('sesi', 'tes'); t.searchParams.set('by', nm); t.searchParams.set('at', 'Home');
       err('Database tidak bisa dihubungi (' + (e.message || e) + '). ');
       const a = document.createElement('a'); a.href = t.toString(); a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Buka tes koneksi di tab baru'; a.style.fontWeight = '700';
       $('shErr').append(a, ' lalu kirim tangkapan layar isinya ke admin.'); return;
