@@ -2089,8 +2089,10 @@ window.SHEETS_URL = "https://script.google.com/macros/s/AKfycbycSENHwMf1P8-TfbE9
 /* ---------- versi Google Sheets: penyimpanan bersama lewat Apps Script ---------- */
 const CFG_KEY = 'cekdok-sheets-cfg', PEND_KEY = 'cekdok-sheets-pending';
 let sheetCfg = { url: window.SHEETS_URL || '', kode: '' };
-try { Object.assign(sheetCfg, JSON.parse(localStorage.getItem(CFG_KEY) || '{}')); } catch (e) {}
+try { const c = JSON.parse(localStorage.getItem(CFG_KEY) || '{}'); if (c.url) sheetCfg.url = c.url; } catch (e) {}
 if (window.SHEETS_URL) sheetCfg.url = window.SHEETS_URL;
+// kode akses hanya diingat selama tab ini terbuka: setelah tab ditutup harus diisi lagi
+try { sheetCfg.kode = sessionStorage.getItem('cekdok-sheets-kode') || ''; } catch (e) {}
 const SheetDB = (() => {
   const docs = new Map();            // path -> data
   const colL = new Map(), docL = new Map();
@@ -2122,7 +2124,8 @@ const SheetDB = (() => {
     const u = new URL(sheetCfg.url);
     let r;
     if (method === 'GET') { u.searchParams.set('token', sheetCfg.kode); u.searchParams.set('since', String(body || 0)); r = await fetch(u, { cache: 'no-store' }); }
-    else r = await fetch(u, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ token: sheetCfg.kode, ops: body }) });
+    else if (method === 'LOG') { u.searchParams.set('token', sheetCfg.kode); u.searchParams.set('log', '1'); u.searchParams.set('limit', String(body || 200)); r = await fetch(u, { cache: 'no-store' }); }
+    else r = await fetch(u, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ token: sheetCfg.kode, by: body[0]?.by || myName, ops: body.map(({ o, p, d }) => ({ o, p, d })) }) });
     const j = await r.json();
     if (!j.ok) throw Object.assign(new Error(j.error || 'gagal'), { code: j.error === 'kode' ? 'kode' : 'server' });
     return j;
@@ -2138,7 +2141,8 @@ const SheetDB = (() => {
     sending = true; clearTimeout(timer);
     const ops = pending.slice(0, 150);
     try {
-      await call('POST', ops.map(({ o, p, d }) => ({ o, p, d })));
+      const by = ops[0].by, same = ops.filter(o => o.by === by); ops.length = same.length;
+      await call('POST', ops);
       pending = pending.slice(ops.length); savePend(); failN = 0;
       const done = waiters.filter(w => w.seq <= ops[ops.length - 1].seq); waiters = waiters.filter(w => !done.includes(w)); done.forEach(w => w.res());
       SheetDB.onState?.();
@@ -2154,10 +2158,10 @@ const SheetDB = (() => {
   function write(o, p, d) {
     // terapkan langsung di sini, kirim ke Sheets beberapa saat kemudian (digabung)
     if (o === 'delete') docs.delete(p); else docs.set(p, o === 'update' ? deepMerge(docs.get(p), d) : d);
-    const op = { o, p, d, seq: ++seq };
+    const op = { o, p, d, seq: ++seq, by: myName };
     pending.push(op); savePend(); SheetDB.onState?.();
     clearTimeout(timer); timer = setTimeout(() => { timer = null; flush(); }, 400);
-    return new Promise((res, rej) => waiters.push({ seq: op.seq, res, rej }));
+    return Promise.resolve();   // sudah aman di antrean browser; dikirim bersama perubahan lain
   }
   const api = {
     collection: name => ({ onSnapshot(cb, err) { if (!colL.has(name)) colL.set(name, []); colL.get(name).push(cb); api._err = err; } }),
@@ -2177,6 +2181,7 @@ const SheetDB = (() => {
       document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') poll().catch(() => {}); });
     },
     test: () => call('GET', Date.now() + 864e5),
+    log: n => call('LOG', n).then(j => j.log),
     flush
   };
   return api;
@@ -2194,17 +2199,17 @@ dl = {
 };
 // dialog: hubungkan ke database & nama pemeriksa
 document.body.insertAdjacentHTML('beforeend', `<dialog id="mSheet"><div class="mb">
-  <h3>Hubungkan ke database</h3>
-  <p style="font-size:14px;color:var(--mute);margin:0 0 6px">Isi sekali saja di browser ini. Minta link dan kode akses ke admin LSP.</p>
+  <h3>Masuk</h3>
+  <p style="font-size:14px;color:var(--mute);margin:0 0 6px">Isi kode akses tim setiap kali membuka halaman ini. Minta kodenya ke admin LSP.</p>
   <label>Link database (Apps Script) <input id="shUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label>
   <label>Kode akses tim <input id="shKode" type="password" autocomplete="off"></label>
   <label>Nama pemeriksa <input id="nmIn" type="text" autocomplete="name" placeholder="mis. Achsanul"></label>
   <p id="shErr" style="color:var(--bad);font-size:14px;margin:8px 0 0" hidden></p>
-  <div class="mact"><span class="sp"></span><button type="button" class="btn" id="shCancel" data-close hidden>Batal</button><button type="button" class="btn pri" id="shOk">Hubungkan</button></div>
+  <div class="mact"><span class="sp"></span><button type="button" class="btn" id="shCancel" data-close hidden>Batal</button><button type="button" class="btn pri" id="shOk">Masuk</button></div>
 </div></dialog>`);
 function askSetup(force) {
-  $('shUrl').value = sheetCfg.url; $('shKode').value = sheetCfg.kode; $('nmIn').value = myName;
-  $('shUrl').closest('label').hidden = !!window.SHEETS_URL;
+  $('shUrl').value = sheetCfg.url; $('shKode').value = sheetCfg.kode; $('nmIn').value = myName; $('shKode').value = sheetCfg.kode;
+  $('shUrl').closest('label').style.display = window.SHEETS_URL ? 'none' : '';
   $('shCancel').hidden = !live; $('shErr').hidden = true;
   $('mSheet').showModal(); setTimeout(() => (sheetCfg.url ? (sheetCfg.kode ? $('nmIn') : $('shKode')) : $('shUrl')).focus(), 0);
 }
@@ -2219,9 +2224,9 @@ $('shOk').addEventListener('click', async () => {
   const old = { ...sheetCfg };
   sheetCfg = { url, kode }; $('shOk').disabled = true; $('shOk').textContent = 'Menghubungkan…';
   try { await SheetDB.test(); }
-  catch (e) { sheetCfg = old; $('shOk').disabled = false; $('shOk').textContent = 'Hubungkan'; return err(e.code === 'kode' ? 'Kode akses salah.' : 'Database tidak bisa dihubungi. Periksa link-nya, atau coba lagi.'); }
-  $('shOk').disabled = false; $('shOk').textContent = 'Hubungkan';
-  try { localStorage.setItem(CFG_KEY, JSON.stringify(sheetCfg)); localStorage.setItem('cekdok.nama', nm); } catch (e) {}
+  catch (e) { sheetCfg = old; $('shOk').disabled = false; $('shOk').textContent = 'Masuk'; return err(e.code === 'kode' ? 'Kode akses salah.' : 'Database tidak bisa dihubungi. Periksa link-nya, atau coba lagi.'); }
+  $('shOk').disabled = false; $('shOk').textContent = 'Masuk';
+  try { if (!window.SHEETS_URL) localStorage.setItem(CFG_KEY, JSON.stringify({ url: sheetCfg.url })); localStorage.removeItem(CFG_KEY + '-old'); sessionStorage.setItem('cekdok-sheets-kode', kode); localStorage.setItem('cekdok.nama', nm); } catch (e) {}
   const reload = live && (old.url !== url);
   myName = nm; $('mSheet').close(); whoLine();
   if (reload) { location.reload(); return; }
@@ -2271,6 +2276,113 @@ async function connect() {
   if (!sheetCfg.url || !sheetCfg.kode || !myName) { setConn('Belum terhubung ke database.', true); askSetup(); return; }
   connect();
 })();
+
+// gabungkan aktivitas beruntun oleh orang yang sama dalam 3 menit menjadi satu
+function groupLog(list) {
+  const out = [];
+  for (const g of list) {   // terbaru dulu
+    const last = out[out.length - 1];
+    if (last && last.by === g.by && last.t0 - g.t < 180000) {
+      for (const x of g.d || []) {
+        const y = last.d.find(z => z.p === x.p);
+        if (!y) { last.d.push({ ...x, c: x.c ? x.c.slice() : x.c }); continue; }
+        if (x.o === 'baru') { y.o = y.o === 'hapus' ? 'hapus' : 'baru'; delete y.c; continue; }
+        if (y.o === 'ubah' && x.o === 'ubah') for (const [k, a, b] of x.c || []) { const c = y.c.find(q => q[0] === k); if (c) c[1] = a; else y.c.push([k, a, b]); }
+      }
+      last.t0 = g.t;
+    } else out.push({ ...g, t0: g.t, d: (g.d || []).map(x => ({ ...x, c: x.c ? x.c.map(c => c.slice()) : x.c })) });
+  }
+  // c baru diisi nilai akhir dari entri terbaru; entri lama hanya memperbarui nilai awal
+  for (const g of out) for (const x of g.d) if (x.c) x.c = x.c.filter(([, a, b]) => JSON.stringify(a) !== JSON.stringify(b));
+  return out;
+}
+/* ---------- riwayat aktivitas (dari tab "Riwayat" di Google Sheets) ---------- */
+let logCache = [], logAt = 0, logBusy = false;
+const ST_L = { L: 'Lengkap', T: 'Tidak lengkap', P: 'Diperbaiki' }, A_L = { T: 'Tidak ada', A: 'Ada' }, C_L = { MS: 'Memenuhi syarat', TMS: 'Tidak memenuhi syarat', TA: 'Tidak ada' };
+const fCode = id => forms.find(f => f.id === id)?.code || id;
+const ktLab = (list, k) => list.find(x => x[0] === k)?.[1] || k;
+function keyLabel(path, k) {
+  const m = k.split('.');
+  if (path.startsWith('asesi/')) {
+    if (m[0] === 'st') return ['Status ' + fCode(m[1]), v => ST_L[v] || v];
+    if (m[0] === 'nt') return ['Catatan ' + fCode(m[1])];
+    if (m[0] === 'kt' && m[1] === 'a') return [m[3] === 'k' ? '11.A keterangan ' + ktLab(KT_A, m[2]) : '11.A ' + ktLab(KT_A, m[2]), v => A_L[v] || v];
+    if (m[0] === 'kt' && m[1] === 'c') return [m[2] === 'cat' ? '11.C catatan' : '11.C ' + ktLab(KT_C, m[2]), v => C_L[v] || v];
+    if (m[0] === 'kt' && m[1] === 'd') return [(m[3] === 'k' ? '11.D keterangan ' : '11.D ') + ktLab(KT_D, m[2])];
+    if (m[0] === 'kt' && m[1] === 'e') return ['11.E metode & bukti'];
+    return [{ scan: 'Sudah discan', link: 'Link scan MUK', hasil: 'Hasil asesmen', no: 'Nomor', nama: 'Nama', asesor: 'Asesor', metode: 'Metode' }[k] || k, v => v === true ? 'Ya' : v === false ? 'Tidak' : v];
+  }
+  if (path.startsWith('batches/')) return [{ kegiatan: 'Nama kegiatan', batch: 'Nama batch', skema: 'Skema', noSkema: 'Nomor skema', metode: 'Metode', arsip: 'Diarsipkan', periode: 'Periode', tanggal: 'Tanggal', tempat: 'Tempat' }[m[0]] || (m[0] === 'd11' ? '11.D per batch' : m[0] === 'va' ? 'Isian FR.VA' : k), v => v === true ? 'Ya' : v === false ? 'Tidak' : v];
+  return [{ 'config/forms': 'Daftar dokumen', 'config/skema': 'Daftar skema', 'config/mapa': 'Data MAPA' }[path] || path];
+}
+const bLab = id => { const b = B.get(id); return b ? bl(b) : ''; };
+function entTitle(x) {
+  if (x.p.startsWith('asesi/')) return (x.n || x.l || 'Asesi') + (x.b && bLab(x.b) ? ' · ' + bLab(x.b) : '');
+  if (x.p.startsWith('batches/')) return 'Batch ' + (bLab(x.p.slice(8)) || x.l || '');
+  return keyLabel(x.p, '')[0];
+}
+function describe(g) {
+  const d = g.d || [], as = d.filter(x => x.p.startsWith('asesi/')), bs = d.filter(x => x.p.startsWith('batches/')), cf = d.filter(x => x.p.startsWith('config/'));
+  const out = [], one = xs => xs.length === 1 ? (xs[0].n || xs[0].l) : xs.length + ' asesi';
+  const bNew = bs.filter(x => x.o === 'baru'), aNew = as.filter(x => x.o === 'baru'), aUpd = as.filter(x => x.o === 'ubah'), aDel = as.filter(x => x.o === 'hapus');
+  if (bNew.length) out.push('mengupload ' + bNew.map(x => bLab(x.p.slice(8)) || x.l).join(', ') + (aNew.length ? ` (${aNew.length} asesi)` : ''));
+  else if (aNew.length) out.push('menambah ' + one(aNew));
+  if (aUpd.length) out.push('mengubah ' + one(aUpd) + (aUpd.length === 1 && aUpd[0].c?.length ? ` (${aUpd[0].c.length} perubahan)` : ''));
+  if (aDel.length) out.push('menghapus ' + one(aDel));
+  const bUpd = bs.filter(x => x.o === 'ubah'), bDel = bs.filter(x => x.o === 'hapus');
+  if (bUpd.length) out.push('mengubah pengaturan batch ' + bUpd.map(x => bLab(x.p.slice(8)) || x.l).join(', '));
+  if (bDel.length) out.push('menghapus batch ' + bDel.map(x => x.l).join(', '));
+  if (cf.length) out.push('mengubah ' + cf.map(x => keyLabel(x.p, '')[0].toLowerCase()).join(', '));
+  return out.join('; ') || 'menyimpan perubahan';
+}
+const lTime = t => { const d = new Date(t); return dTime(t) + (new Date().toDateString() === d.toDateString() ? '' : ' ' + d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })); };
+const fmtV = (v, f) => v === null || v === undefined || v === '' ? '–' : esc(String(f ? f(v) : v));
+function logDetail(i) {
+  const g = logCache[i]; if (!g) return;
+  const d = g.d || [];
+  $('lgBody').innerHTML = `<p style="margin:0 0 10px;color:var(--mute);font-size:14px">${esc(new Date(g.t).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }))} · <b style="color:var(--ink)">${esc(g.by || 'Tanpa nama')}</b> ${esc(describe(g))}</p>`
+    + d.map(x => `<div class="lgx"><div class="lgt">${esc(entTitle(x))} <span class="dtag">${{ baru: 'Baru', ubah: 'Diubah', hapus: 'Dihapus' }[x.o]}</span></div>`
+      + (x.o === 'ubah' ? `<table class="lgc">${(x.c || []).map(([k, a, b]) => { const [lab, f] = keyLabel(x.p, k); return `<tr><td>${esc(lab)}</td><td>${fmtV(a, f)}</td><td>→</td><td><b>${fmtV(b, f)}</b></td></tr>`; }).join('')}</table>` : '') + '</div>').join('');
+  $('lgBack').hidden = !$('mLog').dataset.list;
+  $('lgTitle').textContent = 'Detail aktivitas';
+  if (!$('mLog').open) $('mLog').showModal();
+}
+function logList() {
+  $('mLog').dataset.list = '1'; $('lgBack').hidden = true; $('lgTitle').textContent = 'Riwayat aktivitas';
+  $('lgBody').innerHTML = logCache.length ? logCache.map((g, i) => `<button type="button" class="lgi" data-lg="${i}"><time>${lTime(g.t)}</time><span><b>${esc(g.by || 'Tanpa nama')}</b> ${esc(describe(g))}</span><span class="go">›</span></button>`).join('') : '<p style="color:var(--mute)">Belum ada aktivitas.</p>';
+  if (!$('mLog').open) $('mLog').showModal();
+}
+document.body.insertAdjacentHTML('beforeend', `<dialog id="mLog" class="wide"><div class="mb">
+  <h3 id="lgTitle">Riwayat aktivitas</h3><div id="lgBody"></div>
+  <div class="mact"><button type="button" class="btn" id="lgBack" hidden>← Semua riwayat</button><span class="sp"></span><button type="button" class="btn pri" data-close>Tutup</button></div>
+</div></dialog>`);
+document.head.insertAdjacentHTML('beforeend', `<style>
+.lgi{display:grid;grid-template-columns:96px 1fr 16px;gap:10px;align-items:start;width:100%;padding:10px 4px;border:0;border-top:1px solid var(--line);background:none;font:inherit;font-size:14px;color:inherit;text-align:left;cursor:pointer}
+.lgi:first-child{border-top:0}.lgi:hover{background:var(--card)}.lgi time{color:var(--mute)}.lgi .go{color:var(--mute)}
+.lgx{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}.lgt{font-weight:700;font-size:15px}
+.lgc{width:100%;border-collapse:collapse;margin-top:6px;font-size:14px}.lgc td{padding:4px 6px;border-top:1px solid var(--line);vertical-align:top}.lgc td:first-child{color:var(--mute);width:40%}.lgc td:nth-child(3){color:var(--mute);width:16px}
+</style>`);
+$('mLog').addEventListener('close', () => { delete $('mLog').dataset.list; });
+$('mLog').addEventListener('click', e => { const b = e.target.closest('[data-lg]'); if (b) logDetail(+b.dataset.lg); if (e.target.closest('[data-close]')) $('mLog').close(); });
+$('lgBack').addEventListener('click', logList);
+async function loadLog(force) {
+  if (logBusy || !live || (!force && Date.now() - logAt < 20000)) return;
+  logBusy = true;
+  try { logCache = groupLog(await SheetDB.log(400)); logAt = Date.now(); if (homeV && hTab === 'sum') renderSum(); } catch (e) {}
+  logBusy = false;
+}
+const _renderSum = renderSum;
+renderSum = function () {
+  _renderSum();
+  const h = [...$('hSum').querySelectorAll('h3')].find(x => x.textContent.startsWith('Aktivitas terakhir')); if (!h) return;
+  let n = h.nextElementSibling; while (n) { const x = n.nextElementSibling; n.remove(); n = x; }
+  h.insertAdjacentHTML('afterend', logCache.length
+    ? logCache.slice(0, 6).map((g, i) => `<button type="button" class="lgi" data-lg="${i}"><time>${lTime(g.t)}</time><span><b>${esc(g.by || 'Tanpa nama')}</b> ${esc(describe(g))}</span><span class="go">›</span></button>`).join('') + `<button type="button" class="lnk dmore" data-lgall>Lihat semua riwayat</button>`
+    : `<p style="color:var(--mute);font-size:14px;margin:0">${logAt ? 'Belum ada aktivitas.' : 'Memuat riwayat…'}</p>`);
+  loadLog();
+};
+$('hSum').addEventListener('click', e => { const b = e.target.closest('[data-lg]'); if (b) { delete $('mLog').dataset.list; logDetail(+b.dataset.lg); } if (e.target.closest('[data-lgall]')) { loadLog(true); logList(); } });
+setInterval(() => { if (homeV && hTab === 'sum' && document.visibilityState === 'visible') loadLog(); }, 20000);
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input:not([data-live]),select:not([data-live]),textarea:not([data-live])').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
