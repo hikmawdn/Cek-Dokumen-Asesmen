@@ -937,7 +937,9 @@ function renderHome() {
   if (!bs.length) { L.innerHTML = `<div class="empty">${q ? 'Tidak ada kegiatan yang cocok dengan pencarian.' : hFilt.v === 'arsip' ? 'Belum ada batch yang diarsipkan.' : 'Semua batch sudah diarsipkan. Lihat di Arsip.'}</div>`; return; }
   const g = new Map();
   for (const [id, b] of bs) { const k = (b.kegiatan || b.name || 'Tanpa nama kegiatan').trim(); if (!g.has(k)) g.set(k, []); g.get(k).push([id, b]); }
-  const groups = [...g.entries()].map(([k, xs]) => [k, xs.sort((x, y) => (y[1].created || 0) - (x[1].created || 0))]).sort((x, y) => (y[1][0][1].created || 0) - (x[1][0][1].created || 0));
+  // urut nama (angka dibaca sebagai angka: Batch 2 sebelum Batch 10)
+  const byName = (x, y) => String(x).localeCompare(String(y), 'id', { numeric: true, sensitivity: 'base' });
+  const groups = [...g.entries()].map(([k, xs]) => [k, xs.sort((x, y) => byName(x[1].batch || x[1].name || '', y[1].batch || y[1].name || ''))]).sort((x, y) => byName(x[0], y[0]));
   L.innerHTML = groups.map(([k, xs]) => {
     const sm = xs.map(([id]) => batchSum(id)), n = sm.reduce((s, x) => s + x.n, 0), l = sm.reduce((s, x) => s + x.l, 0);
     return `<div class="keg"><div class="kgh"><b>${esc(k)}</b><span class="m">${xs.length} batch · ${n} asesi</span><span class="sp"></span><span class="m">${l}/${n} lengkap</span></div>`
