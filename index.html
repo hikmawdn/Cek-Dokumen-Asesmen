@@ -38,7 +38,7 @@ body.moved #bUp{opacity:.45}
 .seg button:focus{outline:none}.seg button:focus-visible{outline:2px solid var(--ink);outline-offset:-4px}
 .hback{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid var(--line);border-radius:50%;background:var(--bg);color:var(--ink);cursor:pointer;margin-right:10px;vertical-align:middle;padding:0}
 .hback:hover{background:var(--card);border-color:var(--ink)}
-body.home #whoLine,body.home .hback,body.home #mDl,body.home #bRenum,body.ro #bRenum,body.home #bRenumU,body.ro #bRenumU,body.home .stats,body.home .work,body.home .rekap{display:none!important}
+body.home .hback,body.home #mDl,body.home #bRenum,body.ro #bRenum,body.home #bRenumU,body.ro #bRenumU,body.home .stats,body.home .work,body.home .rekap{display:none!important}
 body:not(.home) #home{display:none}
 #home{max-width:1240px;margin:auto;padding:4px clamp(16px,4vw,40px) 24px}
 .htools{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
@@ -115,7 +115,8 @@ body.home:not(.hsum) #hSum,body.home.hsum #hListW{display:none}
         <button id="bSet">Pengaturan</button>
         <button id="bRenum">Nomori ulang A–Z</button>
         <button id="bRenumU" hidden>Kembalikan nomor sebelumnya</button>
-        <button id="bNip">Isi NIP &amp; MET dari Excel</button>
+        <button id="bMaster">Data master asesor &amp; skema</button>
+        <button id="bNip">Isi NIP asesi dari Excel</button>
         <button id="bBak">Cadangan</button>
       </div></div>
   </div>
@@ -174,6 +175,19 @@ body.rk .work{display:none}body:not(.rk) .rekap{display:none}
 .nmIn{display:block;width:100%;font-size:clamp(22px,2.6vw,28px);line-height:1.15;font-weight:800;border:1px solid transparent;border-radius:10px;padding:4px 8px;margin:0 0 2px -9px;background:transparent}
 .nmIn:hover{border-color:var(--line)}.nmIn:focus{border-color:var(--ink);background:var(--bg)}
 .meta input.noIn{width:72px}
+.matool{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.matool .sp{flex:1}
+#maQ{min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:inherit;min-width:200px;flex:1;max-width:320px;background:var(--bg);color:var(--ink)}
+#maF{min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 8px;font:inherit;background:var(--bg);color:var(--ink)}
+.matab td{vertical-align:top}.matab tr.off td{color:var(--mute)}.matab .nm b{display:block}.matab small{color:var(--mute);font-size:12.5px}
+.matab .skl{font-size:13px;max-width:280px}.matab .bsn{display:block;color:var(--mute);font-size:12.5px}@media(max-width:600px){.matab .bsn{display:inline}}.matab .miss{color:#8a4b00;font-size:13px}
+.mesk{margin:12px 0}#meSk{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:4px 14px;margin-top:6px;max-height:240px;overflow:auto}
+#meSk label{display:flex;gap:8px;align-items:flex-start;font-weight:400;font-size:14px;margin:0}
+@media(max-width:600px){.matab thead{display:none}.matab tr{display:grid;grid-template-columns:1fr auto;border-bottom:1px solid var(--line);padding:8px 0}.matab td{border:0;padding:2px 4px;text-align:left!important;font-size:14px}.matab .skl{max-width:none}.matab td:nth-child(n+2):not(:last-child){grid-column:1}.matab td:last-child{grid-row:1;grid-column:2}}
+.asmap{margin:10px 0;padding:10px 12px;background:#fff4e0;border-radius:10px;font-size:14px}
+.amr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:8px;align-items:center;margin-top:8px;font-weight:600}
+.amr select{min-height:38px;font:inherit;font-weight:400;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 8px;width:100%}
+@media(max-width:600px){.amr{grid-template-columns:1fr}}
+.aswarn{margin:-2px 0 8px;font-size:13.5px;color:#8a4b00;background:#fff4e0;border-radius:8px;padding:6px 10px}
 .meta.nip input{width:220px;max-width:100%;font-variant-numeric:tabular-nums}
 .addrow{margin-top:10px}
 .back{display:none;margin-bottom:12px}
@@ -391,7 +405,7 @@ dialog::backdrop{background:rgba(16,20,24,.55)}
 .foot{max-width:1240px;margin:8px auto 0;padding:18px clamp(16px,4vw,40px) 28px;border-top:1px solid var(--line);color:var(--mute);font-size:13px;line-height:1.6;text-align:center}
 .foot b{color:var(--ink);font-weight:600}
 </style>
-<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Versi 20261218.1943</span></footer>
+<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Versi 20261218.2224</span></footer>
 <script>document.getElementById('fYear').textContent = new Date().getFullYear();</script>
 
 <dialog id="mUp"><div class="mb">
@@ -442,7 +456,7 @@ dialog::backdrop{background:rgba(16,20,24,.55)}
 <dialog id="mSet" class="wide"><div class="mb">
   <h3>Pengaturan</h3>
   <p class="ronote" id="sRo" hidden>Batch ini sudah selesai. Semua pengaturan dikunci; klik <b>Buka kembali</b> di bawah untuk mengubahnya.</p>
-  <div class="seg" id="sNav" role="tablist" style="margin:4px 0 6px"><button type="button" data-ssec="b" class="on">Batch ini</button><button type="button" data-ssec="d">Dokumen</button><button type="button" data-ssec="s">Skema &amp; MAPA</button></div>
+  <div class="seg" id="sNav" role="tablist" style="margin:4px 0 6px"><button type="button" data-ssec="b" class="on">Batch ini</button><button type="button" data-ssec="d">Dokumen</button></div>
   <section data-ssec="b">
   <h4>Pemeriksa</h4>
   <label>Nama pemeriksa
@@ -473,8 +487,8 @@ dialog::backdrop{background:rgba(16,20,24,.55)}
   </section>
   <section data-ssec="s" hidden>
   <h4>Daftar skema</h4>
-  <p>Skema yang tersimpan di sini bisa dipilih saat upload dan nomornya terisi otomatis. Skema baru yang Anda ketik di batch otomatis ditambahkan ke daftar.</p>
-  <div class="scroll"><table class="ftab"><thead><tr><th>Nama skema</th><th>Nomor skema</th><th></th></tr></thead><tbody id="stb"></tbody></table></div>
+  <p>Skema di sini bisa dipilih saat upload dan nomornya terisi otomatis. Perubahan langsung tersimpan. Skema baru yang diketik di batch otomatis ditambahkan.</p>
+  <div class="scroll"><table class="ftab"><thead><tr><th>Nama skema</th><th>Nomor skema</th><th class="num">Asesor</th><th class="num">Batch</th><th></th></tr></thead><tbody id="stb"></tbody></table></div>
   <button type="button" class="lnk" id="skAdd">+ Tambah skema</button>
   <h4>Data MAPA (isian 11.E)</h4>
   <p>Data FR.MAPA.01 per skema dan metode. Dipakai untuk mengisi 11.E dan instrumen 11.D secara otomatis. Upload file MAPA (.docx) untuk menambah atau memperbarui; perubahan di bagian ini langsung tersimpan.</p>
@@ -528,15 +542,44 @@ dialog::backdrop{background:rgba(16,20,24,.55)}
   <div class="mact"><span class="sp"></span><button type="button" class="btn" data-close>Tutup</button></div>
 </div></dialog>
 
+<dialog id="mMaster" class="wide"><div class="mb">
+  <h3>Data master</h3>
+  <div class="seg" id="maNav" role="tablist" style="margin:4px 0 10px"><button type="button" data-mtab="as" class="on">Asesor</button><button type="button" data-mtab="sk">Skema &amp; MAPA</button></div>
+  <section data-mtab="as">
+    <p style="margin-top:0">Nama, NIP, MET, dan skema setiap asesor. Berlaku di semua batch; MET dicetak di FR.VA. Nama asesor dari batch yang sudah diupload otomatis masuk ke sini.</p>
+    <div class="matool"><input id="maQ" type="search" placeholder="Cari asesor" aria-label="Cari asesor" autocomplete="off">
+      <select id="maF" aria-label="Saring asesor"><option value="">Semua</option><option value="nonip">Belum ada NIP</option><option value="nomet">Belum ada MET</option><option value="nosk">Belum ada skema</option><option value="off">Nonaktif</option></select>
+      <span class="sp"></span><button type="button" class="btn" id="maNew">+ Tambah asesor</button>
+      <div class="menu"><button type="button" class="btn" data-menu="popMa" aria-haspopup="true" aria-expanded="false">Excel ▾</button>
+        <div class="pop" id="popMa" hidden><button id="maXl">Unduh data asesor (Excel)</button><button id="maUp">Upload data asesor (Excel)</button></div></div>
+      <input type="file" id="maFile" accept=".xlsx,.xls,.csv" hidden></div>
+    <p id="maInfo" style="font-size:14px;color:var(--mute);margin:8px 0"></p>
+    <div class="scroll"><table class="ftab matab"><thead><tr><th>Nama asesor</th><th>NIP</th><th>MET</th><th>Skema</th><th class="num">Asesi</th><th></th></tr></thead><tbody id="matb"></tbody></table></div>
+  </section>
+  <section data-mtab="sk" hidden id="maSk"></section>
+  <div class="mact"><span class="sp"></span><button type="button" class="btn" data-close>Tutup</button></div>
+</div></dialog>
+
+<dialog id="mMaEd"><div class="mb">
+  <h3 id="meT">Asesor</h3>
+  <label>Nama asesor <input id="meNama" type="text" autocomplete="off" style="text-transform:uppercase"></label>
+  <div class="two"><label>NIP <input id="meNip" type="text" inputmode="numeric" autocomplete="off" placeholder="Belum diisi"></label>
+  <label>MET (no. registrasi) <input id="meMet" type="text" autocomplete="off" placeholder="mis. MET.000.001234 2020" style="text-transform:uppercase"></label></div>
+  <div class="mesk"><b>Skema yang bisa diuji</b> <span style="color:var(--mute);font-size:13px">(kosongkan bila tidak dibatasi)</span><div id="meSk"></div></div>
+  <label class="scan"><input type="checkbox" id="meOn"> Asesor aktif</label>
+  <p id="meInfo" style="font-size:13.5px;color:var(--mute);margin:6px 0 0"></p>
+  <p id="meErr" class="er" hidden></p>
+  <div class="mact"><button type="button" class="btn dng" id="meDel">Hapus</button><span class="sp"></span><button type="button" class="btn" data-close>Batal</button><button type="button" class="btn pri" id="meOk">Simpan</button></div>
+</div></dialog>
+
 <dialog id="mNip"><div class="mb">
-  <h3>Isi NIP &amp; MET dari Excel</h3>
-  <p style="margin-top:0">Upload Excel berisi nama, NIP, dan MET (no. registrasi asesor). Nama dicocokkan otomatis (huruf besar/kecil tidak berpengaruh).</p>
+  <h3>Isi NIP asesi dari Excel</h3>
+  <p style="margin-top:0">Upload Excel berisi nama asesi dan NIP. NIP &amp; MET asesor diisi di ⋯ → Data master asesor &amp; skema. Nama dicocokkan otomatis (huruf besar/kecil tidak berpengaruh).</p>
   <ul style="margin:0 0 10px 18px;padding:0;color:var(--mute);font-size:14px;line-height:1.5">
     <li>Kolom <b>Nama Asesi</b> + <b>NIP Asesi</b> untuk asesi</li>
-    <li>Kolom <b>Asesor</b> + <b>NIP Asesor</b> dan/atau <b>MET Asesor</b> untuk asesor (berlaku di semua batch; MET dicetak di FR.VA)</li>
-    <li>Atau cukup <b>Nama</b> + <b>NIP</b>: dicocokkan ke asesi dan asesor</li>
+    <li>Atau cukup <b>Nama</b> + <b>NIP</b></li>
   </ul>
-  <p style="font-size:13px;color:var(--mute)">Supaya NIP tidak berubah jadi angka 1,98E+17, buat kolom NIP berformat <b>Teks</b>. File contoh di bawah sudah berformat Teks dan berisi nama asesi &amp; asesor.</p>
+  <p style="font-size:13px;color:var(--mute)">Supaya NIP tidak berubah jadi angka 1,98E+17, buat kolom NIP berformat <b>Teks</b>. File contoh di bawah sudah berformat Teks dan berisi nama asesi.</p>
   <div class="mact" style="justify-content:flex-start;margin-top:0"><button type="button" class="btn" id="nipTpl">Unduh contoh berisi nama</button></div>
   <label class="scan" id="nipScopeW"><input type="checkbox" id="nipScope" checked> <span id="nipScopeL">Hanya batch ini</span></label>
   <label>File Excel
@@ -836,10 +879,28 @@ function skKey(b) {
 // data MAPA tambahan/ubahan dari Pengaturan (config/mapa); del = sembunyikan data bawaan
 let mapaUser = [];
 // NIP asesor disimpan sekali per nama asesor (config/asesor), berlaku di semua batch
-let asNip = {}, asMet = {};
+let asNip = {}, asMet = {}, asList = [], asSk = {}, asOff = {};
 const NIPV = v => { const t = String(v ?? '').trim().replace(/\s+/g, ' '); return /^-+$/.test(t) ? '' : t; };
 const asNipOf = n => asNip[UP(n)] || '', asMetOf = n => asMet[UP(n)] || '';
-function asNipSave() { if (db) queue('config/asesor', () => db.doc('config/asesor').set({ nip: asNip, met: asMet })); }
+function asNipSave() { if (db) queue('config/asesor', () => db.doc('config/asesor').set({ nip: asNip, met: asMet, list: asList, sk: asSk, off: asOff })); }
+/* ---------- data master asesor ---------- */
+// semua nama asesor yang dikenal: daftar master + yang punya NIP/MET + yang dipakai di batch mana pun
+function maNames() { const s = new Set(asList.map(UP)); for (const k of Object.keys(asNip)) s.add(k); for (const k of Object.keys(asMet)) s.add(k); for (const a of A.values()) if (a.asesor) s.add(UP(a.asesor)); s.delete(''); return s; }
+const maActive = () => [...maNames()].filter(n => !asOff[n]).sort((x, y) => x.localeCompare(y, 'id'));
+function maAdd(n) { n = UP(n); if (n && !asList.includes(n)) { asList = [...asList, n].sort((x, y) => x.localeCompare(y, 'id')); return true; } return false; }
+// kemiripan nama (0..1): tahan salah ketik dan singkatan seperti "ANDI R. KAHARAP"
+function lev(a, b) { const m = a.length, n = b.length; if (!m || !n) return Math.max(m, n); let p = Array.from({ length: n + 1 }, (_, j) => j); for (let i = 1; i <= m; i++) { const c = [i]; for (let j = 1; j <= n; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; } return p[n]; }
+function sim(a, b) {
+  a = UP(a).replace(/[.,']/g, ' ').replace(/\s+/g, ' ').trim(); b = UP(b).replace(/[.,']/g, ' ').replace(/\s+/g, ' ').trim(); if (!a || !b) return 0; if (a === b) return 1;
+  const r1 = 1 - lev(a, b) / Math.max(a.length, b.length);
+  const ta = a.split(' '), tb = b.split(' '), used = new Set(); let sc = 0;
+  for (const x of ta) { let best = 0, bi = -1; tb.forEach((y, i) => { if (used.has(i)) return; const v = x === y ? 1 : (x.length === 1 && y[0] === x) || (y.length === 1 && x[0] === y) ? .85 : 1 - lev(x, y) / Math.max(x.length, y.length); if (v > best) { best = v; bi = i; } }); if (bi >= 0 && best >= .6) { used.add(bi); sc += best; } }
+  const r2 = sc / Math.max(ta.length, tb.length);
+  return Math.max(r1, r2);
+}
+function maSuggest(n, k = 3) { const N = UP(n); return maActive().filter(x => x !== N).map(x => ({ x, s: sim(N, x) })).filter(o => o.s >= .5).sort((p, q) => q.s - p.s).slice(0, k); }
+const skNorm = n => nk(n).replace(/[^a-z0-9]+/g, ' ').trim();
+function maSkemaOk(as, skema) { const l = asSk[UP(as)]; if (!l || !l.length || !skema) return true; return l.some(x => skNorm(x) === skNorm(skema)); }
 const mpKey = x => nk(x.sk) + '|' + x.met;
 function mapaAll() {
   const m = new Map(), isB = k => MAPA_DATA.some(x => mpKey(x) === k);
@@ -1292,6 +1353,7 @@ function renderDet() {
           <div class="pop" id="popAs" hidden>${a.metode ? '<button id="dVA">Unduh FR.VA</button><button id="dKT">Unduh Analisa Imparsialitas</button>' : ''}<button id="dDel" class="dng">Hapus asesi</button></div></div></div>
       <details class="dinfo" id="dInfo"${detInfo ? ' open' : ''}><summary id="dInfoS">Data asesi</summary>
       <div class="meta"><label for="dNoIn">No.</label><input id="dNoIn" class="noIn" data-live inputmode="numeric" autocomplete="off"><span>·</span><label for="dAs">Asesor</label><input id="dAs" data-live list="asList" autocomplete="off"><datalist id="asList"></datalist></div>
+      <p class="aswarn" id="dAsWarn" hidden></p>
       <div class="meta nip"><label for="dNip">NIP asesi</label><input id="dNip" data-live autocomplete="off" inputmode="numeric" placeholder="Belum diisi"><label for="dAsNip">NIP asesor</label><input id="dAsNip" data-live autocomplete="off" inputmode="numeric" placeholder="Belum diisi" title="Berlaku untuk semua asesi dengan asesor ini, di semua batch"><label for="dAsMet">MET asesor</label><input id="dAsMet" data-live autocomplete="off" placeholder="mis. MET.000.001234 2020" title="No. registrasi asesor. Dicetak di FR.VA. Berlaku untuk semua asesi dengan asesor ini, di semua batch"></div>
       <div class="meta hs"><span>Hasil asesmen</span><div class="opt" style="justify-content:flex-start"><button type="button" data-hasil="K" class="g">K</button><button type="button" data-hasil="BK" class="r">BK</button></div></div>
       <label class="scan"><input type="checkbox" id="dScan" data-live> Dokumen sudah discan</label>
@@ -1321,7 +1383,9 @@ function renderDet() {
   $('dInfoS').innerHTML = 'Data asesi <span class="ds">' + esc(['No. ' + (a.no ?? '-'), a.nip ? 'NIP ' + a.nip : '', a.asesor || 'tanpa asesor', a.hasil ? 'Hasil ' + a.hasil : '', a.scan ? 'sudah discan' : 'belum discan', a.link ? 'ada link scan' : ''].filter(Boolean).join(' · ')) + '</span>';
   const lo = $('dOpen'), ok = /^https:\/\//i.test(a.link || '');
   lo.hidden = !ok; if (ok) lo.href = a.link; else lo.removeAttribute('href');
-  $('asList').innerHTML = [...new Set(rowsOf(cur).map(x => x.asesor).filter(Boolean))].map(n => `<option value="${esc(n)}">`).join('');
+  $('asList').innerHTML = maActive().map(n => `<option value="${esc(n)}">`).join('');
+  { const b = B.get(a.b) || {}, w = $('dAsWarn'), bad = a.asesor && !maSkemaOk(a.asesor, b.skema), off = a.asesor && asOff[UP(a.asesor)];
+    w.hidden = !(bad || off); w.textContent = off ? `Asesor ${a.asesor} berstatus nonaktif di Data master.` : bad ? `Asesor ${a.asesor} tidak terdaftar untuk skema "${b.skema}" di Data master.` : ''; }
   $('dMet').textContent = MET[a.metode] || 'Belum dipilih — atur di ⋯ → Pengaturan'; $('dMetW').hidden = !!a.metode;
   const c = calc(a);
   showCek(a); ktRefresh(a);
@@ -1443,7 +1507,16 @@ $('det').addEventListener('input', e => {
   pend[k] = setTimeout(() => { delete pend[k]; patchAsesi(id, { nt: { [fid]: ta.value } }); }, 700);
 });
 $('det').addEventListener('change', e => {
-  if (e.target.id === 'dAs' && sel) { const v = UP(e.target.value); e.target.value = v; patchAsesi(sel, { asesor: v }); $('dAsNip').value = asNipOf(v); $('dAsNip').disabled = !v; $('dAsMet').value = asMetOf(v); $('dAsMet').disabled = !v; }
+  if (e.target.id === 'dAs' && sel) { let v = UP(e.target.value); e.target.value = v;
+    if (v && !maNames().has(v)) { const id = sel, sg = maSuggest(v, 1)[0];
+      (async () => {
+        let use = v;
+        if (sg && await ask('Asesor belum ada di Data master', `"${v}" belum ada di Data master asesor.\n\nMaksud Anda ${sg.x}?`, 'Ya, pakai ' + sg.x)) use = sg.x;
+        else if (!await ask('Tambahkan asesor baru?', `Tambahkan "${v}" sebagai asesor baru di Data master?`, 'Tambahkan')) { $('dAs').value = A.get(id)?.asesor || ''; return; }
+        if (use === v) { maAdd(v); asNipSave(); }
+        $('dAs').value = use; patchAsesi(id, { asesor: use }); $('dAsNip').value = asNipOf(use); $('dAsMet').value = asMetOf(use);
+      })(); return; }
+    patchAsesi(sel, { asesor: v }); $('dAsNip').value = asNipOf(v); $('dAsNip').disabled = !v; $('dAsMet').value = asMetOf(v); $('dAsMet').disabled = !v; }
   if (e.target.id === 'dNip' && sel) { const v = NIPV(e.target.value); e.target.value = v; patchAsesi(sel, { nip: v }); }
   if (e.target.id === 'dAsNip' && sel) { const a = A.get(sel); if (!a?.asesor) return; if (isRO(a.b)) { toast(RO_MSG); e.target.value = asNipOf(a.asesor); return; }
     const v = NIPV(e.target.value), k = UP(a.asesor); e.target.value = v; if ((asNip[k] || '') === v) return;
@@ -1666,12 +1739,26 @@ async function readFile(f) {
     + (parsed.rows.some(r => r.asMet) ? ` MET terbaca untuk ${new Set(parsed.rows.filter(r => r.asMet).map(r => r.asesor)).size} asesor.` : '')
     + (parsed.rows.some(r => /e\+/i.test(r.nip + r.asNip)) ? ' <span class="er">Ada NIP yang terbaca seperti 1,98E+17: ubah kolom NIP di Excel jadi format Teks, lalu upload ulang.</span>' : '')
     + (dup ? ` <span class="er">${dup} nama ganda.</span>` : '') + (noAs ? ` <span class="er">${noAs} tanpa asesor.</span>` : '')
+    + '<div id="upAsMap"></div>'
     + `<div class="scroll"><table><thead><tr><th>No</th><th>Nama asesi</th><th>Asesor</th><th>Metode</th></tr></thead><tbody>`
     + parsed.rows.slice(0, 5).map(r => `<tr><td>${esc(r.no)}</td><td>${esc(r.nama)}</td><td>${esc(r.asesor)}</td><td>${esc(MET[r.metode] || '-')}</td></tr>`).join('')
     + `</tbody></table></div>` + (parsed.rows.length > 5 ? `<div>…dan ${parsed.rows.length - 5} lainnya</div>` : '');
   if (!$('upTo').value && !$('upMet').value && parsed.met) $('upMet').value = parsed.met;
-  upMetSync();
+  upMetSync(); upAsMap();
 }
+// nama asesor di file yang belum ada di Data master: minta konfirmasi + saran nama yang mirip
+function upAsMap() {
+  const W = $('upAsMap'); if (!W || !parsed) return;
+  const known = maNames(), un = [...new Set(parsed.rows.map(r => r.asesor).filter(n => n && !known.has(n)))];
+  const off = [...new Set(parsed.rows.map(r => r.asesor).filter(n => n && asOff[n]))];
+  parsed.asMap = parsed.asMap || {};
+  if (!un.length && !off.length) { W.innerHTML = ''; return; }
+  W.innerHTML = (un.length ? `<div class="asmap"><b>${un.length} asesor belum ada di Data master.</b> Pilih nama yang benar, atau tambahkan sebagai asesor baru:` + un.map(n => {
+    const sg = maSuggest(n); if (!(n in parsed.asMap)) parsed.asMap[n] = sg[0] && sg[0].s >= .75 ? sg[0].x : '';
+    return `<label class="amr"><span>${esc(n)}</span><select data-asmap="${esc(n)}">${sg.map(o => `<option value="${esc(o.x)}"${parsed.asMap[n] === o.x ? ' selected' : ''}>Ganti jadi ${esc(o.x)} (${Math.round(o.s * 100)}% mirip)</option>`).join('')}<option value=""${parsed.asMap[n] === '' ? ' selected' : ''}>Tambahkan sebagai asesor baru</option></select></label>`;
+  }).join('') + '</div>' : '') + (off.length ? `<div class="asmap"><b>Asesor nonaktif di Data master:</b> ${esc(off.join(', '))}</div>` : '');
+}
+document.addEventListener('change', e => { const s_ = e.target.closest?.('[data-asmap]'); if (s_ && parsed) parsed.asMap[s_.dataset.asmap] = s_.value; });
 $('upFile').addEventListener('change', e => readFile(e.target.files[0]));
 const dr = $('drop');
 dr.addEventListener('dragover', e => { e.preventDefault(); dr.classList.add('over'); });
@@ -1684,6 +1771,9 @@ $('upGo').addEventListener('click', async () => {
   let bid = $('upTo').value;
   const now = Date.now(), dm = $('upMet').value;
   if (!dm) { toast('Pilih metode asesmen untuk batch ini.'); go.disabled = false; return; }
+  if (parsed.asMap) { let add = false;
+    for (const r of parsed.rows) if (r.asesor && r.asesor in parsed.asMap) { const t = parsed.asMap[r.asesor]; if (t) r.asesor = t; else add = maAdd(r.asesor) || add; }
+    parsed.asMap = null; if (add) asNipSave(); }
   try {
     if (!bid) {
       bid = uid('b');
@@ -1846,13 +1936,30 @@ $('ftb').addEventListener('keydown', e => {
 });
 $('ftb').addEventListener('pointercancel', dragEnd);
 let skDraft = [];
+const skBatchN = n => [...B.values()].filter(b => b.skema && skNorm(b.skema) === skNorm(n)).length;
+const skAsesor = n => Object.entries(asSk).filter(([, l]) => (l || []).some(x => skNorm(x) === skNorm(n))).map(([k]) => k).sort();
 function drawSk() {
-  $('stb').innerHTML = skDraft.map((x, i) => `<tr data-i="${i}"><td style="width:62%"><input type="text" data-k="nama" data-live aria-label="Nama skema" value="${esc(x.nama)}"></td>
+  $('stb').innerHTML = skDraft.map((x, i) => { const as = x.nama ? skAsesor(x.nama) : [];
+    return `<tr data-i="${i}"><td style="width:52%"><input type="text" data-k="nama" data-live aria-label="Nama skema" value="${esc(x.nama)}"></td>
     <td><input type="text" data-k="nomor" data-live aria-label="Nomor skema" value="${esc(x.nomor)}"></td>
-    <td><button class="x" data-skdel aria-label="Hapus skema">✕</button></td></tr>`).join('');
+    <td class="num" title="${esc(as.join(', '))}">${as.length || '–'}</td><td class="num">${x.nama ? skBatchN(x.nama) || '–' : ''}</td>
+    <td><button class="x" data-skdel aria-label="Hapus skema">✕</button></td></tr>`; }).join('');
+}
+// simpan langsung; ganti nama skema ikut memperbarui daftar skema asesor
+function skCommit() {
+  const ren = [];
+  for (const x of skDraft) if (x._o && x.nama.trim() && skNorm(x._o) !== skNorm(x.nama)) ren.push([x._o, x.nama.trim().replace(/\s+/g, ' ')]);
+  const clean = skDraft.map(({ _o, ...x }) => ({ ...x, nama: String(x.nama || '').trim().replace(/\s+/g, ' '), nomor: String(x.nomor || '').trim() })).filter(x => x.nama);
+  if (ren.length) { let ch = false; for (const [k, l] of Object.entries(asSk)) { const nl = (l || []).map(v => { const r = ren.find(([o]) => skNorm(o) === skNorm(v)); if (r) { ch = true; return r[1]; } return v; }); asSk[k] = nl; } if (ch) asNipSave(); }
+  if (JSON.stringify(clean) !== JSON.stringify(skemas)) { skemas = clean; skSave(); }
+  skDraft = skemas.map(x => ({ ...x, _o: x.nama }));
 }
 $('stb').addEventListener('input', e => { const tr = e.target.closest('tr'); if (tr) skDraft[tr.dataset.i][e.target.dataset.k] = e.target.value; });
-$('stb').addEventListener('click', e => { if (!e.target.closest('[data-skdel]')) return; skDraft.splice(e.target.closest('tr').dataset.i, 1); drawSk(); });
+$('stb').addEventListener('change', e => { if (e.target.closest('tr')) { skCommit(); drawSk(); } });
+$('stb').addEventListener('click', async e => { if (!e.target.closest('[data-skdel]')) return; const i = +e.target.closest('tr').dataset.i, x = skDraft[i];
+  if (x.nama) { const nb = skBatchN(x.nama), na = skAsesor(x.nama).length;
+    if (!await ask('Hapus skema?', `Skema "${x.nama}" dihapus dari daftar.${nb ? `\n\n${nb} batch memakai skema ini; nama skema di batch tersebut tidak berubah.` : ''}${na ? `\n${na} asesor terdaftar di skema ini.` : ''}`, 'Hapus')) return; }
+  skDraft.splice(i, 1); skCommit(); drawSk(); });
 $('skAdd').addEventListener('click', () => { skDraft.push({ nama: '', nomor: '' }); drawSk(); const ins = $('stb').querySelectorAll('input[data-k=nama]'); ins[ins.length - 1]?.focus(); });
 $('sSkema').addEventListener('input', e => { const f = skDraft.find(x => nk(x.nama) === nk(e.target.value)) || skFind(e.target.value); if (f) $('sNoSkema').value = f.nomor; });
 $('fAdd').addEventListener('click', () => {
@@ -1869,14 +1976,14 @@ function mapaPut(x, oldKey) {
   if (!b || JSON.stringify(b.rows) !== JSON.stringify(x.rows)) mapaUser.push({ sk: x.sk, met: x.met, rows: x.rows });
 }
 function drawMp() {
-  const all = mapaAll(), hid = mapaUser.filter(u => u.del), ro = isRO();
+  const all = mapaAll(), hid = mapaUser.filter(u => u.del), ro = MOVED;
   $('mtb').innerHTML = all.map(x => `<tr><td>${esc(x.sk)}</td><td>${esc(MET_L[x.met] || x.met)}</td><td class="num">${x.rows.length}</td><td>${MP_SRC[x.src]}</td>
     <td style="white-space:nowrap"><button type="button" class="lnk" data-mp="edit" data-k="${esc(mpKey(x))}"${ro ? ' disabled' : ''}>Ubah</button>
     ${x.src === 'u' ? `<button type="button" class="lnk" data-mp="reset" data-k="${esc(mpKey(x))}"${ro ? ' disabled' : ''}>Kembalikan bawaan</button>` : `<button class="x" data-mp="del" data-k="${esc(mpKey(x))}" aria-label="Hapus data MAPA"${ro ? ' disabled' : ''}>✕</button>`}</td></tr>`).join('')
     + hid.map(u => `<tr style="color:var(--mute)"><td>${esc(u.sk)}</td><td>${esc(MET_L[u.met] || u.met)}</td><td></td><td>Dihapus</td><td><button type="button" class="lnk" data-mp="restore" data-k="${esc(mpKey(u))}"${ro ? ' disabled' : ''}>Pulihkan</button></td></tr>`).join('');
 }
 $('mtb').addEventListener('click', async e => {
-  const b = e.target.closest('[data-mp]'); if (!b || isRO()) return;
+  const b = e.target.closest('[data-mp]'); if (!b || MOVED) return;
   const k = b.dataset.k, x = mapaAll().find(x => mpKey(x) === k);
   if (b.dataset.mp === 'edit') { mpOpen({ ...x, rows: x.rows.map(r => ({ ...r })) }, k); return; }
   if (b.dataset.mp === 'reset') { if (!await ask('Kembalikan data bawaan?', `Ubahan data MAPA ${x.sk} (${MET_L[x.met]}) akan dihapus dan diganti data bawaan aplikasi.`, 'Kembalikan')) return; mapaUser = mapaUser.filter(u => mpKey(u) !== k); mapaSave(); return; }
@@ -1969,8 +2076,6 @@ $('fSave').addEventListener('click', async () => {
   if (!clean.length) { toast('Minimal satu dokumen.'); setSec('d'); return; }
   forms = clean; detKey = '';
   myName = $('sNama').value.trim(); try { localStorage.setItem('cekdok.nama', myName); } catch (e) {}
-  const skClean = skDraft.map(x => ({ ...x, nama: x.nama.trim(), nomor: x.nomor.trim() })).filter(x => x.nama);
-  if (JSON.stringify(skClean) !== JSON.stringify(skemas)) { skemas = skClean; skSave(); }
   const cb = homeV ? null : B.get(cur);
   if (cb && $('sMet').value && $('sMet').value !== batchMet(cur)) {
     const n = rowsOf(cur).length, had = !!batchMet(cur);
@@ -2076,7 +2181,7 @@ async function downloadVA(list, name) {
   const ok = list.filter(a => a.metode);
   if (!ok.length) { toast('Pilih metode asesi dulu sebelum membuat FR.VA.'); return; }
   const noMet = [...new Set(ok.map(a => a.asesor).filter(n => n && !asMetOf(n)))];
-  if (noMet.length && !await ask('MET asesor belum diisi', `${noMet.length} asesor belum punya MET, sehingga di FR.VA hanya tercetak namanya:\n\n${noMet.slice(0, 8).map(n => '• ' + n).join('\n')}${noMet.length > 8 ? '\n…' : ''}\n\nIsi lewat Data asesi → MET asesor, atau ⋯ → Isi NIP & MET dari Excel.`, 'Tetap unduh')) return;
+  if (noMet.length && !await ask('MET asesor belum diisi', `${noMet.length} asesor belum punya MET, sehingga di FR.VA hanya tercetak namanya:\n\n${noMet.slice(0, 8).map(n => '• ' + n).join('\n')}${noMet.length > 8 ? '\n…' : ''}\n\nIsi lewat ⋯ → Data master asesor & skema.`, 'Tetap unduh')) return;
   if (!await preOk(ok, 'va')) return;
   let T;
   try { T = await loadVA(); } catch (e) { toast('Template FR.VA gagal dimuat. Coba lagi.'); return; }
@@ -2191,7 +2296,7 @@ $('bKT').addEventListener('click', () => {
 
 /* ---------- cadangan (sama untuk online & offline) ---------- */
 function snapshot() {
-  return { app: 'cek-dokumen-asesmen', v: 1, saved: new Date().toISOString(), forms, skemas, mapa: mapaUser, asNip, asMet,
+  return { app: 'cek-dokumen-asesmen', v: 1, saved: new Date().toISOString(), forms, skemas, mapa: mapaUser, asNip, asMet, asList, asSk, asOff,
     batches: Object.fromEntries(B), asesi: Object.fromEntries([...A].map(([k, x]) => [k, strip(x)])) };
 }
 function mergePlan(o) {
@@ -2208,7 +2313,8 @@ function mergePlan(o) {
   const mp = Array.isArray(o.mapa) ? o.mapa.filter(x => x?.sk && x.met && JSON.stringify(mapaUser.find(u => mpKey(u) === mpKey(x)) || null) !== JSON.stringify(x)) : [];
   const an = o.asNip && typeof o.asNip === 'object' ? Object.entries(o.asNip).filter(([k, v]) => v && !asNip[k]) : [];
   const am = o.asMet && typeof o.asMet === 'object' ? Object.entries(o.asMet).filter(([k, v]) => v && !asMet[k]) : [];
-  return { bs, as, fm, sk, mp, an, am };
+  const al = Array.isArray(o.asList) ? o.asList.filter(n => n && !asList.includes(n)) : [];
+  return { bs, as, fm, sk, mp, an, am, al, ask: o.asSk && typeof o.asSk === 'object' ? Object.entries(o.asSk).filter(([k]) => !asSk[k]) : [] };
 }
 async function applyPlan(pl, onStep) {
   const n = pl.bs.length + pl.as.length; let i = 0;
@@ -2216,7 +2322,7 @@ async function applyPlan(pl, onStep) {
   for (const [id, x] of pl.as) { A.set(id, { ...x, id }); if (db) await db.doc('asesi/' + id).set(x); onStep?.(++i, n); }
   if (pl.fm.length) { forms = [...forms, ...pl.fm]; if (db) await db.doc('config/forms').set({ forms }); }
   if (pl.sk.length) { skemas = [...skemas, ...pl.sk]; skFill(); if (db) await db.doc('config/skema').set({ list: skemas }); }
-  if (pl.an?.length || pl.am?.length) { for (const [k, v] of pl.an || []) asNip[k] = v; for (const [k, v] of pl.am || []) asMet[k] = v; asNipSave(); }
+  if (pl.an?.length || pl.am?.length || pl.al?.length || pl.ask?.length) { for (const [k, v] of pl.an || []) asNip[k] = v; for (const [k, v] of pl.am || []) asMet[k] = v; for (const n of pl.al || []) maAdd(n); for (const [k, v] of pl.ask || []) asSk[k] = v; asNipSave(); }
   if (pl.mp?.length) { mapaUser = [...mapaUser.filter(u => !pl.mp.some(x => mpKey(x) === mpKey(u))), ...pl.mp]; if (db) await db.doc('config/mapa').set({ list: mapaUser }); }
 }
 let bak = null, bakPlan = null;
@@ -2230,6 +2336,119 @@ $('bBak').addEventListener('click', () => {
   $('bakInfo').textContent = `Data di sini: ${B.size} batch, ${A.size} asesi.`;
   $('mBak').showModal();
 });
+/* ---------- Data master (asesor & skema) ---------- */
+let maEdit = null;
+const maUse = () => { const m = new Map(); for (const a of A.values()) if (a.asesor && B.has(a.b)) { const k = UP(a.asesor); const o = m.get(k) || { n: 0, bs: new Set() }; o.n++; o.bs.add(a.b); m.set(k, o); } return m; };
+function maDraw() {
+  const q = UP($('maQ').value), f = $('maF').value, use = maUse(), all = [...maNames()].sort((x, y) => x.localeCompare(y, 'id'));
+  const xs = all.filter(n => (!q || n.includes(q) || (asNip[n] || '').includes(q) || UP(asMet[n] || '').includes(q))
+    && (f === 'nonip' ? !asNip[n] : f === 'nomet' ? !asMet[n] : f === 'nosk' ? !(asSk[n] || []).length : f === 'off' ? asOff[n] : true));
+  const noMet = all.filter(n => !asOff[n] && !asMet[n]).length;
+  $('maInfo').textContent = `${all.length} asesor (${all.filter(n => asOff[n]).length} nonaktif). ${noMet ? noMet + ' asesor aktif belum ada MET.' : 'Semua asesor aktif sudah ada MET.'}`;
+  $('matb').innerHTML = xs.length ? xs.map(n => { const u = use.get(n), sk = asSk[n] || [];
+    return `<tr data-ma="${esc(n)}"${asOff[n] ? ' class="off"' : ''}><td class="nm"><b>${esc(n)}</b>${asOff[n] ? '<small>Nonaktif</small>' : ''}</td>
+      <td data-l="NIP">${asNip[n] ? esc(asNip[n]) : '<span class="miss">Belum ada</span>'}</td><td data-l="MET">${asMet[n] ? esc(asMet[n]) : '<span class="miss">Belum ada</span>'}</td>
+      <td class="skl" data-l="Skema">${sk.length ? esc(sk.join('; ')) : '<span style="color:var(--mute)">Semua skema</span>'}</td>
+      <td class="num" data-l="Asesi">${u ? u.n : 0}${u ? `<small class="bsn"> · ${u.bs.size} batch</small>` : ''}</td>
+      <td><button type="button" class="lnk" data-maed="${esc(n)}"${MOVED ? ' disabled' : ''}>Ubah</button></td></tr>`; }).join('')
+    : '<tr><td colspan="6" style="color:var(--mute)">Tidak ada asesor yang cocok.</td></tr>';
+}
+function maOpen(n) {
+  maEdit = n || null; const N = n || '';
+  $('meT').textContent = n ? 'Ubah asesor' : 'Tambah asesor';
+  $('meNama').value = N; $('meNip').value = asNip[N] || ''; $('meMet').value = asMet[N] || ''; $('meOn').checked = !asOff[N]; $('meErr').hidden = true;
+  const mine = (asSk[N] || []).map(skNorm), names = [...new Set([...skemas.map(x => x.nama), ...(asSk[N] || [])])];
+  $('meSk').innerHTML = names.length ? names.map(x => `<label><input type="checkbox" value="${esc(x)}"${mine.includes(skNorm(x)) ? ' checked' : ''}> ${esc(x)}</label>`).join('') : '<span style="color:var(--mute)">Belum ada skema. Tambahkan di tab Skema &amp; MAPA.</span>';
+  const u = n && maUse().get(n);
+  $('meInfo').textContent = u ? `Dipakai oleh ${u.n} asesi di ${u.bs.size} batch.` : n ? 'Belum dipakai di batch mana pun.' : '';
+  $('meDel').hidden = !n || !!u;
+  $('mMaEd').showModal(); setTimeout(() => $(n ? 'meNip' : 'meNama').focus(), 0);
+}
+$('bMaster').addEventListener('click', () => { closeMenus?.(); skDraft = skemas.map(x => ({ ...x, _o: x.nama })); drawSk(); drawMp(); maDraw(); maTab('as'); $('mMaster').showModal(); });
+function maTab(k) { $('maNav').querySelectorAll('[data-mtab]').forEach(b => b.classList.toggle('on', b.dataset.mtab === k)); $('mMaster').querySelectorAll('section[data-mtab]').forEach(x => x.hidden = x.dataset.mtab !== k); }
+$('maNav').addEventListener('click', e => { const b = e.target.closest('[data-mtab]'); if (b) maTab(b.dataset.mtab); });
+// pindahkan bagian Skema & MAPA dari Pengaturan ke Data master
+$('maSk').append(...[...document.querySelector('#mSet section[data-ssec="s"]').childNodes]); document.querySelector('#mSet section[data-ssec="s"]').remove();
+$('maQ').addEventListener('input', maDraw); $('maF').addEventListener('change', maDraw);
+$('matb').addEventListener('click', e => { const b = e.target.closest('[data-maed]'); if (b) maOpen(b.dataset.maed); });
+$('matb').addEventListener('dblclick', e => { const r = e.target.closest('[data-ma]'); if (r && !MOVED) maOpen(r.dataset.ma); });
+$('maNew').addEventListener('click', () => { if (!MOVED) maOpen(null); });
+$('meOk').addEventListener('click', async () => {
+  const err = m => { $('meErr').textContent = m; $('meErr').hidden = false; };
+  const nm = UP($('meNama').value), old = maEdit || '';
+  if (!nm) return err('Nama asesor wajib diisi.');
+  const names = maNames();
+  if (nm !== old && names.has(nm)) return err(`Asesor "${nm}" sudah ada di Data master.`);
+  if (!old) { const sg = maSuggest(nm, 1)[0]; if (sg && sg.s >= .8 && !await ask('Nama mirip sudah ada', `Sudah ada asesor "${sg.x}". Tetap tambahkan "${nm}" sebagai asesor baru?`, 'Tetap tambahkan')) return; }
+  let ren = [];
+  if (old && nm !== old) { ren = [...A.values()].filter(a => UP(a.asesor) === old);
+    const ro = ren.filter(a => isRO(a.b)); ren = ren.filter(a => !isRO(a.b));
+    if ((ren.length || ro.length) && !await ask('Ganti nama asesor?', `Nama "${old}" diganti jadi "${nm}" di ${ren.length} asesi.${ro.length ? `\n${ro.length} asesi di batch yang sudah selesai tidak diubah.` : ''}`, 'Ganti nama')) return; }
+  const nip = NIPV($('meNip').value), met = NIPV($('meMet').value).toUpperCase(), sk = [...$('meSk').querySelectorAll('input:checked')].map(x => x.value), on = $('meOn').checked;
+  asNip = { ...asNip }; asMet = { ...asMet }; asSk = { ...asSk }; asOff = { ...asOff };
+  if (old) { delete asNip[old]; delete asMet[old]; delete asSk[old]; delete asOff[old]; asList = asList.filter(x => x !== old); }
+  if (nip) asNip[nm] = nip; if (met) asMet[nm] = met; if (sk.length) asSk[nm] = sk; if (!on) asOff[nm] = true;
+  maAdd(nm); asNipSave();
+  if (ren.length) { const now = Date.now(); for (const a of ren) { A.set(a.id, { ...a, asesor: nm, up: now }); queue('asesi/' + a.id, () => db.doc('asesi/' + a.id).update({ asesor: nm, up: now })); } }
+  $('mMaEd').close(); maDraw(); drawSk(); detKey = ''; render(); if (homeV) renderSum();
+  toast(old ? `Data asesor ${nm} disimpan.` : `Asesor ${nm} ditambahkan.`);
+});
+$('meDel').addEventListener('click', async () => {
+  const n = maEdit; if (!n || maUse().get(n)) return;
+  if (!await ask('Hapus asesor?', `"${n}" dihapus dari Data master beserta NIP, MET, dan skemanya.`, 'Hapus')) return;
+  asNip = { ...asNip }; asMet = { ...asMet }; asSk = { ...asSk }; asOff = { ...asOff };
+  delete asNip[n]; delete asMet[n]; delete asSk[n]; delete asOff[n]; asList = asList.filter(x => x !== n); asNipSave();
+  $('mMaEd').close(); maDraw(); toast(`Asesor ${n} dihapus.`);
+});
+$('maXl').addEventListener('click', () => {
+  if (!window.XLSX) { toast('Pembuat Excel belum termuat.'); return; }
+  const use = maUse(), all = [...maNames()].sort((x, y) => x.localeCompare(y, 'id'));
+  const aoa = [['Nama Asesor', 'NIP Asesor', 'MET Asesor', 'Skema', 'Status', 'Jumlah asesi', 'Jumlah batch'], ...all.map(n => [n, asNip[n] || '', asMet[n] || '', (asSk[n] || []).join('; '), asOff[n] ? 'Nonaktif' : 'Aktif', use.get(n)?.n || 0, use.get(n)?.bs.size || 0])];
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  for (let r = 1; r < aoa.length; r++) for (const c of [1, 2]) ws[XLSX.utils.encode_cell({ r, c })] = { t: 's', v: String(aoa[r][c] || ''), z: '@' };
+  ws['!cols'] = [{ wch: 34 }, { wch: 24 }, { wch: 26 }, { wch: 60 }, { wch: 10 }, { wch: 12 }, { wch: 12 }];
+  const wsk = XLSX.utils.aoa_to_sheet([['Nama skema (salin ke kolom Skema, pisahkan dengan ;)', 'Nomor skema'], ...skemas.map(x => [x.nama, x.nomor])]); wsk['!cols'] = [{ wch: 60 }, { wch: 30 }];
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Asesor'); XLSX.utils.book_append_sheet(wb, wsk, 'Daftar skema');
+  save('Data master asesor', wb);
+});
+$('maUp').addEventListener('click', () => { if (!MOVED) $('maFile').click(); });
+$('maFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  if (!window.XLSX) { toast('Pembaca Excel belum termuat.'); return; }
+  let rows = [];
+  try {
+    const wb = XLSX.read(await f.arrayBuffer(), { type: 'array', raw: false });
+    for (const sn of wb.SheetNames) { const g = XLSX.utils.sheet_to_json(wb.Sheets[sn], { header: 1, defval: '', blankrows: false, raw: false });
+      for (let h = 0; h < Math.min(g.length, 20); h++) { const r = g[h].map(v => String(v).trim().toLowerCase());
+        const isMt = v => /\bmet\b|no\.?\s*reg|registrasi/.test(v), isNp = v => /nip|nomor induk/.test(v);
+        const iN = r.findIndex(v => /asesor|^nama/.test(v) && !isMt(v) && !isNp(v)); if (iN < 0) continue;
+        const iP = r.findIndex(isNp), iM = r.findIndex(isMt), iS = r.findIndex(v => /skema/.test(v)), iA = r.findIndex(v => /status|aktif/.test(v));
+        if (iP < 0 && iM < 0 && iS < 0 && iA < 0) continue;
+        for (const row of g.slice(h + 1)) { const v = i => i >= 0 ? String(row[i] ?? '').trim() : null; const n = UP(v(iN)); if (!n) continue;
+          rows.push({ n, nip: iP >= 0 ? NIPV(v(iP)) : null, met: iM >= 0 ? NIPV(v(iM)).toUpperCase() : null, sk: iS >= 0 ? v(iS).split(/[;\n]+/).map(x => x.trim()).filter(Boolean) : null, on: iA >= 0 && v(iA) ? !/non|tidak|off|^0$/i.test(v(iA)) : null }); }
+        break; }
+      if (rows.length) break; }
+  } catch (x) { toast('File tidak bisa dibaca.'); return; }
+  if (!rows.length) { toast('Kolom "Nama Asesor" dan NIP/MET/Skema tidak ditemukan.'); return; }
+  const names = maNames(), skBad = new Set();
+  const plan = rows.map(r => { if (r.sk) r.sk = r.sk.map(x => { const k = skemas.find(y => skNorm(y.nama) === skNorm(x)) || skemas.find(y => nk(y.nomor) === nk(x)); if (!k) skBad.add(x); return k ? k.nama : x; }); return r; });
+  const baru = plan.filter(r => !names.has(r.n)), ubah = plan.filter(r => names.has(r.n) && ((r.nip !== null && r.nip !== (asNip[r.n] || '')) || (r.met !== null && r.met !== (asMet[r.n] || '')) || (r.sk && JSON.stringify(r.sk) !== JSON.stringify(asSk[r.n] || [])) || (r.on !== null && r.on === !!asOff[r.n])));
+  const mirip = baru.map(r => { const s_ = maSuggest(r.n, 1)[0]; return s_ && s_.s >= .75 ? `• ${r.n} → mirip ${s_.x}` : ''; }).filter(Boolean);
+  if (!baru.length && !ubah.length) { toast('Data asesor di file sudah sama dengan Data master.'); return; }
+  if (!await ask('Perbarui Data master asesor?', `${ubah.length} asesor diperbarui, ${baru.length} asesor baru ditambahkan.`
+    + (mirip.length ? `\n\nNama baru yang mirip dengan asesor yang sudah ada (periksa salah ketik):\n${mirip.slice(0, 8).join('\n')}` : '')
+    + (skBad.size ? `\n\nSkema tidak dikenal (tetap disimpan apa adanya): ${[...skBad].slice(0, 5).join(', ')}` : '')
+    + (plan.some(r => /e\+/i.test((r.nip || '') + (r.met || ''))) ? '\n\nAda NIP terbaca seperti 1,98E+17: ubah kolom jadi format Teks lalu upload ulang.' : ''), 'Perbarui')) return;
+  asNip = { ...asNip }; asMet = { ...asMet }; asSk = { ...asSk }; asOff = { ...asOff };
+  for (const r of [...ubah, ...baru]) { maAdd(r.n);
+    if (r.nip !== null) { if (r.nip) asNip[r.n] = r.nip; else delete asNip[r.n]; }
+    if (r.met !== null) { if (r.met) asMet[r.n] = r.met; else delete asMet[r.n]; }
+    if (r.sk) { if (r.sk.length) asSk[r.n] = r.sk; else delete asSk[r.n]; }
+    if (r.on !== null) { if (r.on) delete asOff[r.n]; else asOff[r.n] = true; } }
+  asNipSave(); maDraw(); drawSk(); detKey = ''; render();
+  toast(`Data master diperbarui: ${ubah.length} diubah, ${baru.length} ditambahkan.`);
+});
+
 /* ---------- isi NIP dari Excel ---------- */
 let nipPlan = null, nipRows = null;
 function nipScope() { const one = !homeV && cur && B.has(cur) && $('nipScope').checked; return [...A.values()].filter(a => B.has(a.b) && (!one || a.b === cur)); }
@@ -2276,8 +2495,8 @@ function nipShow() {
   if (!nipRows.as.length && !nipRows.ar.length && !nipRows.any.length && !nipRows.mt.length) { P.innerHTML = '<span class="er">Kolom NIP atau MET tidak ditemukan.</span> Pastikan baris judul berisi "NIP" atau "MET" dan kolom nama ("Nama Asesi", "Asesor", atau "Nama").'; $('nipGo').disabled = true; return; }
   const L = [];
   L.push(`<b>NIP asesi:</b> ${pl.upd.length} akan diisi${pl.ganti ? ` (${pl.ganti} mengganti NIP lama)` : ''}${pl.sama ? `, ${pl.sama} sudah sama` : ''}.`);
-  L.push(`<b>NIP asesor:</b> ${pl.ar.length} akan diisi${pl.arG ? ` (${pl.arG} mengganti NIP lama)` : ''}${pl.arSama ? `, ${pl.arSama} sudah sama` : ''}.`);
-  L.push(`<b>MET asesor:</b> ${pl.mt.length} akan diisi${pl.mtG ? ` (${pl.mtG} mengganti MET lama)` : ''}${pl.mtSama ? `, ${pl.mtSama} sudah sama` : ''}.`);
+  if (pl.ar.length || pl.arSama) L.push(`<b>NIP asesor:</b> ${pl.ar.length} akan diisi${pl.arG ? ` (${pl.arG} mengganti NIP lama)` : ''}${pl.arSama ? `, ${pl.arSama} sudah sama` : ''}.`);
+  if (pl.mt.length || pl.mtSama) L.push(`<b>MET asesor:</b> ${pl.mt.length} akan diisi${pl.mtG ? ` (${pl.mtG} mengganti MET lama)` : ''}${pl.mtSama ? `, ${pl.mtSama} sudah sama` : ''}.`);
   if (pl.ro.length) L.push(`${pl.ro.length} asesi dilewati karena batch-nya sudah ditandai selesai.`);
   if (pl.miss.length) L.push(`<span class="er">${pl.miss.length} nama tidak ditemukan${$('nipScope').checked && !homeV ? ' di batch ini' : ''}:</span> ${esc(pl.miss.slice(0, 8).join(', '))}${pl.miss.length > 8 ? ', …' : ''}`);
   if ([...nipRows.as, ...nipRows.ar, ...nipRows.any].some(([, v]) => /e\+/i.test(v))) L.push('<span class="er">Ada NIP terbaca seperti 1,98E+17.</span> Ubah kolom NIP jadi format Teks, ketik ulang NIP-nya, lalu upload lagi.');
@@ -2309,10 +2528,8 @@ $('nipTpl').addEventListener('click', () => {
   const txt = (aoa, cols) => { const ws = XLSX.utils.aoa_to_sheet(aoa); for (let r = 1; r < aoa.length; r++) for (const c of cols) { const ref = XLSX.utils.encode_cell({ r, c }); ws[ref] = { t: 's', v: String(aoa[r][c] ?? ''), z: '@' }; } return ws; };
   const wa = txt([['Batch', 'No', 'Nama Asesi', 'NIP Asesi'], ...list.map(a => [bl(B.get(a.b)), a.no, a.nama, a.nip || ''])], [3]);
   wa['!cols'] = [{ wch: 30 }, { wch: 5 }, { wch: 34 }, { wch: 24 }];
-  const ns = [...new Set(list.map(a => UP(a.asesor)).filter(Boolean))].sort();
-  const wr = txt([['Asesor', 'NIP Asesor', 'MET Asesor'], ...ns.map(n => [n, asNip[n] || '', asMet[n] || ''])], [1, 2]); wr['!cols'] = [{ wch: 34 }, { wch: 24 }, { wch: 26 }];
-  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, wr, 'Asesor'); XLSX.utils.book_append_sheet(wb, wa, 'NIP Asesi');
-  save('Isi NIP dan MET ' + (!homeV && cur && $('nipScope').checked ? bl(B.get(cur)) : 'semua batch'), wb);
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, wa, 'NIP Asesi');
+  save('Isi NIP asesi ' + (!homeV && cur && $('nipScope').checked ? bl(B.get(cur)) : 'semua batch'), wb);
 });
 
 // cadangan Excel: semua batch & asesi dalam satu file
@@ -2371,7 +2588,7 @@ $('bakFile').addEventListener('change', async e => {
     $('bakPrev').innerHTML = `<span class="ok">File terbaca:</span> ${nb} batch, ${na} asesi` + (o.saved ? `, dibuat ${esc(new Date(o.saved).toLocaleString('id-ID'))}` : '') + '.<br>'
       + `<b>Gabungkan</b> akan menambah ${nbNew} batch baru, ${naNew} asesi baru, dan memperbarui ${naUpd} asesi yang isinya lebih baru di file${bakPlan.mp.length ? `, serta ${bakPlan.mp.length} data MAPA` : ''}. Data lain tidak diubah.`
       + (MODE === 'offline' ? ' <b>Ganti semua data</b> menghapus data di browser ini lalu memakai isi file.' : '');
-    $('bakMerge').disabled = !(bakPlan.bs.length || bakPlan.as.length || bakPlan.fm.length || bakPlan.sk.length || bakPlan.mp.length || bakPlan.an.length || bakPlan.am.length);
+    $('bakMerge').disabled = !(bakPlan.bs.length || bakPlan.as.length || bakPlan.fm.length || bakPlan.sk.length || bakPlan.mp.length || bakPlan.an.length || bakPlan.am.length || bakPlan.al.length || bakPlan.ask.length);
     $('bakReplace').disabled = false;
     if ($('bakMerge').disabled) $('bakPrev').innerHTML += '<br>Semua isi file sudah ada di sini, tidak ada yang perlu digabungkan.';
   } catch (x) {
@@ -2405,8 +2622,26 @@ const CFG_KEY = 'cekdok-sheets-cfg', PEND_KEY = 'cekdok-sheets-pending';
 let sheetCfg = { url: window.SHEETS_URL || '', kode: '' };
 try { const c = JSON.parse(localStorage.getItem(CFG_KEY) || '{}'); if (c.url) sheetCfg.url = c.url; } catch (e) {}
 if (window.SHEETS_URL) sheetCfg.url = window.SHEETS_URL;
-// kode akses hanya diingat selama tab ini terbuka: setelah tab ditutup harus diisi lagi
-try { sheetCfg.kode = sessionStorage.getItem('cekdok-sheets-kode') || ''; } catch (e) {}
+// sesi login hanya diingat selama tab ini terbuka: setelah tab ditutup harus masuk lagi
+// (sheetCfg.kode sekarang berisi token sesi dari server, bukan kode tim)
+let myUser = '';
+try { const z = JSON.parse(sessionStorage.getItem('cekdok-sheets-sesi') || '{}'); sheetCfg.kode = z.t || ''; myUser = z.u || ''; if (z.n) myName = z.n; } catch (e) {}
+/* SHA-256 (dipakai untuk mengubah password jadi hash sebelum dikirim) */
+function sha256(str) {
+  const K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  const b = new TextEncoder().encode(str), l = b.length, n = ((l + 9 + 63) >> 6) << 6, m = new Uint8Array(n); m.set(b); m[l] = 0x80;
+  const dv = new DataView(m.buffer); dv.setUint32(n - 4, l * 8); dv.setUint32(n - 8, Math.floor(l / 0x20000000));
+  let H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19]; const W = new Uint32Array(64), r = (x, k) => (x >>> k) | (x << (32 - k));
+  for (let o = 0; o < n; o += 64) {
+    for (let i = 0; i < 16; i++) W[i] = dv.getUint32(o + i * 4);
+    for (let i = 16; i < 64; i++) W[i] = (r(W[i - 15], 7) ^ r(W[i - 15], 18) ^ (W[i - 15] >>> 3)) + W[i - 16] + (r(W[i - 2], 17) ^ r(W[i - 2], 19) ^ (W[i - 2] >>> 10)) + W[i - 7];
+    let [a, bb, c, d, e, f, g, h] = H;
+    for (let i = 0; i < 64; i++) { const t1 = (h + (r(e, 6) ^ r(e, 11) ^ r(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + W[i]) >>> 0, t2 = ((r(a, 2) ^ r(a, 13) ^ r(a, 22)) + ((a & bb) ^ (a & c) ^ (bb & c))) >>> 0; h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = bb; bb = a; a = (t1 + t2) >>> 0; }
+    H = H.map((v, i) => (v + [a, bb, c, d, e, f, g, h][i]) >>> 0);
+  }
+  return H.map(v => v.toString(16).padStart(8, '0')).join('');
+}
+const pwHash = (u, pw) => sha256('cekdok|' + String(u).trim().toLowerCase() + '|' + pw);
 const SID = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
 let useJsonp = false, noCors = false, jpN = 0;
 function jsonp(u) {
@@ -2526,6 +2761,15 @@ const SheetDB = (() => {
       document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') poll().catch(() => {}); });
     },
     test: () => call('GET', Date.now() + 864e5),
+    // login & akun: POST (password tidak masuk URL); bila browser menolak, pakai JSONP
+    act: async o => {
+      if (!sheetCfg.url) throw Object.assign(new Error('belum diatur'), { code: 'nocfg' });
+      const u = new URL(sheetCfg.url); let j;
+      try { const r = await fetch(u, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(o) }); j = await r.json(); }
+      catch (e) { for (const [k, v] of Object.entries(o)) if (v !== undefined) u.searchParams.set(k, typeof v === 'boolean' ? (v ? '1' : '') : String(v));
+        try { j = await jsonp(u); } catch (x) { if (x.code === 'net') throw x; j = { ok: false, error: x.message }; } }
+      return j;
+    },
     ping: () => poll(),
     log: n => call('LOG', n).then(j => j.log),
     flush
@@ -2543,51 +2787,125 @@ dl = {
     return { status: 'saved' };
   }
 };
-// dialog: hubungkan ke database & nama pemeriksa
+// dialog masuk: username + password (akun per orang); akun pertama dibuat dengan kode tim
 document.body.insertAdjacentHTML('beforeend', `<dialog id="mSheet"><div class="mb">
-  <h3>Masuk</h3>
-  <p style="font-size:14px;color:var(--mute);margin:0 0 6px">Isi kode akses tim setiap kali membuka halaman ini. Minta kodenya ke admin LSP.</p>
+  <h3 id="shT">Masuk</h3>
+  <p id="shIntro" style="font-size:14px;color:var(--mute);margin:0 0 6px"></p>
   <label>Link database (Apps Script) <input id="shUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label>
-  <label>Kode akses tim <input id="shKode" type="password" autocomplete="off"></label>
-  <label>Nama pemeriksa <input id="nmIn" type="text" autocomplete="name" placeholder="mis. Achsanul"></label>
+  <div id="shSetup" hidden>
+    <label>Kode akses tim <input id="shKode" type="password" autocomplete="off"></label>
+    <label>Nama lengkap <input id="shNama" type="text" autocomplete="name" placeholder="mis. Hikmawati DN"></label>
+  </div>
+  <label>Username <input id="shUser" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="mis. hikmawati"></label>
+  <label>Password <input id="shPw" type="password" autocomplete="current-password"></label>
+  <label id="shPw2W" hidden>Ulangi password <input id="shPw2" type="password" autocomplete="new-password"></label>
   <p id="shErr" style="color:var(--bad);font-size:14px;margin:8px 0 0" hidden></p>
-  <div class="mact"><span class="sp"></span><button type="button" class="btn" id="shCancel" data-close hidden>Batal</button><button type="button" class="btn pri" id="shOk">Masuk</button></div>
+  <div class="mact"><span class="sp"></span><button type="button" class="btn pri" id="shOk">Masuk</button></div>
+</div></dialog>
+<dialog id="mPw"><div class="mb">
+  <h3 id="pwT">Ganti password</h3>
+  <p id="pwIntro" style="font-size:14px;color:var(--mute);margin:0 0 6px"></p>
+  <label id="pwLamaW">Password lama <input id="pwLama" type="password" autocomplete="current-password"></label>
+  <label>Password baru <input id="pwBaru" type="password" autocomplete="new-password"></label>
+  <label>Ulangi password baru <input id="pwBaru2" type="password" autocomplete="new-password"></label>
+  <p style="font-size:13px;color:var(--mute);margin:6px 0 0">Minimal 8 karakter. Jangan pakai password yang sama dengan akun kantor atau email.</p>
+  <p id="pwErr" style="color:var(--bad);font-size:14px;margin:8px 0 0" hidden></p>
+  <div class="mact"><span class="sp"></span><button type="button" class="btn" id="pwCancel" data-close>Batal</button><button type="button" class="btn pri" id="pwOk">Simpan password</button></div>
 </div></dialog>`);
-function askSetup(force) {
-  $('shUrl').value = sheetCfg.url; $('shKode').value = sheetCfg.kode; $('nmIn').value = myName; $('shKode').value = sheetCfg.kode;
-  $('shUrl').closest('label').style.display = window.SHEETS_URL ? 'none' : '';
-  $('shCancel').hidden = !live; $('shErr').hidden = true;
-  $('mSheet').showModal(); setTimeout(() => (sheetCfg.url ? (sheetCfg.kode ? $('nmIn') : $('shKode')) : $('shUrl')).focus(), 0);
+let shMode = 'login';
+const PW_ERR = { salah: 'Username atau password salah.', nonaktif: 'Akun ini sudah dinonaktifkan. Hubungi rekan tim untuk mengaktifkan lagi.', kode: 'Kode akses tim salah.', sudahada: 'Akun pertama sudah dibuat. Masuk dengan akun Anda.', isian: 'Isian belum lengkap atau tidak sesuai.', lama: 'Password lama salah.' };
+const pwBad = (u, pw) => pw.length < 8 ? 'Password minimal 8 karakter.' : pw.toLowerCase() === String(u).toLowerCase() ? 'Password tidak boleh sama dengan username.' : /^(.)\1+$/.test(pw) || /^(12345678|password|qwerty)/i.test(pw) ? 'Password terlalu mudah ditebak.' : '';
+function shSet(mode, msg) {
+  shMode = mode;
+  $('shT').textContent = mode === 'setup' ? 'Buat akun pertama' : 'Masuk';
+  $('shIntro').textContent = msg || (mode === 'setup' ? 'Belum ada akun di database ini. Buat akun pertama dengan kode akses tim; setelah itu, akun untuk rekan lain dibuat lewat ⋯ → Data master → Pengguna.' : 'Masuk dengan akun Anda. Lupa password? Minta rekan tim mereset lewat ⋯ → Data master → Pengguna.');
+  $('shSetup').hidden = mode !== 'setup'; $('shPw2W').hidden = mode !== 'setup';
+  $('shPw').autocomplete = mode === 'setup' ? 'new-password' : 'current-password';
+  $('shOk').textContent = mode === 'setup' ? 'Buat akun & masuk' : 'Masuk';
 }
-$('mSheet').addEventListener('cancel', e => { if (!live) e.preventDefault(); });
+async function askSetup(msg) {
+  $('shUrl').value = sheetCfg.url; $('shUrl').closest('label').style.display = window.SHEETS_URL ? 'none' : '';
+  $('shErr').hidden = true; $('shPw').value = ''; $('shPw2').value = ''; $('shUser').value = myUser || '';
+  shSet('login', msg);
+  if (!$('mSheet').open) $('mSheet').showModal();
+  setTimeout(() => (!sheetCfg.url ? $('shUrl') : myUser ? $('shPw') : $('shUser')).focus(), 0);
+  if (sheetCfg.url) { try { const st = await SheetDB.act({ act: 'status' }); if (st.ok && !st.adaUser) { shSet('setup'); setTimeout(() => $('shKode').focus(), 0); } } catch (e) {} }
+}
+$('mSheet').addEventListener('cancel', e => e.preventDefault());
+function sesiSimpan(j) {
+  sheetCfg.kode = j.token; myUser = j.u; myName = j.nama;
+  try { sessionStorage.setItem('cekdok-sheets-sesi', JSON.stringify({ t: j.token, u: j.u, n: j.nama })); localStorage.setItem('cekdok.nama', j.nama); } catch (e) {}
+}
 $('shOk').addEventListener('click', async () => {
-  const url = $('shUrl').value.trim(), kode = $('shKode').value.trim(), nm = $('nmIn').value.trim().replace(/\s+/g, ' ');
+  const url = $('shUrl').value.trim(), u = $('shUser').value.trim().toLowerCase(), pw = $('shPw').value;
   const err = m => { $('shErr').textContent = m; $('shErr').hidden = false; };
   if (!/^https:\/\/script\.google(usercontent)?\.com\//.test(url)) return err('Link harus diawali https://script.google.com/…');
-  if (!kode) return err('Isi kode akses tim.');
-  if (!nm) return err('Nama pemeriksa wajib diisi.');
-  if (!validName(nm)) return err(NAME_MSG);
-  const old = { ...sheetCfg };
-  sheetCfg = { url, kode }; $('shOk').disabled = true; $('shOk').textContent = 'Menghubungkan…';
-  try { await SheetDB.test(); }
-  catch (e) { sheetCfg = old; $('shOk').disabled = false; $('shOk').textContent = 'Masuk'; if (e.code !== 'kode') {
-      const t = new URL(sheetCfg.url || url); t.searchParams.set('token', kode); t.searchParams.set('since', '0'); t.searchParams.set('sesi', 'tes'); t.searchParams.set('by', nm); t.searchParams.set('at', 'Home');
-      err('Database tidak bisa dihubungi (' + (e.message || e) + '). ');
-      const a = document.createElement('a'); a.href = t.toString(); a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Buka tes koneksi di tab baru'; a.style.fontWeight = '700';
-      $('shErr').append(a, ' lalu kirim tangkapan layar isinya ke admin.'); return;
-    }
-    return err('Kode akses salah.'); }
-  $('shOk').disabled = false; $('shOk').textContent = 'Masuk';
-  try { if (!window.SHEETS_URL) localStorage.setItem(CFG_KEY, JSON.stringify({ url: sheetCfg.url })); localStorage.removeItem(CFG_KEY + '-old'); sessionStorage.setItem('cekdok-sheets-kode', kode); localStorage.setItem('cekdok.nama', nm); } catch (e) {}
-  const reload = live && (old.url !== url);
-  myName = nm; $('mSheet').close(); whoLine();
-  if (reload) { location.reload(); return; }
-  if (!live) connect();
+  if (!/^[a-z0-9._-]{3,30}$/.test(u)) return err('Username 3–30 huruf kecil/angka, boleh titik, minus, atau garis bawah (tanpa spasi).');
+  if (!pw) return err('Isi password.');
+  const o = { act: shMode, u, ph: pwHash(u, pw) };
+  if (shMode === 'setup') {
+    const kode = $('shKode').value.trim(), nama = $('shNama').value.trim().replace(/\s+/g, ' ');
+    if (!kode) return err('Isi kode akses tim.'); if (!nama) return err('Isi nama lengkap.');
+    const bad = pwBad(u, pw); if (bad) return err(bad); if (pw !== $('shPw2').value) return err('Ulangi password belum sama.');
+    Object.assign(o, { kode, nama });
+  }
+  const oldUrl = sheetCfg.url; sheetCfg.url = url;
+  $('shOk').disabled = true; const t0 = $('shOk').textContent; $('shOk').textContent = 'Memeriksa…';
+  let j; try { j = await SheetDB.act(o); } catch (e) { j = { ok: false, error: 'net', msg: e.message }; }
+  $('shOk').disabled = false; $('shOk').textContent = t0;
+  if (!j.ok) { if (!live) sheetCfg.url = oldUrl || url;
+    if (j.error === 'net') return err('Database tidak bisa dihubungi. Periksa internet lalu coba lagi.');
+    if (j.error === 'kunci') return err(`Terlalu banyak percobaan salah. Akun dikunci ${j.menit || 15} menit.`);
+    if (j.error === 'salah' && j.sisa && j.sisa <= 2) return err(`Username atau password salah. ${j.sisa} percobaan lagi sebelum akun dikunci sementara.`);
+    if (j.error === 'sudahada') { shSet('login'); }
+    return err(PW_ERR[j.error] || ('Gagal masuk (' + j.error + '). Pastikan Code.gs sudah versi terbaru.')); }
+  try { if (!window.SHEETS_URL) localStorage.setItem(CFG_KEY, JSON.stringify({ url })); } catch (e) {}
+  sesiSimpan(j); $('shPw').value = ''; $('shPw2').value = ''; $('shKode').value = '';
+  $('mSheet').close(); whoLine();
+  if (j.ganti) pwOpen(true);
+  if (live && oldUrl && oldUrl !== url) { location.reload(); return; }
+  if (!live) connect(); else { SheetDB.ping().catch(() => {}); SheetDB.flush(); SheetDB.onState(); }
 });
+['shKode', 'shNama', 'shUser', 'shPw', 'shPw2', 'shUrl'].forEach(id => $(id).addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || e.isComposing) return; e.preventDefault();
+  const next = [...$('mSheet').querySelectorAll('input')].filter(x => x.offsetParent && !x.value && x.id !== id)[0];
+  if (next && !(id === 'shPw' && shMode === 'login')) { next.focus(); return; }
+  if (!$('shOk').disabled) $('shOk').click();
+}));
+let pwForced = false;
+function pwOpen(forced) {
+  pwForced = !!forced; $('pwErr').hidden = true; ['pwLama', 'pwBaru', 'pwBaru2'].forEach(i => $(i).value = '');
+  $('pwLamaW').hidden = forced; $('pwCancel').hidden = forced;
+  $('pwT').textContent = forced ? 'Buat password baru' : 'Ganti password';
+  $('pwIntro').textContent = forced ? 'Akun Anda memakai password sementara. Buat password baru sebelum mulai bekerja.' : '';
+  $('mPw').showModal(); setTimeout(() => $(forced ? 'pwBaru' : 'pwLama').focus(), 0);
+}
+$('mPw').addEventListener('cancel', e => { if (pwForced) e.preventDefault(); });
+$('pwOk').addEventListener('click', async () => {
+  const err = m => { $('pwErr').textContent = m; $('pwErr').hidden = false; };
+  const lama = $('pwLama').value, baru = $('pwBaru').value;
+  if (!pwForced && !lama) return err('Isi password lama.');
+  const bad = pwBad(myUser, baru); if (bad) return err(bad);
+  if (baru !== $('pwBaru2').value) return err('Ulangi password baru belum sama.');
+  if (!pwForced && lama === baru) return err('Password baru harus berbeda dari yang lama.');
+  $('pwOk').disabled = true;
+  let j; try { j = await SheetDB.act({ act: 'gantiPw', token: sheetCfg.kode, ph: pwHash(myUser, baru), lama: pwForced ? undefined : pwHash(myUser, lama) }); } catch (e) { j = { ok: false, error: 'net' }; }
+  $('pwOk').disabled = false;
+  if (!j.ok) return err(j.error === 'net' ? 'Database tidak bisa dihubungi. Coba lagi.' : j.error === 'kode' ? 'Sesi berakhir. Muat ulang halaman lalu masuk lagi.' : PW_ERR[j.error] || 'Gagal: ' + j.error);
+  pwForced = false; $('mPw').close(); toast('Password baru disimpan. Sesi di perangkat lain otomatis keluar.');
+});
+$('pwBaru2').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); $('pwOk').click(); } });
+async function keluar() {
+  if (SheetDB.pendingCount() && !await ask('Keluar sekarang?', `${SheetDB.pendingCount()} perubahan belum terkirim dan akan hilang bila keluar sekarang.`, 'Tetap keluar')) return;
+  try { await SheetDB.act({ act: 'logout', token: sheetCfg.kode }); } catch (e) {}
+  try { sessionStorage.removeItem('cekdok-sheets-sesi'); } catch (e) {}
+  location.reload();
+}
 function whoLine() {
   let w = $('whoLine'); if (!w) { $('conn').insertAdjacentHTML('beforebegin', '<p class="who" id="whoLine"></p>'); w = $('whoLine'); }
-  w.textContent = 'Pemeriksa: ' + (myName || '—') + ' ';
-  const b = document.createElement('button'); b.type = 'button'; b.className = 'lnk'; b.textContent = 'Ganti'; b.onclick = () => askSetup(true); w.append(b);
+  w.hidden = !myUser; w.textContent = 'Pemeriksa: ' + (myName || '—') + (myUser ? ' (' + myUser + ')' : '') + ' ';
+  const mk = (t, f) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'lnk'; b.textContent = t; b.onclick = f; return b; };
+  if (myUser) w.append(mk('Ganti password', () => pwOpen(false)), ' · ', mk('Keluar', keluar));
 }
 // status simpan yang jelas: tersimpan / menyimpan / belum terkirim
 let lastErr = null, savedAt = 0;
@@ -2598,7 +2916,7 @@ SheetDB.onState = e => {
   if (e) lastErr = e; else if (!n) lastErr = null;
   if (!n && !e) savedAt = Date.now();
   const jam = savedAt ? new Date(savedAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : '';
-  if (lastErr && lastErr.code === 'kode') connSet('Kode akses ditolak database. Klik Ganti untuk memperbarui kode.', 'warn sv bad');
+  if (lastErr && lastErr.code === 'kode') { connSet('Sesi login berakhir. Masuk lagi untuk melanjutkan; perubahan yang belum terkirim tetap disimpan.', 'warn sv bad'); if (!$('mSheet').open) askSetup('Sesi login Anda berakhir (lebih dari 12 jam, password diganti, atau akun dinonaktifkan). Masuk lagi untuk melanjutkan.'); }
   else if (n && !navigator.onLine) connSet(`<b>Tidak ada internet.</b> ${n} perubahan tersimpan di perangkat ini dan dikirim otomatis begitu online. Jangan tutup tab ini.`, 'warn sv bad');
   else if (n && lastErr) connSet(`<b>${n} perubahan belum terkirim.</b> Mencoba lagi otomatis… <button type="button" class="lnk" id="svNow">Kirim sekarang</button>`, 'warn sv bad');
   else if (n) connSet(`Menyimpan ${n} perubahan…`, 'sv busy');
@@ -2613,7 +2931,7 @@ renderBatches(); render(); whoLine();
 async function connect() {
   setConn('Menghubungkan ke database…');
   try { await SheetDB.start(); }
-  catch (e) { setConn(e.code === 'kode' ? 'Kode akses ditolak database. Klik Ganti untuk memperbarui kode.' : 'Database tidak bisa dihubungi. Periksa internet, lalu muat ulang halaman.', true); if (e.code === 'kode' || e.code === 'nocfg') askSetup(); return; }
+  catch (e) { setConn(e.code === 'kode' ? 'Silakan masuk dulu.' : 'Database tidak bisa dihubungi. Periksa internet, lalu muat ulang halaman.', true); if (e.code === 'kode' || e.code === 'nocfg') askSetup(e.code === 'kode' && sheetCfg.kode ? 'Sesi login berakhir. Masuk lagi untuk melanjutkan.' : ''); return; }
 }
 (async () => {
   db = SheetDB;
@@ -2636,7 +2954,7 @@ async function connect() {
   db.doc('config/forms').onSnapshot(s => {
     if (s.exists && Array.isArray(s.data().forms) && s.data().forms.length) { forms = s.data().forms.map(f => ({ ...f })); detKey = ''; render(); }
   });
-  if (!sheetCfg.url || !sheetCfg.kode || !myName) { setConn('Belum terhubung ke database.', true); askSetup(); return; }
+  if (!sheetCfg.url || !sheetCfg.kode || !myUser) { setConn('Belum masuk.', true); askSetup(); return; }
   connect();
 })();
 
@@ -2874,12 +3192,6 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
   if (n) { render(); toast(`Nama ${n} asesi/asesor diubah ke huruf kapital.`); }
 })();
 
-/* ---------- Enter di kotak kode akses / nama pemeriksa = Masuk ---------- */
-['shKode', 'nmIn', 'shUrl'].forEach(id => $(id)?.addEventListener('keydown', e => {
-  if (e.key !== 'Enter' || e.isComposing) return; e.preventDefault();
-  if (id === 'shKode' && !$('nmIn').value.trim()) { $('nmIn').focus(); return; }
-  if (!$('shOk').disabled) $('shOk').click();
-}));
 
 document.head.insertAdjacentHTML('beforeend', `<style>
 #conn.sv.ok{color:var(--ok)}#conn.sv.busy{color:var(--warn)}#conn.sv.bad{color:var(--bad)}
@@ -2887,6 +3199,81 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .row .pv{display:inline-block;font-size:12px;font-weight:700;color:#1d4ed8;background:#e8efff;border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:middle;white-space:nowrap}
 #pvBan{background:#e8efff;color:#1e3a8a;border-radius:10px;padding:10px 12px;margin:0 0 12px;font-size:14px;line-height:1.4}
 </style>`);
+
+/* ---------- Data master → Pengguna (akun login) ---------- */
+$('maNav').insertAdjacentHTML('beforeend', '<button type="button" data-mtab="us">Pengguna</button>');
+$('maSk').insertAdjacentHTML('afterend', `<section data-mtab="us" hidden>
+  <p style="margin-top:0">Setiap pemeriksa masuk dengan akun sendiri. Password disimpan dalam bentuk hash, tidak bisa dilihat siapa pun termasuk dari Google Sheets. Lupa password? Klik <b>Reset password</b> lalu berikan password sementara secara langsung.</p>
+  <div class="matool"><span class="sp"></span><button type="button" class="btn" id="usNew">+ Tambah pengguna</button></div>
+  <div id="usForm" class="usform" hidden>
+    <div class="two"><label>Nama lengkap <input id="usNama" type="text" autocomplete="off" placeholder="mis. Hikmawati DN"></label>
+    <label>Username <input id="usUser" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="mis. hikmawati"></label></div>
+    <p id="usErr" class="er" hidden></p>
+    <div class="mact" style="margin-top:8px"><span class="sp"></span><button type="button" class="btn" id="usCancel">Batal</button><button type="button" class="btn pri" id="usOk">Buat akun</button></div>
+  </div>
+  <p id="usInfo" style="font-size:14px;color:var(--mute);margin:8px 0"></p>
+  <div class="scroll"><table class="ftab matab"><thead><tr><th>Nama</th><th>Username</th><th>Status</th><th>Login terakhir</th><th></th></tr></thead><tbody id="ustb"></tbody></table></div>
+</section>`);
+document.body.insertAdjacentHTML('beforeend', `<dialog id="mTmp"><div class="mb">
+  <h3>Password sementara</h3>
+  <p id="tmpFor" style="margin-top:0"></p>
+  <div class="tmpbox"><code id="tmpPw"></code><button type="button" class="btn" id="tmpCopy">Salin</button></div>
+  <p style="font-size:13.5px;color:var(--mute)">Berikan password ini langsung ke orangnya (jangan lewat grup). Password ini hanya tampil sekali; saat masuk pertama, ia diminta membuat password baru.</p>
+  <div class="mact"><span class="sp"></span><button type="button" class="btn pri" data-close>Selesai</button></div>
+</div></dialog>`);
+document.head.insertAdjacentHTML('beforeend', `<style>
+.usform{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0;background:var(--card)}
+.tmpbox{display:flex;gap:10px;align-items:center;margin:8px 0}.tmpbox code{flex:1;font-size:22px;font-weight:700;letter-spacing:.06em;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;text-align:center}
+.ust{display:inline-block;font-size:12.5px;font-weight:700;border-radius:6px;padding:1px 7px}.ust.on{background:#e3f4e8;color:#1f6b3a}.ust.off{background:var(--card);color:var(--mute)}.ust.w{background:#fff4e0;color:#8a4b00}
+#mSheet [hidden],#mPw [hidden],#mMaster [hidden]{display:none!important}
+@media(max-width:600px){.matab td[data-l]::before{content:attr(data-l) ': ';color:var(--mute);font-size:12.5px}#ustb td:last-child{grid-row:auto;grid-column:1/-1;white-space:normal!important}}
+#mSet section[data-ssec="b"]>h4:first-child,#mSet section[data-ssec="b"]>label:has(#sNama),#sNamaHint{display:none}
+</style>`);
+let usList = [], usMe = '';
+const tmpPass = () => { const c = 'abcdefghjkmnpqrstuvwxyz23456789', r = crypto.getRandomValues(new Uint32Array(12)); let s = ''; for (let i = 0; i < 12; i++) s += c[r[i] % c.length]; return s.slice(0, 4) + '-' + s.slice(4, 8) + '-' + s.slice(8); };
+async function usLoad() {
+  $('usInfo').textContent = 'Memuat daftar pengguna…';
+  let j; try { j = await SheetDB.act({ act: 'users', token: sheetCfg.kode }); } catch (e) { j = { ok: false, error: 'net' }; }
+  if (!j.ok) { $('usInfo').textContent = j.error === 'kode' ? 'Sesi login berakhir. Masuk lagi.' : j.error === 'act' ? 'Code.gs belum versi terbaru.' : 'Daftar pengguna tidak bisa dimuat.'; return; }
+  usList = j.users; usMe = j.me; usDraw();
+}
+function usDraw() {
+  const xs = usList.slice().sort((x, y) => (y.aktif - x.aktif) || x.nama.localeCompare(y.nama, 'id'));
+  $('usInfo').textContent = `${xs.filter(x => x.aktif).length} akun aktif${xs.some(x => !x.aktif) ? ', ' + xs.filter(x => !x.aktif).length + ' nonaktif' : ''}.`;
+  $('ustb').innerHTML = xs.map(x => `<tr data-us="${esc(x.u)}"${x.aktif ? '' : ' class="off"'}><td class="nm"><b>${esc(x.nama)}</b>${x.u === usMe ? '<small>Anda</small>' : ''}</td><td data-l="Username">${esc(x.u)}</td>
+    <td>${!x.aktif ? '<span class="ust off">Nonaktif</span>' : x.kunci ? '<span class="ust w">Terkunci sementara</span>' : x.ganti ? '<span class="ust w">Belum ganti password</span>' : '<span class="ust on">Aktif</span>'}</td>
+    <td data-l="Login terakhir">${x.login ? esc(new Date(x.login).toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })) : '<span style="color:var(--mute)">Belum pernah</span>'}</td>
+    <td style="white-space:nowrap"><button type="button" class="lnk" data-usa="nama">Ubah nama</button> · ${x.u === usMe ? '<button type="button" class="lnk" data-usa="pw">Ganti password</button>' : `<button type="button" class="lnk" data-usa="reset">Reset password</button> · <button type="button" class="lnk" data-usa="aktif">${x.aktif ? 'Nonaktifkan' : 'Aktifkan'}</button>`}</td></tr>`).join('');
+}
+function tmpShow(nama, u, pw) { $('tmpFor').innerHTML = `Akun <b>${esc(nama)}</b> (username <b>${esc(u)}</b>):`; $('tmpPw').textContent = pw; $('mTmp').showModal(); }
+$('tmpCopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('tmpPw').textContent); toast('Password sementara disalin.'); } catch (e) { toast('Salin manual: pilih teksnya lalu Ctrl+C.'); } });
+$('maNav').addEventListener('click', e => { if (e.target.closest('[data-mtab="us"]')) usLoad(); });
+$('usNew').addEventListener('click', () => { $('usForm').hidden = false; $('usErr').hidden = true; $('usNama').value = ''; $('usUser').value = ''; $('usNama').focus(); });
+$('usCancel').addEventListener('click', () => { $('usForm').hidden = true; });
+$('usNama').addEventListener('input', () => { if (!$('usUser').dataset.t) $('usUser').value = $('usNama').value.trim().toLowerCase().split(/\s+/)[0]?.replace(/[^a-z0-9._-]/g, '') || ''; });
+$('usUser').addEventListener('input', () => { $('usUser').dataset.t = $('usUser').value ? '1' : ''; });
+$('usOk').addEventListener('click', async () => {
+  const err = m => { $('usErr').textContent = m; $('usErr').hidden = false; };
+  const nama = $('usNama').value.trim().replace(/\s+/g, ' '), u = $('usUser').value.trim().toLowerCase();
+  if (!nama) return err('Isi nama lengkap.');
+  if (!/^[a-z0-9._-]{3,30}$/.test(u)) return err('Username 3–30 huruf kecil/angka, boleh titik, minus, atau garis bawah (tanpa spasi).');
+  if (usList.some(x => x.u === u)) return err('Username sudah dipakai.');
+  const pw = tmpPass(); $('usOk').disabled = true;
+  let j; try { j = await SheetDB.act({ act: 'userSet', token: sheetCfg.kode, u, nama, ph: pwHash(u, pw) }); } catch (e) { j = { ok: false, error: 'net' }; }
+  $('usOk').disabled = false;
+  if (!j.ok) return err(j.error === 'net' ? 'Database tidak bisa dihubungi.' : 'Gagal membuat akun (' + j.error + ').');
+  $('usForm').hidden = true; $('usUser').dataset.t = ''; tmpShow(nama, u, pw); usLoad();
+});
+$('ustb').addEventListener('click', async e => {
+  const b = e.target.closest('[data-usa]'); if (!b) return; const x = usList.find(y => y.u === b.closest('[data-us]').dataset.us); if (!x) return;
+  const send = async o => { let j; try { j = await SheetDB.act({ act: 'userSet', token: sheetCfg.kode, u: x.u, ...o }); } catch (er) { j = { ok: false, error: 'net' }; } if (!j.ok) toast(j.error === 'diri' ? 'Tidak bisa menonaktifkan akun sendiri.' : 'Gagal menyimpan (' + j.error + ').'); return j.ok; };
+  if (b.dataset.usa === 'pw') { pwOpen(false); return; }
+  if (b.dataset.usa === 'nama') { const n = prompt('Nama lengkap untuk ' + x.u, x.nama); if (!n || !n.trim() || n.trim() === x.nama) return; if (await send({ nama: n.trim().replace(/\s+/g, ' ') })) { toast('Nama disimpan. Berlaku saat ' + x.u + ' masuk lagi.'); usLoad(); } return; }
+  if (b.dataset.usa === 'reset') { if (!await ask('Reset password?', `Password ${x.nama} (${x.u}) diganti dengan password sementara. Sesi ${x.nama} yang sedang terbuka akan keluar.`, 'Reset password')) return;
+    const pw = tmpPass(); if (await send({ ph: pwHash(x.u, pw) })) { tmpShow(x.nama, x.u, pw); usLoad(); } return; }
+  if (b.dataset.usa === 'aktif') { if (x.aktif && !await ask('Nonaktifkan akun?', `${x.nama} (${x.u}) tidak bisa masuk lagi dan sesi yang sedang terbuka langsung keluar. Riwayat aktivitasnya tetap tersimpan.`, 'Nonaktifkan')) return;
+    if (await send({ aktif: !x.aktif })) { toast(x.aktif ? 'Akun dinonaktifkan.' : 'Akun diaktifkan lagi.'); usLoad(); } }
+});
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input:not([data-live]),select:not([data-live]),textarea:not([data-live])').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
