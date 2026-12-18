@@ -389,7 +389,7 @@ dialog::backdrop{background:rgba(16,20,24,.55)}
 .foot{max-width:1240px;margin:8px auto 0;padding:18px clamp(16px,4vw,40px) 28px;border-top:1px solid var(--line);color:var(--mute);font-size:13px;line-height:1.6;text-align:center}
 .foot b{color:var(--ink);font-weight:600}
 </style>
-<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Versi 20261218.1908</span></footer>
+<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Versi 20261218.1930</span></footer>
 <script>document.getElementById('fYear').textContent = new Date().getFullYear();</script>
 
 <dialog id="mUp"><div class="mb">
@@ -530,7 +530,8 @@ dialog::backdrop{background:rgba(16,20,24,.55)}
   <h3>Cadangan data</h3>
   <p id="bakIntro"></p>
   <p id="bakInfo"></p>
-  <div class="mact" style="justify-content:flex-start"><button type="button" class="btn pri" id="bakSave">Simpan cadangan</button></div>
+  <div class="mact" style="justify-content:flex-start;flex-wrap:wrap"><button type="button" class="btn pri" id="bakXlsx">Unduh cadangan Excel</button><button type="button" class="btn" id="bakSave">Unduh cadangan JSON</button></div>
+  <p style="font-size:13px;color:var(--mute);margin-top:6px"><b>Excel</b> untuk dibaca, dicetak, atau dilaporkan: semua batch dan asesi dalam satu file. <b>JSON</b> untuk memulihkan data ke aplikasi (Buka file cadangan di bawah).</p>
   <label>Buka file cadangan (.json)
     <input type="file" id="bakFile" accept=".json,application/json" style="display:block;margin-top:8px;max-width:100%">
   </label>
@@ -1550,7 +1551,7 @@ function openUp() {
 $('bUp').addEventListener('click', () => { if (MOVED) { toast(RO_MSG); return; } openUp(); });
 if (MOVED) {
   document.body.classList.add('moved');
-  $('conn').insertAdjacentHTML('beforebegin', `<div class="movednote"><b>Aplikasi sudah pindah.</b> Mulai sekarang pemeriksaan dilakukan di <a href="${MOVED_URL}" target="_blank" rel="noopener">${MOVED_URL.replace('https://', '')}</a>. Versi ini hanya bisa dilihat. Untuk memindahkan data: ⋯ → Cadangan → Simpan cadangan, lalu Gabungkan di versi baru.</div>`);
+  $('conn').insertAdjacentHTML('beforebegin', `<div class="movednote"><b>Aplikasi sudah pindah.</b> Mulai sekarang pemeriksaan dilakukan di <a href="${MOVED_URL}" target="_blank" rel="noopener">${MOVED_URL.replace('https://', '')}</a>. Versi ini hanya bisa dilihat. Untuk memindahkan data: ⋯ → Cadangan → Unduh cadangan JSON, lalu Gabungkan di versi baru.</div>`);
 }
 function nextBatch(k) {
   k = k.trim(); if (!k) return '';
@@ -2172,9 +2173,47 @@ $('bBak').addEventListener('click', () => {
   $('bakMerge').disabled = $('bakReplace').disabled = true; $('bakReplace').hidden = MODE !== 'offline';
   $('bakIntro').textContent = MODE === 'offline'
     ? 'Data versi offline tersimpan di browser komputer ini saja. Simpan cadangan secara rutin (misalnya ke Google Drive). File cadangan ini juga bisa digabungkan ke versi online.'
+    : MODE === 'sheets' ? 'Unduh cadangan secara rutin dan simpan di Google Drive LSP. File JSON bisa dibuka lagi di sini untuk mengembalikan data yang terhapus.'
     : 'Simpan cadangan untuk dipakai di versi offline, atau buka file cadangan dari versi offline untuk digabungkan ke data online ini.';
   $('bakInfo').textContent = `Data di sini: ${B.size} batch, ${A.size} asesi.`;
   $('mBak').showModal();
+});
+// cadangan Excel: semua batch & asesi dalam satu file
+$('bakXlsx').addEventListener('click', async () => {
+  if (!window.XLSX) { toast('Pembuat Excel belum termuat.'); return; }
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  const bs = [...B.entries()].map(([id, b]) => ({ id, b })).sort((x, y) => bYear(y.b).localeCompare(bYear(x.b)) || String(x.b.kegiatan || '').localeCompare(String(y.b.kegiatan || ''), 'id') || String(x.b.batch || '').localeCompare(String(y.b.batch || ''), 'id', { numeric: true }));
+  const all = bs.flatMap(({ id }) => rowsOf(id)), who = await whoName(all);
+  const yn = v => v ? 'Ya' : 'Belum', hs = h => h === 'K' ? 'Kompeten (K)' : h === 'BK' ? 'Belum Kompeten (BK)' : '';
+  const stOf = (a, f) => !a.metode ? '' : !fLvl(f, a.metode) ? '-' : a.st?.[f.id] === 'L' ? 'Lengkap' : a.st?.[f.id] === 'P' ? 'Sudah Diperbaiki' : a.st?.[f.id] === 'T' ? 'Tidak Lengkap' : '';
+  const info = [['Cadangan data Cek dokumen asesmen'], ['Lembaga Sertifikasi Profesi (LSP) Bank Mandiri'], [],
+    ['Dibuat', d.toLocaleString('id-ID')], ['Oleh', (typeof myName !== 'undefined' && myName) || ''], ['Jumlah batch', B.size], ['Jumlah asesi', all.length],
+    ['Batch selesai', bs.filter(x => x.b.arsip).length], [], ['Catatan', 'File ini untuk dibaca atau dilaporkan. Untuk memulihkan data ke aplikasi, pakai cadangan JSON.']];
+  const wsI = XLSX.utils.aoa_to_sheet(info); wsI['!cols'] = [{ wch: 18 }, { wch: 70 }];
+  const bH = ['Tahun', 'Kegiatan', 'Batch', 'Skema', 'Nomor skema', 'Metode', 'Status batch', 'Asesi', 'Lengkap', 'Tidak lengkap', 'Belum selesai', 'Sudah discan', 'Ada link scan', 'K', 'BK', 'Belum ada hasil'];
+  const bR = bs.map(({ id, b }) => { const xs = rowsOf(id), k = st => xs.filter(a => calc(a).s === st).length;
+    return [bYear(b), b.kegiatan || b.name || '', b.batch || '', b.skema || '', b.noSkema || '', MET[b.metode] || '', b.arsip ? 'Selesai' : 'Aktif', xs.length, k('lengkap'), k('tidak'), k('proses'), xs.filter(a => a.scan).length, xs.filter(a => String(a.link || '').trim()).length, xs.filter(a => a.hasil === 'K').length, xs.filter(a => a.hasil === 'BK').length, xs.filter(a => !a.hasil).length]; });
+  const wsB = XLSX.utils.aoa_to_sheet([bH, ...bR]);
+  wsB['!cols'] = [6, 26, 12, 40, 26, 18, 12, 7, 9, 13, 13, 12, 13, 5, 5, 15].map(w => ({ wch: w }));
+  wsB['!autofilter'] = { ref: XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: bR.length, c: bH.length - 1 } }) };
+  const aH = ['Tahun', 'Kegiatan', 'Batch', 'Status batch', 'No', 'Nama Asesi', 'Asesor', 'Metode', 'Status', 'Dokumen lengkap', 'Jumlah dokumen', 'Sudah discan', 'Link scan MUK', 'Hasil asesmen', ...forms.map(f => f.code), 'Dokumen kurang & catatan', 'Sudah diperbaiki', 'Terakhir dicek', 'Dicek oleh'];
+  const aR = [];
+  for (const { id, b } of bs) for (const a of rowsOf(id)) { const c = calc(a);
+    aR.push([bYear(b), b.kegiatan || b.name || '', b.batch || '', b.arsip ? 'Selesai' : 'Aktif', a.no, a.nama, a.asesor, MET[a.metode] || '', SL[c.s], c.d, c.n, yn(a.scan), a.link || '', hs(a.hasil), ...forms.map(f => stOf(a, f)), c.kur.join('; '), c.fix.join('; '), fmtT(a.cek), who(a)]); }
+  const wsA = XLSX.utils.aoa_to_sheet([aH, ...aR]);
+  wsA['!cols'] = [6, 24, 10, 11, 5, 30, 26, 18, 14, 9, 9, 11, 40, 18, ...forms.map(() => 13), 60, 50, 18, 20].map(w => ({ wch: w }));
+  wsA['!autofilter'] = { ref: XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: aR.length, c: aH.length - 1 } }) };
+  wsA['!freeze'] = { xSplit: 6, ySplit: 1 }; wsA['!views'] = [{ state: 'frozen', xSplit: 6, ySplit: 1 }];
+  const am = new Map();
+  for (const { id, b } of bs) for (const a of rowsOf(id)) { const k = (a.asesor || 'Tanpa asesor').trim() + '\u0000' + bYear(b); const o = am.get(k) || { nm: (a.asesor || 'Tanpa asesor').trim(), th: bYear(b), n: 0, l: 0, t: 0, p: 0, sc: 0, K: 0, BK: 0, bs: new Set() };
+    const s2 = calc(a).s; o.n++; if (s2 === 'lengkap') o.l++; else if (s2 === 'tidak') o.t++; else o.p++; if (a.scan) o.sc++; if (a.hasil === 'K') o.K++; if (a.hasil === 'BK') o.BK++; o.bs.add(bl(b)); am.set(k, o); }
+  const rH = ['Tahun', 'Asesor', 'Asesi', 'Lengkap', 'Tidak lengkap', 'Belum selesai', 'Sudah discan', 'K', 'BK', 'Batch'];
+  const rR = [...am.values()].sort((x, y) => y.th.localeCompare(x.th) || x.nm.localeCompare(y.nm, 'id')).map(o => [o.th, o.nm, o.n, o.l, o.t, o.p, o.sc, o.K, o.BK, [...o.bs].join('; ')]);
+  const wsR = XLSX.utils.aoa_to_sheet([rH, ...rR]); wsR['!cols'] = [6, 30, 7, 9, 13, 13, 12, 5, 5, 70].map(w => ({ wch: w }));
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, wsI, 'Info'); XLSX.utils.book_append_sheet(wb, wsB, 'Batch'); XLSX.utils.book_append_sheet(wb, wsA, 'Asesi'); XLSX.utils.book_append_sheet(wb, wsR, 'Rekap Asesor');
+  await save(`Cadangan cek dokumen ${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}.${p(d.getMinutes())}`, wb);
+  toast('Cadangan Excel diunduh.');
 });
 $('bakSave').addEventListener('click', async () => {
   if (!dl) { toast('Unduhan tidak tersedia di tampilan ini.'); return; }
