@@ -48,6 +48,29 @@ body:not(.home) #home{display:none}
 details.keg[open]>.kgh::before{content:'▾'}
 details.keg:not([open])>.kgh{background:var(--bg)}
 .kgh:hover{background:var(--card)}
+.dk{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:12px}
+.dk>*{border:1px solid var(--line);border-radius:16px;padding:16px 18px;background:var(--bg);text-align:left;font:inherit;color:inherit}
+.dk>*{display:flex;flex-direction:column;justify-content:flex-start}
+.dk button{cursor:pointer}.dk button:hover{border-color:var(--ink)}
+.dk .l{font-size:13px;color:var(--mute);font-weight:600}.dk .v{font-size:32px;font-weight:800;letter-spacing:-.02em;margin:4px 0 2px;font-variant-numeric:tabular-nums}.dk .v small{font-size:18px;font-weight:700}.dk .s{font-size:13px;color:var(--mute)}
+.dk .hl{background:var(--yel);border-color:var(--yel)}.dk .hl .l,.dk .hl .s{color:#4a3c00}
+.dg{display:grid;grid-template-columns:1.2fr 1fr;gap:12px;margin-bottom:12px}
+.dbx{border:1px solid var(--line);border-radius:16px;padding:16px 18px}.dbx h3{font-size:15px;margin:0 0 12px}.dbx h3 span{font-weight:500;color:var(--mute);font-size:13px;margin-left:6px}
+.dbar{display:grid;grid-template-columns:minmax(90px,160px) 1fr 36px;gap:10px;align-items:center;font-size:14px;margin:7px 0}
+.dbar .t{height:10px;background:var(--card);border-radius:6px;overflow:hidden}.dbar .t i{display:block;height:100%;background:var(--bad);border-radius:6px}
+.dbar b{text-align:right;font-variant-numeric:tabular-nums}
+.dkb{display:flex;height:14px;border-radius:8px;overflow:hidden;margin:8px 0;background:var(--line)}.dkb i{background:var(--ok)}.dkb i+i{background:var(--bad)}
+.dlg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute)}.dlg span::before{content:'';display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:var(--c)}
+.dact{font-size:14px;padding:8px 0;border-top:1px solid var(--line);display:flex;gap:10px}.dact:first-of-type{border-top:0}.dact time{color:var(--mute);width:72px;flex:none}
+.das{display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,160px) 56px;gap:10px;align-items:center;width:100%;font:inherit;font-size:14px;color:inherit;text-align:left;padding:8px 4px;border:0;border-top:1px solid var(--line);background:none;cursor:pointer}
+.das:first-of-type{border-top:0}.das:hover{background:var(--card)}
+.das .n{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
+.dtag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:6px;background:var(--card);color:var(--mute);margin-left:6px}
+.dmore{margin-top:8px}
+@media (max-width:820px){.dk{grid-template-columns:1fr 1fr}.dg{grid-template-columns:1fr}}
+body.home:not(.hsum) #hSum,body.home.hsum #hListW{display:none}
+.kbar{display:flex;align-items:center;gap:12px}.kbar .hbar{width:clamp(80px,18vw,200px)}
+@media (max-width:520px){.kgh .kbar{flex-basis:100%}.kbar .hbar{flex:1}}
 .kgh b{font-size:18px}.kgh .m{color:var(--mute);font-size:14px}.kgh .sp{flex:1}
 .hbt{display:grid;grid-template-columns:minmax(0,1.6fr) 160px 84px minmax(160px,1fr) 120px 16px;gap:12px;align-items:center;width:100%;padding:12px 18px;border:0;border-top:1px solid var(--line);background:var(--bg);text-align:left;font:inherit;color:inherit;cursor:pointer}
 .hbt:hover{background:var(--card)}
@@ -221,8 +244,12 @@ details.ksec .kt{padding-top:0}
 .hint{color:var(--mute);font-size:14px;padding:14px 0 18px}
 </style>
 <section id="home" aria-label="Daftar isi kegiatan">
+  <div class="seg" id="hTabs" style="margin:0 0 16px"><button type="button" data-ht="sum" class="on">Ringkasan</button><button type="button" data-ht="list">Daftar kegiatan</button></div>
+  <div id="hSum"></div>
+  <div id="hListW">
   <div class="htools"><input id="hq" type="search" placeholder="Cari kegiatan, batch, atau skema" aria-label="Cari kegiatan"><div class="seg" id="hSeg"><button type="button" data-hv="aktif" class="on">Aktif</button><button type="button" data-hv="arsip">Arsip</button><button type="button" data-hv="semua">Semua</button></div></div>
   <div id="hList"></div>
+  </div>
 </section>
 <main class="work">
   <div>
@@ -961,8 +988,8 @@ function renderHome() {
   const byName = (x, y) => String(x).localeCompare(String(y), 'id', { numeric: true, sensitivity: 'base' });
   const groups = [...g.entries()].map(([k, xs]) => [k, xs.sort((x, y) => byName(x[1].batch || x[1].name || '', y[1].batch || y[1].name || ''))]).sort((x, y) => byName(x[0], y[0]));
   L.innerHTML = groups.map(([k, xs]) => {
-    const sm = xs.map(([id]) => batchSum(id)), n = sm.reduce((s, x) => s + x.n, 0), l = sm.reduce((s, x) => s + x.l, 0);
-    return `<details class="keg" data-k="${esc(k)}"${hOpen.has(k) || q ? ' open' : ''}><summary class="kgh"><b>${esc(k)}</b><span class="m">${xs.length} batch · ${n} asesi</span><span class="sp"></span><span class="m">${l}/${n} lengkap</span></summary>`
+    const sm = xs.map(([id]) => batchSum(id)), n = sm.reduce((s, x) => s + x.n, 0), l = sm.reduce((s, x) => s + x.l, 0), t = sm.reduce((s, x) => s + x.t, 0), w = n || 1;
+    return `<details class="keg" data-k="${esc(k)}"${hOpen.has(k) || q ? ' open' : ''}><summary class="kgh"><b>${esc(k)}</b><span class="m">${xs.length} batch · ${n} asesi</span><span class="sp"></span><span class="kbar" title="${l} lengkap · ${t} tidak lengkap · ${n - l - t} belum selesai"><span class="hbar"><i style="width:${l / w * 100}%"></i><i style="width:${t / w * 100}%"></i></span><span class="m">${l}/${n} lengkap</span></span></summary>`
       + xs.map(([id, b], i) => { const x = sm[i], w = x.n || 1, m = batchMet(id);
         const parts = [x.l && x.l + ' lengkap', x.t && x.t + ' tidak', x.p && x.p + ' belum'].filter(Boolean).join(' · ') || 'Belum ada asesi';
         return `<button type="button" class="hbt${b.arsip ? ' ar' : ''}" data-hb="${esc(id)}"><div><div class="nm">${esc(b.batch || (b.kegiatan ? 'Tanpa nama batch' : b.name) || 'Batch')}${b.arsip ? ' <span style="font-weight:600;color:var(--mute);font-size:13px">· Diarsipkan</span>' : ''}</div><div class="sk">${esc(b.skema || 'Skema belum diisi')}</div></div>
@@ -971,6 +998,85 @@ function renderHome() {
           <span class="chip c-${x.st[0]}">${x.st[1]}</span><span class="go">›</span></button>`; }).join('') + '</details>';
   }).join('');
 }
+/* ---------- ringkasan (dashboard) ---------- */
+let hTab = 'sum', dAsAll = false;
+const dTime = t => { if (!t) return ''; const d = new Date(t), n = new Date(), y = new Date(n - 864e5);
+  const same = (a, b) => a.toDateString() === b.toDateString();
+  return same(d, n) ? d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : same(d, y) ? 'Kemarin' : d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }); };
+const shortKeg = b => (b.kegiatan || b.name || '').replace(/^Jenjang Kualifikasi \S+ Bidang /i, '').split(/\s+/).slice(0, 3).join(' ');
+function renderSum() {
+  const act = [...B.entries()].filter(([, b]) => !b.arsip), ids = new Set(act.map(([id]) => id));
+  const xs = [...A.values()].filter(a => ids.has(a.b)), cs = new Map(xs.map(a => [a.id, calc(a)]));
+  const k = s => xs.filter(a => cs.get(a.id).s === s);
+  const L = k('lengkap').length, T = k('tidak'), P = k('proses'), sc = xs.filter(a => a.scan).length, n = xs.length || 1;
+  const pb = new Set(P.map(a => a.b)).size;
+  if (!xs.length) { $('hSum').innerHTML = `<div class="empty"><b>Belum ada data</b>${B.size ? 'Semua batch sudah diarsipkan. Lihat di Daftar kegiatan → Arsip.' : 'Klik Upload Excel untuk memasukkan batch pertama.'}</div>`; return; }
+  // dokumen paling sering tidak lengkap
+  const dc = new Map();
+  for (const a of xs) for (const f of reqAll(a)) if (a.st?.[f.id] === 'T') dc.set(f.code, (dc.get(f.code) || 0) + 1);
+  const top = [...dc.entries()].sort((x, y) => y[1] - x[1]).slice(0, 6), mx = top[0]?.[1] || 1;
+  // hasil
+  const hk = xs.filter(a => a.hasil === 'K').length, hb = xs.filter(a => a.hasil === 'BK').length, h0 = xs.length - hk - hb;
+  // aktivitas
+  const ev = [];
+  const g = new Map();
+  for (const a of xs) if (a.cek) { const d = new Date(a.cek), key = (a.cekNm || '') + '|' + a.b + '|' + d.toDateString(); const o = g.get(key) || { t: 0, n: 0, nm: a.cekNm, b: a.b }; o.n++; o.t = Math.max(o.t, a.cek); g.set(key, o); }
+  for (const o of g.values()) ev.push({ t: o.t, h: `<b>${esc(o.nm || 'Pemeriksa')}</b> mengecek ${o.n} asesi · ${esc(bl(B.get(o.b)))}` });
+  for (const [id, b] of act) if (b.created) ev.push({ t: b.created, h: `Batch <b>${esc(bl(b))}</b> diupload (${rowsOf(id).length} asesi)` });
+  ev.sort((x, y) => y.t - x.t);
+  // asesor
+  const am = new Map();
+  for (const a of xs) { const nm = (a.asesor || 'Tanpa asesor').trim(), c = cs.get(a.id); const o = am.get(nm) || { nm, n: 0, l: 0, t: 0, ks: new Set(), bs: new Map() };
+    o.n++; if (c.s === 'lengkap') o.l++; if (c.s === 'tidak') o.t++; o.ks.add(shortKeg(B.get(a.b))); o.bs.set(a.b, (o.bs.get(a.b) || 0) + (c.s !== 'lengkap' ? 1 : 0)); am.set(nm, o); }
+  const as = [...am.values()].sort((x, y) => y.t - x.t || (y.n - y.l) - (x.n - x.l) || x.nm.localeCompare(y.nm)), shown = dAsAll ? as : as.slice(0, 8);
+  const pct = v => Math.round(v / n * 100);
+  $('hSum').innerHTML = `<div class="dk">
+    <div class="hl"><div class="l">Asesi lengkap</div><div class="v">${L} <small>/ ${xs.length}</small></div><div class="s">${pct(L)}% dari semua asesi aktif</div></div>
+    <button type="button" data-dgo="tidak"${T.length ? '' : ' disabled'}><div class="l">Tidak lengkap</div><div class="v" style="color:var(--bad)">${T.length}</div><div class="s">${T.length ? 'klik untuk membuka · perlu tindak lanjut' : 'tidak ada'}</div></button>
+    <button type="button" data-dgo="proses"${P.length ? '' : ' disabled'}><div class="l">Belum selesai dicek</div><div class="v" style="color:var(--warn)">${P.length}</div><div class="s">${P.length ? `di ${pb} batch · klik untuk membuka` : 'semua sudah dicek'}</div></button>
+    <button type="button" data-dgo="noscan"${xs.length - sc ? '' : ' disabled'}><div class="l">Sudah discan</div><div class="v">${sc}</div><div class="s">${pct(sc)}% · ${xs.length - sc} belum discan</div></button></div>
+  <div class="dg"><div class="dbx"><h3>Dokumen paling sering tidak lengkap <span>dari semua batch aktif</span></h3>
+    ${top.length ? top.map(([c, v]) => `<div class="dbar"><span>${esc(c)}</span><div class="t"><i style="width:${v / mx * 100}%"></i></div><b>${v}</b></div>`).join('') + `<p style="font-size:13px;color:var(--mute);margin:10px 0 0">${esc(top[0][0])} paling sering ditandai tidak lengkap. Bisa jadi bahan pembinaan asesor.</p>` : '<p style="color:var(--mute);font-size:14px;margin:0">Belum ada dokumen yang ditandai tidak lengkap.</p>'}</div>
+    <div class="dbx"><h3>Hasil asesmen</h3>
+      <div style="display:flex;align-items:baseline;gap:10px"><b style="font-size:28px">${hk + hb}</b><span style="color:var(--mute);font-size:14px">asesi sudah ada hasil</span></div>
+      <div class="dkb"><i style="width:${hk / n * 100}%"></i><i style="width:${hb / n * 100}%"></i></div>
+      <div class="dlg"><span style="--c:var(--ok)">K ${hk}</span><span style="--c:var(--bad)">BK ${hb}</span><span style="--c:var(--line)">Belum ada ${h0}</span></div>
+      <h3 style="margin-top:20px">Aktivitas terakhir</h3>
+      ${ev.length ? ev.slice(0, 5).map(e => `<div class="dact"><time>${dTime(e.t)}</time><span>${e.h}</span></div>`).join('') : '<p style="color:var(--mute);font-size:14px;margin:0">Belum ada aktivitas.</p>'}</div></div>
+  <div class="dbx"><h3>Progres per asesor <span>urut dari yang paling banyak tidak lengkap · klik untuk membuka</span></h3>
+    ${shown.map(o => `<button type="button" class="das" data-das="${esc(o.nm)}"><span>${esc(o.nm)}<span class="dtag">${esc([...o.ks].join(' · '))}</span></span><span class="hbar"><i style="width:${o.l / o.n * 100}%"></i><i style="width:${o.t / o.n * 100}%"></i></span><span class="n">${o.l}/${o.n}</span></button>`).join('')}
+    ${as.length > 8 ? `<button type="button" class="lnk dmore" data-dmore>${dAsAll ? 'Tampilkan 8 teratas' : `Lihat semua asesor (${as.length})`}</button>` : ''}</div>`;
+  $('hSum')._as = am;
+}
+function setHTab(t) { hTab = t; document.body.classList.toggle('hsum', t === 'sum'); $('hTabs').querySelectorAll('[data-ht]').forEach(b => b.classList.toggle('on', b.dataset.ht === t)); render(); }
+// buka batch dengan filter
+function openFiltered(bid, f) {
+  openBatch(bid); Object.assign(filt, { as: '', st: '' }, f);
+  render(); $('fSt').value = filt.st; $('fAs').value = filt.as;
+}
+$('hTabs').addEventListener('click', e => { const b = e.target.closest('[data-ht]'); if (b) setHTab(b.dataset.ht); });
+$('hSum').addEventListener('click', e => {
+  if (e.target.closest('[data-dmore]')) { dAsAll = !dAsAll; renderSum(); return; }
+  const act = new Set([...B.entries()].filter(([, b]) => !b.arsip).map(([id]) => id));
+  const go = e.target.closest('[data-dgo]');
+  if (go) {
+    const st = go.dataset.dgo, cnt = new Map();
+    for (const a of A.values()) if (act.has(a.b) && (st === 'noscan' ? !a.scan : calc(a).s === st)) cnt.set(a.b, (cnt.get(a.b) || 0) + 1);
+    const best = [...cnt.entries()].sort((x, y) => y[1] - x[1])[0]; if (!best) return;
+    openFiltered(best[0], { st });
+    if (cnt.size > 1) toast(`Membuka ${bl(B.get(best[0]))} (${best[1]} asesi). Ada di ${cnt.size} batch; batch lain bisa dibuka dari Daftar isi.`);
+    return;
+  }
+  const da = e.target.closest('[data-das]');
+  if (da) {
+    const o = $('hSum')._as.get(da.dataset.das); if (!o) return;
+    const best = [...o.bs.entries()].sort((x, y) => y[1] - x[1])[0][0];
+    openFiltered(best, { as: o.nm === 'Tanpa asesor' ? '' : o.nm });
+    if (o.bs.size > 1) toast(`${o.nm} ada di ${o.bs.size} batch. Membuka ${bl(B.get(best))}.`);
+  }
+});
+document.body.classList.add('hsum');
+
 function openBatch(bid) {
   homeV = false; document.body.classList.remove('home');
   if (bid && bid !== cur) { cur = bid; sel = null; filt.as = ''; filt.st = ''; filt.q = ''; $('q').value = ''; try { localStorage.setItem('cekdok.batch', cur); } catch (x) {} }
@@ -985,7 +1091,7 @@ $('hSeg').addEventListener('click', e => { const b = e.target.closest('[data-hv]
 document.body.classList.add('home');
 
 function render() {
-  if (homeV) { renderHome(); renderBatches(); return; }
+  if (homeV) { if (hTab === 'sum') renderSum(); else renderHome(); renderBatches(); return; }
   document.body.classList.toggle('ro', isRO());
   $('bAdd').hidden = isRO();
   const all = rowsOf(cur);
