@@ -247,6 +247,7 @@ details.ksec .kt{padding-top:0}
 .hint{color:var(--mute);font-size:14px;padding:14px 0 18px}
 </style>
 <section id="home" aria-label="Daftar isi kegiatan">
+  <div class="gs"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="gq" type="search" placeholder="Cari asesi / asesor di semua batch" aria-label="Cari asesi di semua batch" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="gqR"><div id="gqR" class="gqr" role="listbox" hidden></div></div>
   <div class="seg" id="hTabs" style="margin:0 0 16px"><button type="button" data-ht="sum" class="on">Home</button><button type="button" data-ht="list">Daftar kegiatan</button></div>
   <div id="hSum"></div>
   <div id="hListW">
@@ -295,6 +296,15 @@ tr.click{cursor:pointer}
 .tl{display:flex;align-items:center;gap:8px}
 .tl .bar{width:120px;height:8px}.tl .bar i{background:var(--bad)}
 tr.click:hover td{background:var(--card)}
+@media(max-width:600px){
+  .das{grid-template-columns:minmax(0,1fr) 52px;gap:6px 10px;padding:10px 4px}.das>span:first-child{grid-column:1/-1}.das .dtag{margin-left:6px}
+  .row .nm{white-space:normal;overflow:visible}
+  .kr{grid-template-columns:minmax(0,1fr)}.kr>.opt,.kr>.tg{justify-content:flex-start}
+  .ksec>summary .ks{margin-left:22px;width:100%}
+  .lgi{grid-template-columns:minmax(0,1fr) 14px!important}.lgi time{grid-column:1/-1;font-size:12.5px}
+  .gqi small{white-space:normal}
+  .pkb{grid-template-columns:minmax(0,1fr) auto}.pkb .go{display:none}.pkb small{white-space:normal}
+}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -345,6 +355,16 @@ dialog::backdrop{background:rgba(16,20,24,.55)}
 .hd{border:0;background:none;padding:0;display:inline-flex;align-items:center;justify-content:center;width:32px;min-height:40px;cursor:grab;touch-action:none;user-select:none;font-size:20px;color:var(--mute);vertical-align:middle}
 .ftab tr.drag td{background:var(--card)}
 #askM{white-space:pre-line}
+.gs{position:relative;margin:0 0 16px;max-width:640px}
+.gs>svg{position:absolute;left:14px;top:13px;color:var(--mute);pointer-events:none}
+#gq{width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;padding:0 14px 0 42px;font:inherit;font-size:16px;background:var(--bg);color:var(--ink)}
+#gq:focus{outline:none;border-color:var(--ink)}
+.gqr{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 6px);background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.14);max-height:min(60vh,460px);overflow:auto}
+.gqi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;width:100%;padding:10px 14px;border:0;border-top:1px solid var(--line);background:var(--bg);font:inherit;color:inherit;text-align:left;cursor:pointer}
+.gqi:first-child{border-top:0}.gqi:hover,.gqi.on{background:var(--card)}
+.gqi b{font-weight:700}.gqi mark{background:var(--yel);color:inherit;border-radius:3px}
+.gqi small{grid-column:1/-1;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gqn{padding:12px 14px;color:var(--mute);font-size:14px}
 .pkl{border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .pkb{display:grid;grid-template-columns:minmax(0,1fr) auto 14px;gap:12px;align-items:center;width:100%;padding:12px 16px;border:0;border-top:1px solid var(--line);background:var(--bg);font:inherit;color:inherit;text-align:left;cursor:pointer}
 .pkb:first-child{border-top:0}.pkb:hover{background:var(--card)}
@@ -369,7 +389,7 @@ dialog::backdrop{background:rgba(16,20,24,.55)}
 .foot{max-width:1240px;margin:8px auto 0;padding:18px clamp(16px,4vw,40px) 28px;border-top:1px solid var(--line);color:var(--mute);font-size:13px;line-height:1.6;text-align:center}
 .foot b{color:var(--ink);font-weight:600}
 </style>
-<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Versi 20261218.1850</span></footer>
+<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Versi 20261218.1908</span></footer>
 <script>document.getElementById('fYear').textContent = new Date().getFullYear();</script>
 
 <dialog id="mUp"><div class="mb">
@@ -1100,6 +1120,49 @@ function pickBatch(cnt, title, go) {
   $('pkL').onclick = e => { const b = e.target.closest('[data-pk]'); if (!b) return; $('mPick').close(); go(b.dataset.pk); };
   $('mPick').showModal();
 }
+/* ---------- cari asesi di semua batch (dari Home) ---------- */
+let gqSel = 0;
+function gqFind(q) {
+  const t = q.trim().toLocaleLowerCase('id-ID').replace(/\s+/g, ' '); if (t.length < 2) return null;
+  const xs = [];
+  for (const a of A.values()) { const b = B.get(a.b); if (!b) continue;
+    const nm = String(a.nama || '').toLocaleLowerCase('id-ID'), as = String(a.asesor || '').toLocaleLowerCase('id-ID');
+    const i = nm.indexOf(t), j = as.indexOf(t); if (i < 0 && j < 0) continue;
+    xs.push({ a, b, r: i === 0 ? 0 : i > 0 ? (nm[i - 1] === ' ' ? 1 : 2) : 3 }); }
+  xs.sort((x, y) => x.r - y.r || !!x.b.arsip - !!y.b.arsip || bYear(y.b).localeCompare(bYear(x.b)) || String(x.a.nama).localeCompare(String(y.a.nama), 'id'));
+  return { t, xs };
+}
+function gqRender() {
+  const R = $('gqR'), res = gqFind($('gq').value);
+  if (!res) { R.hidden = true; $('gq').setAttribute('aria-expanded', 'false'); return; }
+  const hl = v => { const s = String(v || ''), i = s.toLocaleLowerCase('id-ID').indexOf(res.t); return i < 0 ? esc(s) : esc(s.slice(0, i)) + '<mark>' + esc(s.slice(i, i + res.t.length)) + '</mark>' + esc(s.slice(i + res.t.length)); };
+  const shown = res.xs.slice(0, 30); gqSel = Math.min(gqSel, Math.max(0, shown.length - 1));
+  R.innerHTML = shown.length ? shown.map((x, i) => { const c = calc(x.a);
+    return `<button type="button" class="gqi${i === gqSel ? ' on' : ''}" role="option" data-gq="${esc(x.a.id)}"><b>${hl(x.a.nama || 'Tanpa nama')}</b><span class="chip c-${c.s}">${SL[c.s]}</span><small>${esc(bl(x.b))} · ${esc(bYear(x.b))}${x.b.arsip ? ' · Selesai' : ''} · Asesor: ${hl(x.a.asesor || '-')}</small></button>`; }).join('')
+    + (res.xs.length > shown.length ? `<div class="gqn">dan ${res.xs.length - shown.length} lainnya. Ketik lebih lengkap untuk mempersempit.</div>` : '')
+    : '<div class="gqn">Tidak ada asesi atau asesor dengan nama itu.</div>';
+  R.hidden = false; $('gq').setAttribute('aria-expanded', 'true');
+}
+function gqOpen(id) {
+  const a = A.get(id); if (!a) return;
+  $('gqR').hidden = true; $('gq').value = ''; $('gq').setAttribute('aria-expanded', 'false');
+  openBatch(a.b); Object.assign(filt, { q: '', st: '', as: '' }); $('q').value = ''; $('fSt').value = ''; $('fAs').value = '';
+  sel = id; detKey = ''; render();
+  setTimeout(() => { const r = $('list').querySelector(`.row[data-id="${CSS.escape(id)}"]`); r?.scrollIntoView({ block: 'center' });
+    if (matchMedia('(max-width:900px)').matches) $('det').scrollIntoView({ block: 'start' }); }, 50);
+}
+$('gq').addEventListener('input', () => { gqSel = 0; gqRender(); });
+$('gq').addEventListener('focus', gqRender);
+$('gq').addEventListener('keydown', e => {
+  const it = [...$('gqR').querySelectorAll('[data-gq]')];
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { if (!it.length) return; e.preventDefault(); gqSel = (gqSel + (e.key === 'ArrowDown' ? 1 : -1) + it.length) % it.length; it.forEach((b, i) => b.classList.toggle('on', i === gqSel)); it[gqSel].scrollIntoView({ block: 'nearest' }); }
+  else if (e.key === 'Enter') { if (it[gqSel]) { e.preventDefault(); gqOpen(it[gqSel].dataset.gq); } }
+  else if (e.key === 'Escape') { if (!$('gqR').hidden) { e.stopPropagation(); $('gqR').hidden = true; } }
+});
+$('gqR').addEventListener('mousedown', e => e.preventDefault());
+$('gqR').addEventListener('click', e => { const b = e.target.closest('[data-gq]'); if (b) gqOpen(b.dataset.gq); });
+document.addEventListener('pointerdown', e => { if (!e.target.closest('.gs')) $('gqR').hidden = true; });
+
 function openFiltered(bid, f) {
   openBatch(bid); Object.assign(filt, { as: '', st: '' }, f);
   render(); $('fSt').value = filt.st; $('fAs').value = filt.as;
@@ -1408,6 +1471,7 @@ document.addEventListener('keydown', e => {
     kMark(ids.slice(ids.indexOf(fid) + 1).find(f => !a0?.st?.[f]) || fid); return;
   }
   if (e.target.closest?.('input, textarea, select, [contenteditable]')) return;
+  if (e.key === '/' && homeV) { e.preventDefault(); $('gq').focus(); return; }
   const a = sel && A.get(sel); if (!a) return;
   if (kSel !== sel) { kSel = sel; kCur = null; }
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
@@ -2217,7 +2281,7 @@ const SheetDB = (() => {
     if (method !== 'POST') {
       u.searchParams.set('token', sheetCfg.kode);
       if (method === 'LOG') { u.searchParams.set('log', '1'); u.searchParams.set('limit', String(body || 200)); }
-      else { u.searchParams.set('since', String(body || 0)); u.searchParams.set('sesi', SID); u.searchParams.set('by', myName || ''); if (isIdle() || leftTab) u.searchParams.set('idle', '1'); else if (cameBack) { cameBack = false; u.searchParams.set('back', '1'); } u.searchParams.set('at', homeV ? 'Home' : bl(B.get(cur)) || ''); }
+      else { u.searchParams.set('since', String(body || 0)); u.searchParams.set('sesi', SID); u.searchParams.set('by', myName || ''); if (isIdle() || leftTab) u.searchParams.set('idle', '1'); else if (cameBack) { cameBack = false; u.searchParams.set('back', '1'); } u.searchParams.set('at', presAt()); }
       if (useJsonp) return jsonp(u);
     }
     let r;
@@ -2349,14 +2413,25 @@ function whoLine() {
   w.textContent = 'Pemeriksa: ' + (myName || '—') + ' ';
   const b = document.createElement('button'); b.type = 'button'; b.className = 'lnk'; b.textContent = 'Ganti'; b.onclick = () => askSetup(true); w.append(b);
 }
+// status simpan yang jelas: tersimpan / menyimpan / belum terkirim
+let lastErr = null, savedAt = 0;
+function connSet(m, cls) { const c = $('conn'); c.className = cls; c.innerHTML = m; }
 SheetDB.onState = e => {
   if (!live) return;
   const n = SheetDB.pendingCount();
-  if (e && e.code === 'kode') setConn('Kode akses ditolak database. Klik Ganti untuk memperbarui kode.', true);
-  else if (e) setConn(`Belum tersimpan ke database (${n} perubahan). Mencoba lagi otomatis…`, true);
-  else if (n) setConn('Menyimpan…');
-  else setConn('Tersimpan di Google Sheets');
+  if (e) lastErr = e; else if (!n) lastErr = null;
+  if (!n && !e) savedAt = Date.now();
+  const jam = savedAt ? new Date(savedAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : '';
+  if (lastErr && lastErr.code === 'kode') connSet('Kode akses ditolak database. Klik Ganti untuk memperbarui kode.', 'warn sv bad');
+  else if (n && !navigator.onLine) connSet(`<b>Tidak ada internet.</b> ${n} perubahan tersimpan di perangkat ini dan dikirim otomatis begitu online. Jangan tutup tab ini.`, 'warn sv bad');
+  else if (n && lastErr) connSet(`<b>${n} perubahan belum terkirim.</b> Mencoba lagi otomatis… <button type="button" class="lnk" id="svNow">Kirim sekarang</button>`, 'warn sv bad');
+  else if (n) connSet(`Menyimpan ${n} perubahan…`, 'sv busy');
+  else if (!navigator.onLine) connSet('<b>Tidak ada internet.</b> Data yang tampil mungkin belum terbaru.', 'warn sv bad');
+  else connSet(`✓ Semua perubahan tersimpan di Google Sheets${jam ? ' · ' + jam : ''}`, 'sv ok');
 };
+document.addEventListener('click', e => { if (e.target.id === 'svNow') { SheetDB.flush(); SheetDB.onState(); } });
+addEventListener('online', () => { SheetDB.flush(); SheetDB.ping().catch(() => {}); SheetDB.onState(); });
+addEventListener('offline', () => SheetDB.onState());
 window.addEventListener('beforeunload', e => { if (SheetDB.pendingCount()) { SheetDB.flush(); e.preventDefault(); e.returnValue = ''; } });
 renderBatches(); render(); whoLine();
 async function connect() {
@@ -2506,16 +2581,33 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 #aktif .pp small{color:var(--mute);font-size:12px}
 </style>`);
 let lastPres = [];
+// posisi yang dikirim: "idAsesi<SOH>label batch" saat sedang membuka asesi
+function presAt() { if (homeV) return 'Home'; const l = bl(B.get(cur)) || ''; return sel && A.has(sel) ? sel + '\u0001' + l : l; }
+const presSplit = at => { const s = String(at || ''), i = s.indexOf('\u0001'); return i < 0 ? { aid: '', lbl: s } : { aid: s.slice(0, i), lbl: s.slice(i + 1) }; };
+function markPres() {
+  const others = new Map();
+  for (const x of lastPres) { if (x.sid === SID) continue; const { aid } = presSplit(x.at); if (!aid) continue; if (!others.has(aid)) others.set(aid, new Set()); others.get(aid).add(x.by); }
+  $('list')?.querySelectorAll('.row[data-id]').forEach(r => {
+    r.querySelector('.pv')?.remove(); const who = others.get(r.dataset.id); if (!who) return;
+    r.querySelector('.nm')?.insertAdjacentHTML('beforeend', ` <span class="pv" title="Sedang dibuka oleh ${esc([...who].join(', '))}">● ${esc([...who].join(', '))}</span>`);
+  });
+  const det = $('det'); if (!det) return; det.querySelector('#pvBan')?.remove();
+  const who = sel && others.get(sel);
+  if (who && !homeV) det.insertAdjacentHTML('afterbegin', `<div id="pvBan" role="status"><b>${esc([...who].join(' dan '))}</b> juga sedang membuka asesi ini. Sebaiknya satu asesi dikerjakan satu orang, supaya isian tidak saling menimpa.</div>`);
+}
+const _render1 = render; render = function () { const r = _render1.apply(this, arguments); try { markPres(); } catch (e) {} return r; };
+const _renderDet1 = renderDet; renderDet = function () { const r = _renderDet1.apply(this, arguments); try { markPres(); } catch (e) {} return r; };
 SheetDB.onPresence = list => {
-  lastPres = list;
+  lastPres = list; markPres();
+  list = list.map(x => { const { aid, lbl } = presSplit(x.at); const a = aid && A.get(aid); return { ...x, at: lbl, an: a ? a.nama : '' }; });
   let el = $('aktif'); if (!el) { $('conn').insertAdjacentHTML('afterend', '<div id="aktif" aria-live="polite"></div>'); el = $('aktif'); }
   const seen = new Set(), xs = list.filter(x => { const k = x.by + '|' + x.at; if (seen.has(k)) return false; seen.add(k); return true; })
     .sort((a, b) => (b.sid === SID) - (a.sid === SID) || a.by.localeCompare(b.by));
-  el.innerHTML = xs.length ? '<span>Sedang aktif:</span>' + xs.map(x => `<span class="pp" title="${esc(x.at)}">${esc(x.by)}${x.sid === SID ? ' (Anda)' : ''}<small>${esc(x.at)}</small></span>`).join('') : '';
+  el.innerHTML = xs.length ? '<span>Sedang aktif:</span>' + xs.map(x => `<span class="pp" title="${esc(x.at + (x.an ? ' · ' + x.an : ''))}">${esc(x.by)}${x.sid === SID ? ' (Anda)' : ''}<small>${esc(x.at)}</small></span>`).join('') : '';
 };
 // detak segera saat pindah halaman/batch, supaya posisi orang lain cepat terlihat
 let lastAt = '';
-setInterval(() => { const at = homeV ? 'Home' : bl(B.get(cur)) || ''; if (live && at !== lastAt) { lastAt = at; SheetDB.ping().catch(() => {}); } }, 1500);
+setInterval(() => { const at = presAt(); if (live && at !== lastAt) { lastAt = at; SheetDB.ping().catch(() => {}); } }, 1500);
 
 /* ---------- batalkan perubahan dari riwayat ---------- */
 const BOOL_K = new Set(['scan', 'arsip']);
@@ -2612,6 +2704,13 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
   if (id === 'shKode' && !$('nmIn').value.trim()) { $('nmIn').focus(); return; }
   if (!$('shOk').disabled) $('shOk').click();
 }));
+
+document.head.insertAdjacentHTML('beforeend', `<style>
+#conn.sv.ok{color:var(--ok)}#conn.sv.busy{color:var(--warn)}#conn.sv.bad{color:var(--bad)}
+#conn.sv .lnk{font-size:inherit}
+.row .pv{display:inline-block;font-size:12px;font-weight:700;color:#1d4ed8;background:#e8efff;border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:middle;white-space:nowrap}
+#pvBan{background:#e8efff;color:#1e3a8a;border-radius:10px;padding:10px 12px;margin:0 0 12px;font-size:14px;line-height:1.4}
+</style>`);
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input:not([data-live]),select:not([data-live]),textarea:not([data-live])').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
