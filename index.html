@@ -408,7 +408,7 @@ dialog::backdrop{background:rgba(16,20,24,.55)}
 .foot{max-width:1240px;margin:8px auto 0;padding:18px clamp(16px,4vw,40px) 28px;border-top:1px solid var(--line);color:var(--mute);font-size:13px;line-height:1.6;text-align:center}
 .foot b{color:var(--ink);font-weight:600}
 </style>
-<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Versi 20261218.2339</span></footer>
+<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Versi 20261219.0046</span></footer>
 <script>document.getElementById('fYear').textContent = new Date().getFullYear();</script>
 
 <dialog id="mUp"><div class="mb">
@@ -2986,6 +2986,13 @@ async function connect() {
   });
   db.doc('config/skema').onSnapshot(s => {
     if (s.exists && Array.isArray(s.data().list)) { skemas = s.data().list.map(x => ({ ...x, nama: x.nama || '', nomor: x.nomor || '' })); skFill(); }
+  });
+  // data master asesor (NIP, MET, daftar, skema, status)
+  db.doc('config/asesor').onSnapshot(s => {
+    const d = s.exists ? s.data() : {};
+    asNip = d.nip && typeof d.nip === 'object' ? { ...d.nip } : {}; asMet = d.met && typeof d.met === 'object' ? { ...d.met } : {};
+    asList = Array.isArray(d.list) ? d.list.slice() : []; asSk = d.sk && typeof d.sk === 'object' ? { ...d.sk } : {}; asOff = d.off && typeof d.off === 'object' ? { ...d.off } : {};
+    detKey = ''; render(); if ($('mMaster')?.open) { maDraw(); drawSk(); }
   });
   db.doc('config/mapa').onSnapshot(s => {
     mapaUser = s.exists && Array.isArray(s.data().list) ? s.data().list : []; detKey = ''; render(); if ($('mSet').open) drawMp();
