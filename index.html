@@ -32,6 +32,9 @@ button{cursor:pointer}
 .top p.eb{margin:0 0 6px;font-weight:600;font-size:14px}
 .top p.bt{margin:6px 0 0;color:var(--ink);font-size:17px;font-weight:700}
 .top p.bt:empty{display:none}
+.movednote{margin:8px 0 0;padding:10px 14px;border-radius:12px;background:var(--warnbg);color:var(--warn);font-size:14px;max-width:760px}
+.movednote a{color:inherit;font-weight:700}
+body.moved #bUp{opacity:.45}
 .hback{border:0;background:none;padding:0;min-height:32px;font:inherit;font-weight:700;color:var(--ink);cursor:pointer;margin-right:10px}
 .hback:hover{text-decoration:underline}
 body.home #whoLine,body.home .hback,body.home #mDl,body.home #bRenum,body.ro #bRenum,body.home #bRenumU,body.ro #bRenumU,body.home .stats,body.home .work,body.home .rekap{display:none!important}
@@ -245,7 +248,7 @@ details.ksec .kt{padding-top:0}
   <div class="seg" id="hTabs" style="margin:0 0 16px"><button type="button" data-ht="sum" class="on">Home</button><button type="button" data-ht="list">Daftar kegiatan</button></div>
   <div id="hSum"></div>
   <div id="hListW">
-  <div class="htools"><input id="hq" type="search" placeholder="Cari kegiatan, batch, atau skema" aria-label="Cari kegiatan"><div class="seg" id="hSeg"><button type="button" data-hv="aktif" class="on">Aktif</button><button type="button" data-hv="arsip">Arsip</button><button type="button" data-hv="semua">Semua</button></div></div>
+  <div class="htools"><input id="hq" type="search" placeholder="Cari kegiatan, batch, atau skema" aria-label="Cari kegiatan"><select id="hYear" class="btn" aria-label="Filter tahun" style="min-height:44px"><option value="">Semua tahun</option></select><div class="seg" id="hSeg"><button type="button" data-hv="aktif" class="on">Aktif</button><button type="button" data-hv="arsip">Arsip</button><button type="button" data-hv="semua">Semua</button></div></div>
   <div id="hList"></div>
   </div>
 </section>
@@ -355,7 +358,7 @@ dialog::backdrop{background:rgba(16,20,24,.55)}
 .foot{max-width:1240px;margin:8px auto 0;padding:18px clamp(16px,4vw,40px) 28px;border-top:1px solid var(--line);color:var(--mute);font-size:13px;line-height:1.6;text-align:center}
 .foot b{color:var(--ink);font-weight:600}
 </style>
-<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Versi 20261218.1704</span></footer>
+<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Versi 20261218.1752</span></footer>
 <script>document.getElementById('fYear').textContent = new Date().getFullYear();</script>
 
 <dialog id="mUp"><div class="mb">
@@ -374,9 +377,14 @@ dialog::backdrop{background:rgba(16,20,24,.55)}
       <input id="upKeg" type="text" list="kegList" autocomplete="off" placeholder="mis. Uji Sertifikasi Credit Officer">
       <datalist id="kegList"></datalist><datalist id="skList"></datalist>
     </label>
-    <label>Batch
-      <input id="upBatch" type="text" placeholder="mis. Batch 1">
-    </label>
+    <div class="two">
+      <label>Batch
+        <input id="upBatch" type="text" placeholder="mis. Batch 1">
+      </label>
+      <label>Tahun
+        <input id="upTahun" type="number" min="2000" max="2100" step="1" inputmode="numeric">
+      </label>
+    </div>
     <div class="two">
       <label>Nama skema
         <input id="upSk" type="text" list="skList" autocomplete="off" placeholder="Pilih atau ketik nama skema">
@@ -413,6 +421,7 @@ dialog::backdrop{background:rgba(16,20,24,.55)}
     <div class="two">
       <label>Nama kegiatan <input id="sKeg" type="text" data-live list="kegList2" autocomplete="off"><datalist id="kegList2"></datalist></label>
       <label>Batch <input id="sBat" type="text" data-live></label>
+      <label>Tahun <input id="sTahun" type="number" min="2000" max="2100" step="1" inputmode="numeric" data-live></label>
       <label>Metode asesmen
         <select id="sMet" data-live><option value="">— Pilih metode —</option><option value="BP">Berpengalaman</option><option value="NBP">Non Berpengalaman</option></select>
       </label>
@@ -625,8 +634,12 @@ function skRemember(nama, nomor) {
 }
 function skSave() { skFill(); if (db) queue('config/skema', () => db.doc('config/skema').set({ list: skemas })); }
 const batchMet = bid => { const b = B.get(bid); if (b?.metode) return b.metode; const ms = [...new Set([...A.values()].filter(a => a.b === bid && a.metode).map(a => a.metode))]; return ms.length === 1 ? ms[0] : ''; };
-const isRO = (bid = homeV ? '' : cur) => !!B.get(bid)?.arsip;
-const RO_MSG = 'Batch ini diarsipkan dan hanya bisa dilihat. Keluarkan dari arsip lewat ⋯ → Pengaturan untuk mengubahnya.';
+// versi claude.ai sudah tidak dipakai: aplikasi pindah ke GitHub + Google Sheets
+const MOVED_URL = 'https://hikmawdn.github.io/Cek-Dokumen-Asesmen/', MOVED = MODE === 'online';
+const isRO = (bid = homeV ? '' : cur) => MOVED || !!B.get(bid)?.arsip;
+const RO_MSG = MOVED ? 'Versi ini sudah tidak dipakai dan hanya bisa dilihat. Silakan bekerja di ' + MOVED_URL : 'Batch ini diarsipkan dan hanya bisa dilihat. Keluarkan dari arsip lewat ⋯ → Pengaturan untuk mengubahnya.';
+// tahun batch: isian sendiri, atau tahun saat batch diupload
+const bYear = b => String(b?.tahun || (b?.created ? new Date(b.created).getFullYear() : '') || '');
 const bl = b => !b ? '' : b.kegiatan ? b.kegiatan + (b.batch ? ' – ' + b.batch : '') : (b.name || '');
 const kegs = () => [...new Set([...B.values()].map(b => b.kegiatan).filter(Boolean))].sort();
 const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -960,10 +973,10 @@ function renderBatches() {
     return;
   }
   $('hT').textContent = cb ? (cb.kegiatan || cb.name || 'Tanpa nama kegiatan') : 'Belum ada kegiatan';
-  $('hB').textContent = [cb?.kegiatan && cb.batch ? cb.batch : '', cb ? MET[batchMet(cur)] || 'Metode belum dipilih' : '', cb?.arsip ? 'Diarsipkan' : ''].filter(Boolean).join(' · ');
+  $('hB').textContent = [cb?.kegiatan && cb.batch ? cb.batch : '', cb ? bYear(cb) : '', cb ? MET[batchMet(cur)] || 'Metode belum dipilih' : '', cb?.arsip ? 'Diarsipkan' : ''].filter(Boolean).join(' · ');
 }
 /* ---------- daftar isi kegiatan ---------- */
-let hFilt = { q: '', v: 'aktif' }; const hOpen = new Set(); // kegiatan yang sedang dibuka
+let hFilt = { q: '', v: 'aktif', y: '' }; const hOpen = new Set(); // kegiatan yang sedang dibuka
 function batchSum(bid) {
   const xs = rowsOf(bid), cs = xs.map(calc), k = s => cs.filter(c => c.s === s).length;
   const l = k('lengkap'), t = k('tidak'), p = k('proses'), dicek = cs.some(c => c.d || c.t || c.p);
@@ -973,7 +986,11 @@ function batchSum(bid) {
 function renderHome() {
   const q = hFilt.q.toLowerCase();
   const bs = [...B.entries()].filter(([, b]) => (hFilt.v === 'semua' || (hFilt.v === 'arsip' ? b.arsip : !b.arsip))
-    && (!q || [b.kegiatan, b.name, b.batch, b.skema].some(x => String(x || '').toLowerCase().includes(q))));
+    && (!hFilt.y || bYear(b) === hFilt.y)
+    && (!q || [b.kegiatan, b.name, b.batch, b.skema, bYear(b)].some(x => String(x || '').toLowerCase().includes(q))));
+  const ys = [...new Set([...B.values()].map(bYear).filter(Boolean))].sort().reverse(), hy = $('hYear');
+  if (hFilt.y && !ys.includes(hFilt.y)) hFilt.y = '';
+  hy.innerHTML = '<option value="">Semua tahun</option>' + ys.map(y => `<option${y === hFilt.y ? ' selected' : ''}>${y}</option>`).join(''); hy.hidden = ys.length < 2 && !hFilt.y;
   const nArs = [...B.values()].filter(b => b.arsip).length;
   $('hSeg').querySelector('[data-hv=arsip]').textContent = nArs ? `Arsip (${nArs})` : 'Arsip';
   $('hSeg').querySelectorAll('[data-hv]').forEach(b => b.classList.toggle('on', b.dataset.hv === hFilt.v));
@@ -984,13 +1001,13 @@ function renderHome() {
   for (const [id, b] of bs) { const k = (b.kegiatan || b.name || 'Tanpa nama kegiatan').trim(); if (!g.has(k)) g.set(k, []); g.get(k).push([id, b]); }
   // urut nama (angka dibaca sebagai angka: Batch 2 sebelum Batch 10)
   const byName = (x, y) => String(x).localeCompare(String(y), 'id', { numeric: true, sensitivity: 'base' });
-  const groups = [...g.entries()].map(([k, xs]) => [k, xs.sort((x, y) => byName(x[1].batch || x[1].name || '', y[1].batch || y[1].name || ''))]).sort((x, y) => byName(x[0], y[0]));
+  const groups = [...g.entries()].map(([k, xs]) => [k, xs.sort((x, y) => bYear(y[1]).localeCompare(bYear(x[1])) || byName(x[1].batch || x[1].name || '', y[1].batch || y[1].name || ''))]).sort((x, y) => byName(x[0], y[0]));
   L.innerHTML = groups.map(([k, xs]) => {
     const sm = xs.map(([id]) => batchSum(id)), n = sm.reduce((s, x) => s + x.n, 0), l = sm.reduce((s, x) => s + x.l, 0), t = sm.reduce((s, x) => s + x.t, 0), w = n || 1;
     return `<details class="keg" data-k="${esc(k)}"${hOpen.has(k) || q ? ' open' : ''}><summary class="kgh"><b>${esc(k)}</b><span class="m">${xs.length} batch · ${n} asesi</span><span class="sp"></span><span class="kbar" title="${l} lengkap · ${t} tidak lengkap · ${n - l - t} belum selesai"><span class="hbar"><i style="width:${l / w * 100}%"></i><i style="width:${t / w * 100}%"></i></span><span class="m">${l}/${n} lengkap</span></span></summary>`
       + xs.map(([id, b], i) => { const x = sm[i], w = x.n || 1, m = batchMet(id);
         const parts = [x.l && x.l + ' lengkap', x.t && x.t + ' tidak', x.p && x.p + ' belum'].filter(Boolean).join(' · ') || 'Belum ada asesi';
-        return `<button type="button" class="hbt${b.arsip ? ' ar' : ''}" data-hb="${esc(id)}"><div><div class="nm">${esc(b.batch || (b.kegiatan ? 'Tanpa nama batch' : b.name) || 'Batch')}${b.arsip ? ' <span style="font-weight:600;color:var(--mute);font-size:13px">· Diarsipkan</span>' : ''}</div><div class="sk">${esc(b.skema || 'Skema belum diisi')}</div></div>
+        return `<button type="button" class="hbt${b.arsip ? ' ar' : ''}" data-hb="${esc(id)}"><div><div class="nm">${esc(b.batch || (b.kegiatan ? 'Tanpa nama batch' : b.name) || 'Batch')}${bYear(b) ? ` <span style="font-weight:600;color:var(--mute)">· ${bYear(b)}</span>` : ''}${b.arsip ? ' <span style="font-weight:600;color:var(--mute);font-size:13px">· Diarsipkan</span>' : ''}</div><div class="sk">${esc(b.skema || 'Skema belum diisi')}</div></div>
           <span class="tag">${esc(MET[m] || 'Metode belum dipilih')}</span><span class="num">${x.n} asesi</span>
           <div class="pg"><div class="hbar"><i style="width:${x.l / w * 100}%"></i><i style="width:${x.t / w * 100}%"></i></div><span>${parts}</span></div>
           <span class="chip c-${x.st[0]}">${x.st[1]}</span><span class="go">›</span></button>`; }).join('') + '</details>';
@@ -1084,6 +1101,7 @@ function goHome() { homeV = true; document.body.classList.add('home'); sel = nul
 $('bHome').addEventListener('click', goHome);
 $('hList').addEventListener('click', e => { const b = e.target.closest('[data-hb]'); if (b) openBatch(b.dataset.hb); });
 $('hList').addEventListener('toggle', e => { const d = e.target; if (!d.matches?.('details.keg') || hFilt.q) return; d.open ? hOpen.add(d.dataset.k) : hOpen.delete(d.dataset.k); }, true);
+$('hYear').addEventListener('change', e => { hFilt.y = e.target.value; renderHome(); });
 $('hq').addEventListener('input', e => { hFilt.q = e.target.value; renderHome(); });
 $('hSeg').addEventListener('click', e => { const b = e.target.closest('[data-hv]'); if (b) { hFilt.v = b.dataset.hv; renderHome(); } });
 document.body.classList.add('home');
@@ -1425,16 +1443,21 @@ function openUp() {
   const bs = [...B.entries()].sort((x, y) => (y[1].created || 0) - (x[1].created || 0));
   $('upTo').innerHTML = '<option value="">Batch baru</option>' + bs.filter(([id, b]) => !b.arsip).map(([id, b]) => `<option value="${esc(id)}">Tambah ke: ${esc(bl(b))}</option>`).join('');
   $('upNameL').hidden = false;
-  $('upKeg').value = B.get(cur)?.kegiatan || ''; $('upBatch').value = nextBatch($('upKeg').value);
+  $('upTahun').value = new Date().getFullYear(); $('upKeg').value = B.get(cur)?.kegiatan || ''; $('upBatch').value = nextBatch($('upKeg').value);
   skFill(); skTouched = false; skApply();
   $('upMet').value = ''; $('upMet').disabled = false; upMetSync();
   $('kegList').innerHTML = kegs().map(k => `<option value="${esc(k)}">`).join('');
   $('mUp').showModal();
 }
-$('bUp').addEventListener('click', openUp);
+$('bUp').addEventListener('click', () => { if (MOVED) { toast(RO_MSG); return; } openUp(); });
+if (MOVED) {
+  document.body.classList.add('moved');
+  $('conn').insertAdjacentHTML('beforebegin', `<div class="movednote"><b>Aplikasi sudah pindah.</b> Mulai sekarang pemeriksaan dilakukan di <a href="${MOVED_URL}" target="_blank" rel="noopener">${MOVED_URL.replace('https://', '')}</a>. Versi ini hanya bisa dilihat. Untuk memindahkan data: ⋯ → Cadangan → Simpan cadangan, lalu Gabungkan di versi baru.</div>`);
+}
 function nextBatch(k) {
   k = k.trim(); if (!k) return '';
-  const n = [...B.values()].filter(b => b.kegiatan === k).length;
+  const y = ($('upTahun')?.value || '').trim() || String(new Date().getFullYear());
+  const n = [...B.values()].filter(b => b.kegiatan === k && bYear(b) === y).length;
   return 'Batch ' + (n + 1);
 }
 let batchTouched = false, skTouched = false;
@@ -1446,6 +1469,7 @@ function skApply() {
 $('upSk').addEventListener('input', e => { skTouched = true; const f = skFind(e.target.value); if (f) $('upNoSk').value = f.nomor; });
 $('upNoSk').addEventListener('input', () => { skTouched = true; });
 $('upBatch').addEventListener('input', () => { batchTouched = true; });
+$('upTahun').addEventListener('input', () => { if (!batchTouched) $('upBatch').value = nextBatch($('upKeg').value); });
 $('upKeg').addEventListener('input', e => { if (!batchTouched) $('upBatch').value = nextBatch(e.target.value); skApply(); });
 function upMetSync() {
   const to = $('upTo').value, sel_ = $('upMet'), note = $('upMetNote');
@@ -1525,7 +1549,8 @@ $('upGo').addEventListener('click', async () => {
       const bat = $('upBatch').value.trim() || nextBatch(keg) || 'Batch 1';
       const sk = $('upSk').value.trim(), nsk = $('upNoSk').value.trim();
       const prevB = [...B.values()].filter(x => nk(x.kegiatan) === nk(keg)).sort((x, y) => (y.created || 0) - (x.created || 0))[0] || {};
-      const b = { kegiatan: keg, batch: bat, name: keg + ' – ' + bat, created: now, metode: dm, skema: sk, noSkema: nsk, periode: prevB.periode || 'S', tempat: prevB.tempat || '' };
+      const th = String(parseInt($('upTahun').value, 10) || new Date().getFullYear());
+      const b = { kegiatan: keg, batch: bat, tahun: th, name: keg + ' – ' + bat, created: now, metode: dm, skema: sk, noSkema: nsk, periode: prevB.periode || 'S', tempat: prevB.tempat || '' };
       skRemember(sk, nsk);
       B.set(bid, b);
       if (db) await db.doc('batches/' + bid).set(b);
@@ -1616,7 +1641,7 @@ $('bSet').addEventListener('click', () => {
   $('sNama').value = myName;
   $('sNamaHint').textContent = MODE === 'online' ? 'Di versi online, nama akun Claude dipakai otomatis. Isi ini untuk pemeriksa yang namanya tidak tampil.' : 'Nama ini disimpan di browser ini dan dicatat setiap kali Anda mengubah centang.';
   const cb = homeV ? null : B.get(cur); $('sInfo').hidden = !cb;
-  $('sKeg').value = cb ? (cb.kegiatan || cb.name || '') : ''; $('sBat').value = cb?.batch || '';
+  $('sKeg').value = cb ? (cb.kegiatan || cb.name || '') : ''; $('sBat').value = cb?.batch || ''; $('sTahun').value = cb ? bYear(cb) : '';
   $('sSkema').value = cb?.skema || ''; $('sNoSkema').value = cb?.noSkema || ''; $('sMet').value = cb ? batchMet(cur) : '';
   skFill(); skDraft = skemas.map(x => ({ ...x })); drawSk(); drawMp();
   $('sPer').value = cb?.periode || 'S'; $('sTgl').value = cb?.tanggal || ''; $('sTmp').value = cb?.tempat || '';
@@ -1809,7 +1834,7 @@ $('fSave').addEventListener('click', async () => {
   }
   if (cb) {
     const keg = $('sKeg').value.trim() || cb.kegiatan || cb.name || '', bat = $('sBat').value.trim();
-    const p = { kegiatan: keg, batch: bat, name: keg + (bat ? ' – ' + bat : ''), skema: $('sSkema').value.trim(), noSkema: $('sNoSkema').value.trim(),
+    const p = { kegiatan: keg, batch: bat, tahun: String(parseInt($('sTahun').value, 10) || bYear(cb)), name: keg + (bat ? ' – ' + bat : ''), skema: $('sSkema').value.trim(), noSkema: $('sNoSkema').value.trim(),
       periode: $('sPer').value, tanggal: $('sTgl').value.trim(), tempat: $('sTmp').value.trim() };
     if (Object.keys(p).some(k => (p[k] || '') !== (cb[k] || ''))) {
       const bid = cur;
@@ -2350,7 +2375,7 @@ function keyLabel(path, k) {
     if (m[0] === 'kt' && m[1] === 'e') return ['11.E metode & bukti'];
     return [{ scan: 'Sudah discan', link: 'Link scan MUK', hasil: 'Hasil asesmen', no: 'Nomor', nama: 'Nama', asesor: 'Asesor', metode: 'Metode' }[k] || k, v => v === true ? 'Ya' : v === false ? 'Tidak' : v];
   }
-  if (path.startsWith('batches/')) return [{ kegiatan: 'Nama kegiatan', batch: 'Nama batch', skema: 'Skema', noSkema: 'Nomor skema', metode: 'Metode', arsip: 'Diarsipkan', periode: 'Periode', tanggal: 'Tanggal', tempat: 'Tempat' }[m[0]] || (m[0] === 'd11' ? '11.D per batch' : m[0] === 'va' ? 'Isian FR.VA' : k), v => v === true ? 'Ya' : v === false ? 'Tidak' : v];
+  if (path.startsWith('batches/')) return [{ kegiatan: 'Nama kegiatan', batch: 'Nama batch', tahun: 'Tahun', skema: 'Skema', noSkema: 'Nomor skema', metode: 'Metode', arsip: 'Diarsipkan', periode: 'Periode', tanggal: 'Tanggal', tempat: 'Tempat' }[m[0]] || (m[0] === 'd11' ? '11.D per batch' : m[0] === 'va' ? 'Isian FR.VA' : k), v => v === true ? 'Ya' : v === false ? 'Tidak' : v];
   return [{ 'config/forms': 'Daftar dokumen', 'config/skema': 'Daftar skema', 'config/mapa': 'Data MAPA' }[path] || path];
 }
 const bLab = id => { const b = B.get(id); return b ? bl(b) : ''; };
