@@ -136,7 +136,7 @@ body.home:not(.hsum) #hSum,body.home.hsum #hListW{display:none}
         <button id="bSet">Pengaturan</button>
         <button id="bRenum">Nomori ulang A–Z</button>
         <button id="bRenumU" hidden>Kembalikan nomor sebelumnya</button>
-        <button id="bMaster">Data master asesor &amp; skema</button>
+        <button id="bMaster">Data master</button>
         <button id="bBak">Cadangan</button>
       </div></div>
   </div>
@@ -444,7 +444,7 @@ dialog .mb>.mact:last-child{position:sticky;bottom:0;z-index:3;background:var(--
 .foot{max-width:1240px;margin:8px auto 0;padding:18px clamp(16px,4vw,40px) 28px;border-top:1px solid var(--line);color:var(--mute);font-size:13px;line-height:1.6;text-align:center}
 .foot b{color:var(--ink);font-weight:600}
 </style>
-<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Versi 20261221.0926</span></footer>
+<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Versi 20261221.0935</span></footer>
 <script>document.getElementById('fYear').textContent = new Date().getFullYear();</script>
 
 <dialog id="mUp"><div class="mb">
@@ -613,7 +613,7 @@ dialog .mb>.mact:last-child{position:sticky;bottom:0;z-index:3;background:var(--
 
 <dialog id="mNip"><div class="mb">
   <h3>Isi NIP asesi dari Excel</h3>
-  <p style="margin-top:0">Upload Excel berisi nama asesi dan NIP. NIP &amp; MET asesor diisi di ⋯ → Data master asesor &amp; skema. Nama dicocokkan otomatis (huruf besar/kecil tidak berpengaruh).</p>
+  <p style="margin-top:0">Upload Excel berisi nama asesi dan NIP. NIP &amp; MET asesor diisi di ⋯ → Data master. Nama dicocokkan otomatis (huruf besar/kecil tidak berpengaruh).</p>
   <ul style="margin:0 0 10px 18px;padding:0;color:var(--mute);font-size:14px;line-height:1.5">
     <li>Kolom <b>Nama Asesi</b> + <b>NIP Asesi</b> untuk asesi</li>
     <li>Atau cukup <b>Nama</b> + <b>NIP</b></li>
@@ -2251,7 +2251,7 @@ async function downloadVA(list, name) {
   const ok = list.filter(a => a.metode);
   if (!ok.length) { toast('Pilih metode asesi dulu sebelum membuat FR.VA.'); return; }
   const noMet = [...new Set(ok.map(a => a.asesor).filter(n => n && !asMetOf(n)))];
-  if (noMet.length && !await ask('MET asesor belum diisi', `${noMet.length} asesor belum punya MET, sehingga di FR.VA hanya tercetak namanya:\n\n${noMet.slice(0, 8).map(n => '• ' + n).join('\n')}${noMet.length > 8 ? '\n…' : ''}\n\nIsi lewat ⋯ → Data master asesor & skema.`, 'Tetap unduh')) return;
+  if (noMet.length && !await ask('MET asesor belum diisi', `${noMet.length} asesor belum punya MET, sehingga di FR.VA hanya tercetak namanya:\n\n${noMet.slice(0, 8).map(n => '• ' + n).join('\n')}${noMet.length > 8 ? '\n…' : ''}\n\nIsi lewat ⋯ → Data master.`, 'Tetap unduh')) return;
   if (!await preOk(ok, 'va')) return;
   let T;
   try { T = await loadVA(); } catch (e) { toast('Template FR.VA gagal dimuat. Coba lagi.'); return; }
@@ -3298,7 +3298,8 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 
 /* ---------- status aktif: 30 detik tanpa aktivitas = tidak aktif; tutup tab = langsung keluar ---------- */
 let lastAct = Date.now(), wasIdle = false; var leftTab = false, cameBack = false;
-function isIdle() { return document.visibilityState !== 'visible' || Date.now() - lastAct > 30000; }
+// tetap terlihat "sedang aktif" selama tab masih terbuka (tidak dihitung diam/pindah tab); hilang saat tab ditutup
+function isIdle() { return false; }
 ['pointerdown', 'keydown', 'mousemove', 'wheel', 'touchstart', 'scroll'].forEach(ev => addEventListener(ev, () => {
   lastAct = Date.now();
   if (wasIdle && live) { wasIdle = false; SheetDB.ping().catch(() => {}); }
@@ -3313,7 +3314,10 @@ function leave() {
   catch (e) { try { navigator.sendBeacon(sheetCfg.url, new Blob([body], { type: 'text/plain' })); } catch (x) {} }
 }
 addEventListener('pagehide', leave);
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') leave(); else if (live) { if (leftTab) cameBack = true; leftTab = false; lastAct = Date.now(); wasIdle = false; SheetDB.ping().catch(() => {}); } });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && live) SheetDB.ping().catch(() => {}); });
+addEventListener('pageshow', e => { if (e.persisted && live) { cameBack = leftTab; leftTab = false; SheetDB.ping().catch(() => {}); } });
+// tab di belakang (tidak sedang dilihat): tetap kirim tanda hadir tiap 30 detik
+setInterval(() => { if (live && document.visibilityState !== 'visible' && !leftTab) SheetDB.ping().catch(() => {}); }, 30000);
 
 /* ---------- nama asesi & asesor lama dijadikan huruf kapital (sekali, otomatis) ---------- */
 (function upOld() {
