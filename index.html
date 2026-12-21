@@ -18,6 +18,27 @@ button{cursor:pointer}
 .btn.dng{color:var(--bad);border-color:var(--bad)}
 .btn:disabled{opacity:.45;cursor:default}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ===== Tema biru (Biru C): pita judul biru tua + tombol/pilihan aktif biru ===== */
+:root{--blue:#0b2f6b;--blue-h:#0a2759;--blue-tx:light-dark(#0b2f6b,#8fb3ff);--blue-bg:light-dark(#eef3fb,#14233b)}
+header.top{border-image:linear-gradient(var(--blue) 0 0) fill 0 // 0 100vmax;color:#fff;margin-bottom:18px;position:relative;z-index:20}
+header.top #whoLine,header.top .who{color:#c9d6ee!important}
+header.top h1,header.top p.bt,header.top p.eb{color:#fff}
+header.top p,header.top .who,header.top #aktif{color:#c9d6ee}
+header.top .hback{background:transparent;border-color:rgba(255,255,255,.35);color:#fff}header.top .hback:hover{background:rgba(255,255,255,.12);border-color:#fff}
+header.top .acts .btn{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
+header.top .acts .btn:hover{background:rgba(255,255,255,.12);border-color:#fff}
+header.top .acts .btn.pri{background:var(--yel);color:var(--blue);border-color:var(--yel)}header.top .acts .btn.pri:hover{background:#ffe27a}
+header.top .pop{color:var(--ink)}
+header.top .lnk,header.top a{color:#fff}
+header.top #conn.sv.ok{color:#8fe3b4}header.top #conn.sv.busy{color:#ffd27a}header.top #conn.sv.bad,header.top #conn.warn{color:#ffb0a8}
+header.top #aktif .pp{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25);color:#fff}header.top #aktif .pp small{color:#c9d6ee}
+header.top .movednote{color:var(--warn)}
+header.top .seg button:focus-visible{outline-color:#fff}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}.btn.pri:hover{background:var(--blue-h)}
+.seg button.on{background:var(--blue)!important;color:#fff!important}
+.row.sel{background:var(--blue-bg)!important;box-shadow:inset 4px 0 0 var(--blue-tx)!important}
+.tabs button[aria-selected=true]{color:var(--blue-tx)!important;border-bottom-color:var(--blue-tx)!important}
 </style>
 </head>
 <body>
@@ -175,7 +196,7 @@ body.rk .work{display:none}body:not(.rk) .rekap{display:none}
 .nmIn:hover{border-color:var(--line)}.nmIn:focus{border-color:var(--ink);background:var(--bg)}
 .meta input.noIn{width:72px}
 .mro #maNew,.mro #maUp,.mro #skAdd,.mro #mpUp,.mro #mpAdd,.mro [data-skdel],.mro [data-mp]{display:none!important}
-body.r-tamu #bUp,body.r-tamu #mDl,body.r-tamu .menu:has(>[data-menu=popMore]),body.r-tamu #bLog,body.r-tamu #bAdd,body.r-tamu .meta.nip,body.r-tamu #dLinkW,body.r-tamu #dOpen,body.r-tamu .dhead .menu,body.r-tamu .dact,body.r-tamu .khint,body.r-tamu #bHomeUp{display:none!important}
+body.r-tamu #bUp,body.r-tamu #mDl,body.r-tamu .menu:has(>[data-menu=popMore]),body.r-tamu #bLog,body.r-tamu #bAdd,body.r-tamu .nipr,body.r-tamu #dLinkW,body.r-tamu #dLinkL,body.r-tamu #dOpen,body.r-tamu .dhead .menu,body.r-tamu .dact,body.r-tamu .khint,body.r-tamu #bHomeUp{display:none!important}
 body.r-pemeriksa #bDelBatch,body.r-pemeriksa #dDel,body.home.r-pemeriksa #bSet,body.r-pemeriksa #bakMerge,body.r-pemeriksa #bakReplace,body.r-pemeriksa #bakOpenW{display:none!important}
 body.r-pemeriksa .dcfg.cfgsk summary{pointer-events:none}body.r-pemeriksa .dcfg.cfgsk summary>span:last-child{display:none}
 .matool{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.matool .sp{flex:1}
@@ -191,7 +212,20 @@ body.r-pemeriksa .dcfg.cfgsk summary{pointer-events:none}body.r-pemeriksa .dcfg.
 .amr select{min-height:38px;font:inherit;font-weight:400;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 8px;width:100%}
 @media(max-width:600px){.amr{grid-template-columns:1fr}}
 .aswarn{margin:-2px 0 8px;font-size:13.5px;color:#8a4b00;background:#fff4e0;border-radius:8px;padding:6px 10px}
-.meta.nip input{width:220px;max-width:100%;font-variant-numeric:tabular-nums}
+/* Data asesi: label rata kiri, kolom isian sejajar, dikelompokkan (pilihan B) */
+.dig{display:grid;grid-template-columns:120px minmax(0,1fr);gap:8px 14px;align-items:center;margin:10px 0 4px}
+.dig>label,.dig>span{font-size:14px;color:var(--mute);font-weight:400;margin:0}
+.dig input:not([type=checkbox]){min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg);font-size:16px;width:100%;max-width:360px;color:var(--ink);font-variant-numeric:tabular-nums}
+.dig input.noIn{max-width:90px}
+.dig .opt.hsb{justify-content:flex-start}.dig .opt.hsb button{min-width:56px}
+.dig .scan{margin:0;min-height:40px}
+.dig .aswarn{margin:0}.dig>.dsp:has(+.aswarn[hidden]),.dig .aswarn[hidden]{display:none}
+.dig .lkw{display:flex;gap:8px;min-width:0}.dig .lkw input{flex:1;min-width:0;max-width:none}
+.dig .lkw a.btn{display:inline-flex;align-items:center;min-height:40px;font-size:14px;text-decoration:none;color:var(--ink);white-space:nowrap}
+.dig [hidden]{display:none!important}
+.dsh{margin:14px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:13px;font-weight:600;color:var(--mute)}
+@media(max-width:600px){.dig{grid-template-columns:72px minmax(0,1fr);gap:8px 10px}.dig>label,.dig>span{font-size:13px}.dig .dlong{display:none}.dig .lkw{flex-wrap:wrap}.dig .lkw input{flex-basis:100%}#dLinkL{align-self:start;padding-top:10px}.dinfo summary{flex-wrap:wrap;row-gap:0;padding:6px 0}.dinfo summary .ds{flex-basis:100%;font-size:13px}}
+.dinfo summary{white-space:nowrap}
 .addrow{margin-top:10px}
 .back{display:none;margin-bottom:12px}
 @media(max-width:900px){.back{display:inline-block}}
@@ -410,7 +444,7 @@ dialog .mb>.mact:last-child{position:sticky;bottom:0;z-index:3;background:var(--
 .foot{max-width:1240px;margin:8px auto 0;padding:18px clamp(16px,4vw,40px) 28px;border-top:1px solid var(--line);color:var(--mute);font-size:13px;line-height:1.6;text-align:center}
 .foot b{color:var(--ink);font-weight:600}
 </style>
-<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Versi 20261221.0809</span></footer>
+<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Versi 20261221.0926</span></footer>
 <script>document.getElementById('fYear').textContent = new Date().getFullYear();</script>
 
 <dialog id="mUp"><div class="mb">
@@ -1365,12 +1399,23 @@ function renderDet() {
         <div class="menu"><button class="btn" data-menu="popAs" aria-haspopup="true" aria-expanded="false" aria-label="Menu asesi">⋯</button>
           <div class="pop" id="popAs" hidden>${a.metode ? '<button id="dVA">Unduh FR.VA</button><button id="dKT">Unduh Analisa Imparsialitas</button>' : ''}${isAdmin() ? '<button id="dDel" class="dng">Hapus asesi</button>' : ''}</div></div></div>
       <details class="dinfo" id="dInfo"${detInfo ? ' open' : ''}><summary id="dInfoS">Data asesi</summary>
-      <div class="meta"><label for="dNoIn">No.</label><input id="dNoIn" class="noIn" data-live inputmode="numeric" autocomplete="off"><span>·</span><label for="dAs">Asesor</label><input id="dAs" data-live list="asList" autocomplete="off"><datalist id="asList"></datalist></div>
-      <p class="aswarn" id="dAsWarn" hidden></p>
-      <div class="meta nip"><label for="dNip">NIP asesi</label><input id="dNip" data-live autocomplete="off" inputmode="numeric" placeholder="Belum diisi"><label for="dAsNip">NIP asesor</label><input id="dAsNip" data-live autocomplete="off" inputmode="numeric" placeholder="Belum diisi" title="Berlaku untuk semua asesi dengan asesor ini, di semua batch"><label for="dAsMet">MET asesor</label><input id="dAsMet" data-live autocomplete="off" placeholder="mis. MET.000.001234 2020" title="No. registrasi asesor. Dicetak di FR.VA. Berlaku untuk semua asesi dengan asesor ini, di semua batch"></div>
-      <div class="meta hs"><span>Hasil asesmen</span><div class="opt" style="justify-content:flex-start"><button type="button" data-hasil="K" class="g">K</button><button type="button" data-hasil="BK" class="r">BK</button></div></div>
-      <label class="scan"><input type="checkbox" id="dScan" data-live> Dokumen sudah discan</label>
-      <div class="meta lk" id="dLinkW"><label for="dLink">Link scan MUK</label><input id="dLink" data-live type="url" inputmode="url" autocomplete="off" placeholder="Tempel link Google Drive / folder scan"><a id="dOpen" class="btn" target="_blank" rel="noopener noreferrer" hidden>Buka scan ↗</a></div>
+      <div class="dig">
+        <label for="dNoIn">No.</label><div><input id="dNoIn" class="noIn" data-live inputmode="numeric" autocomplete="off"></div>
+        <label for="dNip" class="nipr">NIP asesi</label><div class="nipr"><input id="dNip" data-live autocomplete="off" inputmode="numeric" placeholder="Belum diisi"></div>
+        <span>Hasil<span class="dlong"> asesmen</span></span><div class="opt hsb"><button type="button" data-hasil="K" class="g">K</button><button type="button" data-hasil="BK" class="r">BK</button></div>
+      </div>
+      <p class="dsh">Asesor</p>
+      <div class="dig">
+        <label for="dAs">Nama</label><div><input id="dAs" data-live list="asList" autocomplete="off"><datalist id="asList"></datalist></div>
+        <span class="dsp"></span><p class="aswarn" id="dAsWarn" hidden></p>
+        <label for="dAsNip" class="nipr">NIP</label><div class="nipr"><input id="dAsNip" data-live autocomplete="off" inputmode="numeric" placeholder="Belum diisi" title="Berlaku untuk semua asesi dengan asesor ini, di semua batch"></div>
+        <label for="dAsMet" class="nipr">MET</label><div class="nipr"><input id="dAsMet" data-live autocomplete="off" placeholder="mis. MET.000.001234 2020" title="No. registrasi asesor. Dicetak di FR.VA. Berlaku untuk semua asesi dengan asesor ini, di semua batch"></div>
+      </div>
+      <p class="dsh">Scan MUK</p>
+      <div class="dig">
+        <span>Status</span><div><label class="scan"><input type="checkbox" id="dScan" data-live> Sudah discan</label></div>
+        <label for="dLink" id="dLinkL">Link</label><div class="lkw" id="dLinkW"><input id="dLink" data-live type="url" inputmode="url" autocomplete="off" placeholder="Tempel link Google Drive / folder scan"><a id="dOpen" class="btn" target="_blank" rel="noopener noreferrer" hidden>Buka scan ↗</a></div>
+      </div>
       </details>
       <div class="meta" id="dMetW"><span>Metode</span><b id="dMet"></b></div>
       <div class="prog" id="dProg"></div>
@@ -1392,9 +1437,9 @@ function renderDet() {
   if (document.activeElement !== $('dAsMet')) $('dAsMet').value = asMetOf(a.asesor); $('dAsMet').disabled = !a.asesor;
   if (!isAdmin()) { $('dAsNip').disabled = $('dAsMet').disabled = true; $('dAsNip').title = $('dAsMet').title = 'NIP & MET asesor diubah admin lewat Data master'; }
   const li = $('dLink'); if (document.activeElement !== li) li.value = a.link || '';
-  $('dScan').checked = !!a.scan; $('dLinkW').hidden = !a.scan && !a.link;
+  $('dScan').checked = !!a.scan; $('dLinkW').hidden = $('dLinkL').hidden = !a.scan && !a.link;
   $('det').querySelectorAll('[data-hasil]').forEach(b => b.classList.toggle('on', a.hasil === b.dataset.hasil));
-  $('dInfoS').innerHTML = 'Data asesi <span class="ds">' + esc(['No. ' + (a.no ?? '-'), a.nip ? 'NIP ' + a.nip : '', a.asesor || 'tanpa asesor', a.hasil ? 'Hasil ' + a.hasil : '', a.scan ? 'sudah discan' : 'belum discan', a.link ? 'ada link scan' : ''].filter(Boolean).join(' · ')) + '</span>';
+  $('dInfoS').innerHTML = 'Data asesi <span class="ds">' + esc(['No. ' + (a.no ?? '-'), a.asesor || 'tanpa asesor', a.hasil ? 'Hasil ' + a.hasil : '', a.scan ? (a.link ? 'discan + link' : 'discan') : 'belum discan'].filter(Boolean).join(' · ')) + '</span>';
   const lo = $('dOpen'), ok = /^https:\/\//i.test(a.link || '');
   lo.hidden = !ok; if (ok) lo.href = a.link; else lo.removeAttribute('href');
   $('asList').innerHTML = maActive().map(n => `<option value="${esc(n)}">`).join('');
@@ -2821,9 +2866,11 @@ dl = {
   }
 };
 // dialog masuk: username + password (akun per orang); akun pertama dibuat dengan kode tim
-document.body.insertAdjacentHTML('beforeend', `<dialog id="mSheet"><div class="mb">
-  <h3 id="shT">Masuk</h3>
-  <p id="shIntro" style="font-size:14px;color:var(--mute);margin:0 0 6px"></p>
+document.body.insertAdjacentHTML('beforeend', `<dialog id="mSheet" aria-labelledby="shT"><div class="mb">
+  <div class="shIco" aria-hidden="true"><svg id="shIcoS" viewBox="0 0 24 24" width="26" height="26"><rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="16" r="1.4" fill="currentColor"/></svg></div>
+  <h3 id="shT">Selamat datang</h3>
+  <p class="shSub">Cek dokumen asesmen</p>
+  <p id="shIntro" class="shMsg"></p>
   <label>Link database (Apps Script) <input id="shUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label>
   <div id="shSetup" hidden>
     <label>Kode akses tim <input id="shKode" type="password" autocomplete="off"></label>
@@ -2831,8 +2878,10 @@ document.body.insertAdjacentHTML('beforeend', `<dialog id="mSheet"><div class="m
   </div>
   <label>Username <input id="shUser" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="mis. hikmawati"></label>
   <label>Password <input id="shPw" type="password" autocomplete="current-password"></label>
+  <p id="shLupa" style="font-size:13px;color:var(--mute);margin:6px 0 0">Lupa password? Minta admin mereset.</p>
   <p id="shErr" style="color:var(--bad);font-size:14px;margin:8px 0 0" hidden></p>
-  <div class="mact"><span class="sp"></span><button type="button" class="btn pri" id="shOk">Masuk</button></div>
+  <div class="mact"><button type="button" class="btn pri" id="shOk">Masuk</button></div>
+  <p class="shFoot">Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</p>
 </div></dialog>
 <dialog id="mPw"><div class="mb">
   <h3 id="pwT">Ganti password</h3>
@@ -2848,8 +2897,9 @@ const PW_ERR = { salah: 'Username atau password salah.', nonaktif: 'Akun ini sud
 const pwBad = (u, pw) => pw.length < 8 ? 'Password minimal 8 karakter.' : pw.toLowerCase() === String(u).toLowerCase() ? 'Password tidak boleh sama dengan username.' : /^(.)\1+$/.test(pw) || /^(12345678|password|qwerty)/i.test(pw) ? 'Password terlalu mudah ditebak.' : '';
 function shSet(mode, msg) {
   shMode = mode;
-  $('shT').textContent = mode === 'setup' ? 'Buat akun pertama' : 'Masuk';
-  $('shIntro').textContent = msg || (mode === 'setup' ? 'Belum ada akun di database ini. Buat akun pertama dengan kode akses tim; setelah itu, akun untuk rekan lain dibuat lewat ⋯ → Data master → Pengguna.' : 'Masuk dengan akun Anda. Lupa password? Minta admin mereset lewat ⋯ → Data master → Pengguna.');
+  $('shT').textContent = mode === 'setup' ? 'Buat akun pertama' : 'Selamat datang';
+  $('shIntro').textContent = msg || (mode === 'setup' ? 'Belum ada akun di database ini. Buat akun pertama dengan kode akses tim; setelah itu, akun untuk rekan lain dibuat lewat ⋯ → Data master → Pengguna.' : '');
+  $('shIntro').hidden = !$('shIntro').textContent; $('shLupa').hidden = mode === 'setup';
   $('shSetup').hidden = mode !== 'setup';
   $('shPw').autocomplete = mode === 'setup' ? 'new-password' : 'current-password';
   $('shOk').textContent = mode === 'setup' ? 'Buat akun & masuk' : 'Masuk';
@@ -2870,6 +2920,20 @@ const EYE_X = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true
   w.insertAdjacentHTML('beforeend', `<button type="button" class="pweye" data-eye="${id}" aria-label="Tampilkan password" title="Tampilkan password">${EYE}</button>`); });
 function pwEyes() { document.querySelectorAll('[data-eye]').forEach(b => { const on = $(b.dataset.eye).type === 'text'; b.innerHTML = on ? EYE_X : EYE; b.setAttribute('aria-label', on ? 'Sembunyikan password' : 'Tampilkan password'); b.title = b.getAttribute('aria-label'); b.setAttribute('aria-pressed', on); }); }
 document.addEventListener('click', e => { const b = e.target.closest?.('[data-eye]'); if (!b) return; const i = $(b.dataset.eye); i.type = i.type === 'password' ? 'text' : 'password'; pwEyes(); i.focus(); });
+document.head.insertAdjacentHTML('beforeend', `<style>
+#mSheet{width:min(380px,calc(100vw - 24px));border:0;box-shadow:0 16px 48px rgba(0,0,0,.28)}
+#mSheet::backdrop{background:#0b2f6b}
+#mSheet .mb{padding:28px 26px 20px}
+#mSheet .shIco{width:52px;height:52px;border-radius:15px;background:var(--yel,#ffd84a);color:#0b2f6b;display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
+#mSheet h3{text-align:center;font-size:22px;margin:0}
+#mSheet .shSub{text-align:center;color:var(--mute);font-size:14px;margin:4px 0 18px}
+#mSheet .shMsg{font-size:13.5px;color:var(--warn);background:var(--warnbg);border-radius:10px;padding:9px 12px;margin:0 0 12px;line-height:1.45}
+#mSheet .shMsg[hidden]{display:none}
+#mSheet .mb>.mact:last-of-type{position:static;border:0;margin:16px 0 0;padding:0;background:none}
+#mSheet #shOk{width:100%;min-height:46px;font-size:16px;background:#0b2f6b;border-color:#0b2f6b;color:#fff}#mSheet #shOk:hover{background:#0a2759}
+#mSheet input:focus{outline:2px solid #0b2f6b;outline-offset:1px}
+#mSheet .shFoot{text-align:center;font-size:12px;color:var(--mute);margin:16px 0 0}
+</style>`);
 document.head.insertAdjacentHTML('beforeend', `<style>.pwrap{position:relative;display:block}.pwrap input{padding-right:48px!important;width:100%}.pweye{position:absolute;right:4px;top:50%;transform:translateY(-50%);margin-top:4px;width:40px;height:40px;border:0;background:none;color:var(--mute);cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:8px}.pweye:hover{color:var(--ink);background:var(--card)}</style>`);
 function sesiSimpan(j) {
   sheetCfg.kode = j.token; myUser = j.u; myName = j.nama; myRole = j.peran || 'pemeriksa';
@@ -2941,15 +3005,29 @@ async function keluar() {
   try { sessionStorage.removeItem('cekdok-sheets-sesi'); } catch (e) {}
   location.reload();
 }
+/* ---------- bilah atas: nama aplikasi · status simpan · siapa aktif · akun ---------- */
+const inisial = n => String(n || '?').trim().split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '?';
+document.querySelector('header.top').insertAdjacentHTML('afterbegin', `<div class="tnav">
+  <span class="tapp"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 9.5l1.5 1.5 3-3M8.5 15.5l1.5 1.5 3-3M15.5 10h1M15.5 16h1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="tl">Cek dokumen asesmen</span><span class="ts">Cek dokumen</span></span>
+  <span class="tr"><span id="navSv"></span>
+    <span class="tw"><button type="button" class="stk" id="navAkt" aria-expanded="false" aria-controls="popAkt" hidden></button><div class="tpop" id="popAkt" hidden></div></span>
+    <span class="tw"><button type="button" class="tav" id="navMe" aria-expanded="false" aria-controls="popMe" hidden></button><div class="tpop" id="popMe" hidden></div></span></span>
+</div>`);
+$('navSv').append($('conn'));
+// tombol kembali pindah ke bilah atas, di depan nama aplikasi (hanya terlihat di dalam batch)
+document.querySelector('.tapp').prepend($('bHome'));
+function tpopClose(except) { ['popAkt', 'popMe'].forEach(id => { if (id !== except) { $(id).hidden = true; $(id === 'popAkt' ? 'navAkt' : 'navMe').setAttribute('aria-expanded', 'false'); } }); }
+[['navAkt', 'popAkt'], ['navMe', 'popMe']].forEach(([b, p]) => $(b).addEventListener('click', e => { e.stopPropagation(); const open = $(p).hidden; tpopClose(p); $(p).hidden = !open; $(b).setAttribute('aria-expanded', String(open)); }));
+document.addEventListener('click', e => { if (!e.target.closest('.tw')) tpopClose(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && (!$('popAkt').hidden || !$('popMe').hidden)) { tpopClose(); } });
 function whoLine() {
-  let w = $('whoLine'); if (!w) { $('conn').insertAdjacentHTML('beforebegin', '<p class="who" id="whoLine"></p>'); w = $('whoLine'); }
-  w.hidden = !myUser; w.textContent = 'Masuk sebagai: ' + (myName || '—') + (myUser ? ' (' + myUser + ', ' + (PERAN_L[myRole] || myRole) + ')' : '') + ' ';
-  const mk = (t, f) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'lnk'; b.textContent = t; b.onclick = f; return b; };
-  if (myUser) w.append(mk('Ganti password', () => pwOpen(false)), ' · ', mk('Keluar', keluar));
+  const b = $('navMe'); b.hidden = !myUser; b.textContent = inisial(myName); b.setAttribute('aria-label', 'Akun: ' + (myName || '') + ', ' + (PERAN_L[myRole] || myRole)); b.title = myName || '';
+  $('popMe').innerHTML = myUser ? `<p class="tpn">${esc(myName)}</p><p class="tpu">${esc(myUser)} · ${esc(PERAN_L[myRole] || myRole)}</p><button type="button" id="meGanti">Ganti password</button><button type="button" id="meKeluar">Keluar</button>` : '';
+  $('meGanti')?.addEventListener('click', () => { tpopClose(); pwOpen(false); }); $('meKeluar')?.addEventListener('click', () => { tpopClose(); keluar(); });
 }
 // status simpan yang jelas: tersimpan / menyimpan / belum terkirim
 let lastErr = null, savedAt = 0;
-function connSet(m, cls) { const c = $('conn'); c.className = cls; c.innerHTML = m; }
+function connSet(m, cls) { const c = $('conn'); c.className = cls; c.innerHTML = m; c.title = ''; }
 SheetDB.onState = e => {
   if (!live) return;
   const n = SheetDB.pendingCount();
@@ -2962,7 +3040,7 @@ SheetDB.onState = e => {
   else if (n) connSet(`Menyimpan ${n} perubahan…`, 'sv busy');
   else if (!navigator.onLine) connSet('<b>Tidak ada internet.</b> Data yang tampil mungkin belum terbaru.', 'warn sv bad');
   else if (isGuest()) connSet('Mode lihat saja · data diperbarui otomatis', 'sv ok');
-  else connSet(`✓ Semua perubahan tersimpan di Google Sheets${jam ? ' · ' + jam : ''}`, 'sv ok');
+  else connSet(`<span aria-hidden="true">✓</span><span class="svtxt"> Tersimpan${jam ? ' · ' + jam : ''}</span>`, 'sv ok'), $('conn').title = 'Semua perubahan tersimpan di Google Sheets' + (jam ? ' · ' + jam : '');
 };
 document.addEventListener('click', e => { if (e.target.id === 'svNow') { SheetDB.flush(); SheetDB.onState(); } });
 addEventListener('online', () => { SheetDB.flush(); SheetDB.ping().catch(() => {}); SheetDB.onState(); });
@@ -3146,10 +3224,13 @@ const _renderDet1 = renderDet; renderDet = function () { const r = _renderDet1.a
 SheetDB.onPresence = list => {
   lastPres = list; markPres();
   list = list.map(x => { const { aid, lbl } = presSplit(x.at); const a = aid && A.get(aid); return { ...x, at: lbl, an: a ? a.nama : '' }; });
-  let el = $('aktif'); if (!el) { $('conn').insertAdjacentHTML('afterend', '<div id="aktif" aria-live="polite"></div>'); el = $('aktif'); }
   const seen = new Set(), xs = list.filter(x => { const k = x.by + '|' + x.at; if (seen.has(k)) return false; seen.add(k); return true; })
     .sort((a, b) => (b.sid === SID) - (a.sid === SID) || a.by.localeCompare(b.by));
-  el.innerHTML = xs.length ? '<span>Sedang aktif:</span>' + xs.map(x => `<span class="pp${x.g ? ' ppg' : ''}" title="${esc(x.at + (x.an ? ' · ' + x.an : ''))}">${x.g ? '👁 ' : ''}${esc(x.by)}${x.sid === SID ? ' (Anda)' : x.g ? ' (tamu)' : ''}<small>${esc(x.at)}</small></span>`).join('') : '';
+  const b = $('navAkt'); b.hidden = !xs.length;
+  const people = [...new Map(xs.map(x => [x.by, x])).values()];
+  b.innerHTML = people.slice(0, 4).map(x => `<span class="${x.g ? 'g' : x.sid === SID ? 'me' : ''}">${esc(inisial(x.by))}</span>`).join('') + (people.length > 4 ? `<span class="more">+${people.length - 4}</span>` : '');
+  b.setAttribute('aria-label', `Sedang aktif: ${people.length} orang. Klik untuk melihat.`); b.title = 'Sedang aktif: ' + people.map(x => x.by).join(', ');
+  $('popAkt').innerHTML = `<p class="tpn">Sedang aktif (${xs.length})</p>` + xs.map(x => `<div class="tpr"><span class="tpd${x.g ? ' g' : ''}"></span><span><b>${x.g ? '👁 ' : ''}${esc(x.by)}</b>${x.sid === SID ? ' (Anda)' : x.g ? ' (tamu)' : ''}<small>${esc(x.at)}${x.an ? ' · ' + esc(x.an) : ''}</small></span></div>`).join('');
 };
 // detak segera saat pindah halaman/batch, supaya posisi orang lain cepat terlihat
 let lastAt = '';
@@ -3367,6 +3448,33 @@ $('ustb').addEventListener('click', async e => {
 });
 SheetDB.onDenied = ps => toast(isGuest() ? 'Akun tamu hanya bisa melihat data.' : `${ps.length} perubahan ditolak: hanya admin yang boleh melakukannya. Data dikembalikan.`);
 applyRole(); whoLine();
+
+document.head.insertAdjacentHTML('beforeend', `<style>
+header.top{padding-top:0}
+.tnav{flex:0 0 100%;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;min-height:52px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.14);margin:0 0 14px}
+.tapp{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:14px;color:#fff}
+.tapp .ts{display:none}
+.tr{display:inline-flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end}
+header.top .tnav #conn{margin:0;font-size:13px}
+.tw{position:relative;display:inline-flex}
+.stk{display:inline-flex;align-items:center;background:none;border:0;padding:2px;cursor:pointer;border-radius:999px}
+.stk span{width:28px;height:28px;border-radius:50%;border:2px solid var(--blue);margin-left:-8px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--blue);background:#c9d6ee}
+.stk span:first-child{margin-left:0}.stk span.me{background:#8fe3b4}.stk span.g{background:#e5e7eb;color:#4b5563}.stk span.more{background:#fff}
+.stk:focus-visible,.tav:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.tav{width:34px;height:34px;border-radius:50%;border:0;background:var(--yel);color:var(--blue);font-weight:800;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.tpop{position:absolute;right:0;top:calc(100% + 8px);z-index:60;min-width:220px;max-width:min(340px,calc(100vw - 24px));background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.18);padding:10px;text-align:left}
+.tpop[hidden]{display:none}
+.tpop .tpn{margin:0 4px 2px;font-weight:700;font-size:14px;color:var(--ink)!important}
+.tpop .tpu{margin:0 4px 8px;font-size:13px;color:var(--mute)!important}
+.tpop button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 6px;border-radius:8px;font:inherit;font-size:14px;color:var(--ink);cursor:pointer;border-top:1px solid var(--line)}
+.tpop button:hover{background:var(--card)}
+.tpr{display:flex;gap:8px;align-items:flex-start;padding:7px 4px;border-top:1px solid var(--line);font-size:13.5px}
+.tpr b{font-weight:600}.tpr small{display:block;color:var(--mute);font-size:12.5px}
+.tpd{width:8px;height:8px;border-radius:50%;background:var(--ok);margin-top:6px;flex:none}.tpd.g{background:#9ca3af}
+header.top p.eb{display:none}
+.tapp .hback{width:32px;height:32px;margin:0 2px 0 0}
+@media(max-width:600px){.tapp .tl{display:none}.tapp .ts{display:inline}#conn.sv.ok .svtxt{display:none}.tnav{margin-bottom:10px}}
+</style>`);
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input:not([data-live]),select:not([data-live]),textarea:not([data-live])').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
