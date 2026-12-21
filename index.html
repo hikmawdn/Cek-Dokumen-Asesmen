@@ -444,7 +444,7 @@ dialog .mb>.mact:last-child{position:sticky;bottom:0;z-index:3;background:var(--
 .foot{max-width:1240px;margin:8px auto 0;padding:18px clamp(16px,4vw,40px) 28px;border-top:1px solid var(--line);color:var(--mute);font-size:13px;line-height:1.6;text-align:center}
 .foot b{color:var(--ink);font-weight:600}
 </style>
-<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Versi 20261221.0935</span></footer>
+<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Versi 20261221.0946</span></footer>
 <script>document.getElementById('fYear').textContent = new Date().getFullYear();</script>
 
 <dialog id="mUp"><div class="mb">
@@ -3001,6 +3001,7 @@ $('pwOk').addEventListener('click', async () => {
 $('pwBaru').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); $('pwOk').click(); } });
 async function keluar() {
   if (SheetDB.pendingCount() && !await ask('Keluar sekarang?', `${SheetDB.pendingCount()} perubahan belum terkirim dan akan hilang bila keluar sekarang.`, 'Tetap keluar')) return;
+  leave();   // hilang dari "Sedang aktif" saat itu juga
   try { await SheetDB.act({ act: 'logout', token: sheetCfg.kode }); } catch (e) {}
   try { sessionStorage.removeItem('cekdok-sheets-sesi'); } catch (e) {}
   location.reload();
@@ -3307,11 +3308,12 @@ function isIdle() { return false; }
 setInterval(() => { const i = isIdle(); if (i && !wasIdle && live) { wasIdle = true; SheetDB.ping().catch(() => {}); } }, 2000);
 window.__leave = leave; window.__sid = SID;
 function leave() {
-  if (!sheetCfg.url || !sheetCfg.kode) return;
+  if (!sheetCfg.url || leftTab) return;
   leftTab = true;
-  const body = JSON.stringify({ token: sheetCfg.kode, leave: SID });
-  try { fetch(sheetCfg.url, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body }).catch(() => {}); }
-  catch (e) { try { navigator.sendBeacon(sheetCfg.url, new Blob([body], { type: 'text/plain' })); } catch (x) {} }
+  const body = JSON.stringify({ leave: SID });
+  // sendBeacon dibuat khusus untuk saat tab ditutup; cadangan: fetch keepalive
+  let ok = false; try { ok = navigator.sendBeacon(sheetCfg.url, new Blob([body], { type: 'text/plain;charset=utf-8' })); } catch (e) {}
+  if (!ok) try { fetch(sheetCfg.url, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body }).catch(() => {}); } catch (e) {}
 }
 addEventListener('pagehide', leave);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && live) SheetDB.ping().catch(() => {}); });
