@@ -466,7 +466,7 @@ dialog .mb>.mact:last-child{position:sticky;bottom:0;z-index:3;background:var(--
 .foot{max-width:1240px;margin:8px auto 0;padding:18px clamp(16px,4vw,40px) 28px;border-top:1px solid var(--line);color:var(--mute);font-size:13px;line-height:1.6;text-align:center}
 .foot b{color:var(--ink);font-weight:600}
 </style>
-<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Versi 20261222.1102</span></footer>
+<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Versi 20261222.1344</span></footer>
 <script>document.getElementById('fYear').textContent = new Date().getFullYear();</script>
 
 <dialog id="mUp"><div class="mb">
@@ -3559,6 +3559,131 @@ header.top p.eb{display:none}
 .tapp .hback{width:32px;height:32px;margin:0 2px 0 0}
 @media(max-width:600px){.tapp .tl{display:none}.tapp .ts{display:inline}#conn.sv.ok .svtxt{display:none}.tnav{margin-bottom:10px}}
 </style>`);
+
+// ===== Isi link scan MUK dari folder Google Drive (admin) =====
+(() => {
+  const st = document.createElement('style');
+  st.textContent = `
+#mDrv .mb{max-width:760px}
+#drvF{width:100%;min-height:64px;resize:vertical;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;font-size:14px;background:var(--bg);color:var(--ink)}
+.drvRow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.drvSum{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 4px}
+.drvP{border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600}
+.drvP.ok{background:light-dark(#e3f4ea,#16351f);color:light-dark(#1b6b3d,#8fd6a8)}.drvP.mr{background:light-dark(#fff4dc,#3a2c08);color:light-dark(#7a4e05,#f3c96b)}
+.drvP.no{background:light-dark(#fdeaea,#3a1414);color:light-dark(#9b2c2c,#f3a3a3)}.drvP.sk{background:light-dark(#eceef2,#22272e);color:var(--mute)}
+.drvSec{margin:14px 0 4px;font-weight:700;font-size:14px;display:flex;gap:8px;align-items:baseline}.drvSec small{font-weight:400;color:var(--mute)}
+.drvT{width:100%;border-collapse:collapse;font-size:14px;table-layout:fixed}
+.drvT td{padding:6px 6px;border-bottom:1px solid var(--line);vertical-align:middle;overflow:hidden;text-overflow:ellipsis}
+.drvT td:first-child{width:30px}.drvT .fn{color:var(--mute);font-size:13px}.drvT .fn small{display:block;font-size:11.5px}
+.drvT select{width:100%;min-height:34px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-size:13px}
+.drvMore{background:none;border:0;color:var(--blue,#0b2f6b);font:inherit;font-size:13px;cursor:pointer;padding:4px 0;font-weight:600}
+.drvErr{background:light-dark(#fdeaea,#3a1414);color:light-dark(#9b2c2c,#f3a3a3);border-radius:10px;padding:8px 12px;font-size:13.5px;margin:8px 0}
+.drvLeft{font-size:13px;color:var(--mute);margin:6px 0}
+#drvN{font-size:14px;color:var(--mute)}
+@media(max-width:600px){.drvT td.an{width:auto}.drvT tr{display:grid;grid-template-columns:30px 1fr}.drvT td{border:0;padding:3px 4px}.drvT tr{border-bottom:1px solid var(--line);padding:4px 0}.drvT td.fn,.drvT td.pk{grid-column:2}}`;
+  document.head.appendChild(st);
+  document.body.insertAdjacentHTML('beforeend', `<dialog id="mDrv" aria-labelledby="drvH"><div class="mb">
+<h3 id="drvH">Isi link scan dari Drive</h3>
+<p class="hint" id="drvInfo"></p>
+<label for="drvF">Link folder Google Drive <small style="font-weight:400;color:var(--mute)">· satu link per baris, subfolder ikut dibaca</small></label>
+<textarea id="drvF" rows="2" placeholder="https://drive.google.com/drive/folders/…" spellcheck="false"></textarea>
+<div class="drvRow"><button type="button" class="btn" id="drvGo">Cocokkan</button><label style="display:flex;gap:6px;align-items:center;font-weight:400"><input type="checkbox" id="drvOver"> Timpa link yang sudah ada</label><span id="drvBusy" class="hint" aria-live="polite"></span></div>
+<div id="drvRes"></div>
+<div class="mact"><span id="drvN"></span><span class="sp"></span><button type="button" class="btn" data-close>Batal</button><button type="button" class="btn pri" id="drvOk" hidden>Isi link</button></div>
+</div></dialog>`);
+  $('popMore').insertAdjacentHTML('beforeend', '<button id="bDrv" hidden>Isi link scan dari Drive</button>');
+  const okHere = () => !!(cur && !homeV && isAdmin() && !isRO() && !MOVED);
+  document.addEventListener('click', e => { if (e.target.closest('[data-menu=popMore]')) $('bDrv').hidden = !okHere(); }, true);
+  const dNorm = s => UP(String(s || '').replace(/\.pdf$/i, '')).replace(/^\s*\d{1,4}\s*[._)\-]?\s+/, '').replace(/^\s*\d{1,4}[._)\-]\s*/, '').replace(/[^\p{L}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
+  const contain = (a, b) => { const x = a.split(' '), y = b.split(' '); const [s, l] = x.length <= y.length ? [x, y] : [y, x]; return s.length >= 2 && s.every(t => l.includes(t)); };
+  const score = (a, b) => Math.max(sim(a, b), contain(a, b) ? .9 : 0);
+  const tgl = t => t ? new Date(t).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+  let R = null, files = [];
+  function cocok() {
+    const over = $('drvOver').checked, xs = rowsOf(cur), skip = xs.filter(a => !over && String(a.link || '').trim()).length;
+    const tg = xs.filter(a => over || !String(a.link || '').trim()), by = new Map();
+    for (const f of files) { const k = dNorm(f.n); if (!k) continue; if (!by.has(k)) by.set(k, []); by.get(k).push(f); }
+    const ok = [], mr = [], no = [], used = new Set(), rest = [];
+    for (const a of tg) {
+      const L = by.get(dNorm(a.nama)) || [];
+      if (L.length === 1 && !used.has(L[0].id)) { ok.push({ a, f: L[0], on: true }); used.add(L[0].id); }
+      else if (L.length > 1) { const o = [...L].sort((x, y) => y.t - x.t); mr.push({ a, f: o[0], opts: o, on: false, dup: true }); o.forEach(f => used.add(f.id)); }
+      else rest.push(a);
+    }
+    const pairs = [];
+    for (const a of rest) { const k = dNorm(a.nama); for (const f of files) if (!used.has(f.id)) { const s = score(k, dNorm(f.n)); if (s >= .72) pairs.push({ a, f, s }); } }
+    pairs.sort((x, y) => y.s - x.s); const ta = new Set();
+    for (const p of pairs) if (!ta.has(p.a.id) && !used.has(p.f.id)) { ta.add(p.a.id); used.add(p.f.id); mr.push({ a: p.a, f: p.f, on: p.s >= .88, sc: p.s }); }
+    for (const a of rest) if (!ta.has(a.id)) no.push({ a, f: null });
+    const left = files.filter(f => !used.has(f.id));
+    for (const x of no) { const k = dNorm(x.a.nama); x.opts = left.map(f => ({ f, s: score(k, dNorm(f.n)) })).sort((p, q) => q.s - p.s).map(p => p.f); }
+    R = { ok, mr, no, left, skip };
+  }
+  function fcell(f) { return f ? `${esc(f.n)}<small>${esc(f.p || '')}${f.t ? ' · ' + tgl(f.t) : ''}</small>` : ''; }
+  function draw() {
+    const r = R, H = [];
+    if (!r) { $('drvRes').innerHTML = ''; $('drvOk').hidden = true; $('drvN').textContent = ''; return; }
+    H.push(`<div class="drvSum"><span class="drvP ok">Cocok ${r.ok.length}</span><span class="drvP mr">Mirip ${r.mr.length}</span><span class="drvP no">Tanpa pasangan ${r.no.length}</span>${r.skip ? `<span class="drvP sk">Sudah ada link ${r.skip}</span>` : ''}<span class="drvP sk">${files.length} file PDF dibaca</span></div>`);
+    if (r.ok.length) {
+      const show = r.okAll ? r.ok : r.ok.slice(0, 5);
+      H.push(`<p class="drvSec">Cocok <small>nama file sama dengan nama asesi</small></p><table class="drvT">${show.map((x, i) => `<tr><td><input type="checkbox" data-ok="${i}" ${x.on ? 'checked' : ''} aria-label="Pakai file untuk ${esc(x.a.nama)}"></td><td class="an">${esc(x.a.nama)}</td><td class="fn">${fcell(x.f)}</td></tr>`).join('')}</table>`
+        + (r.ok.length > 5 && !r.okAll ? `<button type="button" class="drvMore" id="drvAll">Tampilkan ${r.ok.length - 5} lainnya</button>` : ''));
+    }
+    if (r.mr.length) H.push(`<p class="drvSec">Mirip <small>centang kalau pasangannya benar</small></p><table class="drvT">${r.mr.map((x, i) => `<tr><td><input type="checkbox" data-mr="${i}" ${x.on ? 'checked' : ''} aria-label="Pakai file untuk ${esc(x.a.nama)}"></td><td class="an">${esc(x.a.nama)}${x.dup ? '<small style="display:block;color:var(--warn);font-size:12px">Ada ' + x.opts.length + ' file bernama sama, pilih salah satu</small>' : ''}</td><td class="fn pk">${x.dup ? `<select data-mrs="${i}" aria-label="Pilih file untuk ${esc(x.a.nama)}">${x.opts.map((f, j) => `<option value="${j}" ${f === x.f ? 'selected' : ''}>${esc(f.n)} · ${esc(f.p || '')} · ${tgl(f.t)}</option>`).join('')}</select>` : fcell(x.f)}</td></tr>`).join('')}</table>`);
+    if (r.no.length) H.push(`<p class="drvSec">Tanpa pasangan <small>pilih file kalau ada</small></p><table class="drvT">${r.no.map((x, i) => `<tr><td></td><td class="an">${esc(x.a.nama)}</td><td class="pk"><select data-no="${i}" aria-label="Pilih file untuk ${esc(x.a.nama)}"><option value="">Lewati (tidak ada file)</option>${x.opts.map((f, j) => `<option value="${j}" ${x.f === f ? 'selected' : ''}>${esc(f.n)}${f.p ? ' · ' + esc(f.p) : ''}</option>`).join('')}</select></td></tr>`).join('')}</table>`);
+    if (r.left.length) H.push(`<p class="drvLeft">File yang tidak dipakai: ${r.left.slice(0, 8).map(f => esc(f.n)).join(', ')}${r.left.length > 8 ? ` dan ${r.left.length - 8} lainnya` : ''}</p>`);
+    if (!r.ok.length && !r.mr.length && !r.no.length) H.push(`<p class="drvLeft">${r.skip ? 'Semua asesi di batch ini sudah punya link. Centang "Timpa link yang sudah ada" untuk menggantinya.' : 'Tidak ada asesi di batch ini.'}</p>`);
+    $('drvRes').innerHTML = H.join(''); hitung();
+  }
+  function pilihan() {
+    const r = R, out = [], seen = new Set(); if (!r) return out;
+    for (const x of [...r.ok.filter(x => x.on), ...r.mr.filter(x => x.on), ...r.no.filter(x => x.f)]) if (x.f && !seen.has(x.a.id)) { seen.add(x.a.id); out.push(x); }
+    return out;
+  }
+  function hitung() {
+    const n = pilihan().length, ids = pilihan().map(x => x.f.id), dupF = ids.length - new Set(ids).size;
+    $('drvOk').hidden = !R; $('drvOk').textContent = `Isi ${n} link`; $('drvOk').disabled = false;
+    $('drvN').textContent = !R ? '' : dupF ? `${dupF} file dipakai untuk lebih dari satu asesi. Periksa lagi.` : n ? `${n} asesi akan diisi link scan dan ditandai sudah discan.` : 'Belum ada link yang dipilih.';
+  }
+  $('drvRes').addEventListener('change', e => {
+    const t = e.target, r = R; if (!r) return;
+    if (t.dataset.ok != null) r.ok[+t.dataset.ok].on = t.checked;
+    if (t.dataset.mr != null) r.mr[+t.dataset.mr].on = t.checked;
+    if (t.dataset.mrs != null) { const x = r.mr[+t.dataset.mrs]; x.f = x.opts[+t.value]; x.on = true; draw(); return; }
+    if (t.dataset.no != null) { const x = r.no[+t.dataset.no]; x.f = t.value === '' ? null : x.opts[+t.value]; }
+    hitung();
+  });
+  $('drvRes').addEventListener('click', e => { if (e.target.id === 'drvAll') { R.okAll = true; draw(); } });
+  $('drvOver').addEventListener('change', () => { if (files.length) { cocok(); draw(); } });
+  $('bDrv').addEventListener('click', () => {
+    if (!okHere()) return;
+    const b = B.get(cur), n = rowsOf(cur).length;
+    $('drvInfo').textContent = `${bl(b)} · ${n} asesi. Nama file PDF dicocokkan dengan nama asesi; hasilnya ditampilkan dulu sebelum disimpan.`;
+    $('drvF').value = (b.scanDir || []).join('\n'); $('drvOver').checked = false; R = null; files = []; $('drvBusy').textContent = ''; draw();
+    $('mDrv').showModal(); if (!$('drvF').value) $('drvF').focus();
+  });
+  const ERR = { bukan: 'bukan link folder Google Drive', akses: 'folder tidak ditemukan atau belum dibagikan ke akun pemilik skrip' };
+  $('drvGo').addEventListener('click', async () => {
+    const links = $('drvF').value.split(/\n+/).map(x => x.trim()).filter(Boolean);
+    if (!links.length) { toast('Tempel link folder Google Drive dulu.'); $('drvF').focus(); return; }
+    $('drvGo').disabled = true; $('drvBusy').textContent = 'Membaca folder Drive…'; $('drvRes').innerHTML = ''; $('drvOk').hidden = true;
+    let j; try { j = await SheetDB.act({ act: 'driveScan', token: sheetCfg.kode, folders: links }); } catch (e) { j = { ok: false, error: 'net' }; }
+    $('drvGo').disabled = false; $('drvBusy').textContent = '';
+    if (!j.ok) { $('drvRes').innerHTML = `<p class="drvErr">${j.error === 'akses' ? 'Hanya admin yang bisa memakai fitur ini.' : j.error === 'kode' ? 'Sesi berakhir. Silakan masuk lagi.' : j.error === 'net' ? 'Tidak tersambung ke server. Coba lagi.' : 'Folder gagal dibaca. Pastikan Code.gs sudah versi 15 dan sudah diizinkan membaca Google Drive.'}</p>`; return; }
+    files = j.files || [];
+    const eh = (j.err || []).map(x => `<li>${esc(x.f)}: ${ERR[x.e] || 'gagal dibaca'}</li>`).join('');
+    cocok(); draw();
+    if (eh || j.cut) $('drvRes').insertAdjacentHTML('afterbegin', `<div class="drvErr">${eh ? `<b>Ada link yang tidak bisa dibaca:</b><ul style="margin:4px 0 0 18px;padding:0">${eh}</ul>` : ''}${j.cut ? '<p style="margin:4px 0 0">Folder terlalu besar; hanya 3.000 file pertama yang dibaca.</p>' : ''}</div>`);
+    const b = B.get(cur), keep = links.filter(l => !(j.err || []).some(x => x.f === l.slice(0, 200)));
+    if (JSON.stringify(b.scanDir || []) !== JSON.stringify(keep)) { B.set(cur, { ...b, scanDir: keep }); const bid = cur; queue('batches/' + bid, () => db.doc('batches/' + bid).update({ scanDir: keep })); }
+  });
+  $('drvOk').addEventListener('click', async () => {
+    const xs = pilihan(); if (!xs.length) { toast('Belum ada link yang dipilih.'); return; }
+    const ids = xs.map(x => x.f.id); if (ids.length !== new Set(ids).size && !await ask('Ada file yang dipakai dua kali', 'Satu file dipilih untuk lebih dari satu asesi. Tetap lanjutkan?', 'Lanjutkan')) return;
+    for (const x of xs) patchAsesi(x.a.id, { link: x.f.url, scan: true });
+    $('mDrv').close(); toast(`${xs.length} link scan diisi.`);
+  });
+})();
 
 // ===== Chat tim (admin & pemeriksa; tamu tidak melihat chat) =====
 (() => {
