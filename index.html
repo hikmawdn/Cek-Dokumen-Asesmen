@@ -196,6 +196,7 @@ body.rk .work{display:none}body:not(.rk) .rekap{display:none}
 .nmIn:hover{border-color:var(--line)}.nmIn:focus{border-color:var(--ink);background:var(--bg)}
 .meta input.noIn{width:72px}
 .mro #maNew,.mro #maUp,.mro #skAdd,.mro #mpUp,.mro #mpAdd,.mro [data-skdel],.mro [data-mp]{display:none!important}
+body:not(.r-admin) #tabRem{display:none!important}   /* Reminder: khusus admin (juga tersembunyi di versi offline & sebelum masuk) */
 body.r-tamu #bUp,body.r-tamu #mDl,body.r-tamu .menu:has(>[data-menu=popMore]),body.r-tamu #bLog,body.r-tamu #bAdd,body.r-tamu .nipr,body.r-tamu #dLinkW,body.r-tamu #dLinkL,body.r-tamu #dOpen,body.r-tamu .dhead .menu,body.r-tamu .dact,body.r-tamu .khint,body.r-tamu #bHomeUp{display:none!important}
 body.r-pemeriksa #bDelBatch,body.r-pemeriksa #dDel,body.home.r-pemeriksa #bSet,body.r-pemeriksa #bakMerge,body.r-pemeriksa #bakReplace,body.r-pemeriksa #bakOpenW{display:none!important}
 body.r-pemeriksa .dcfg.cfgsk summary{pointer-events:none}body.r-pemeriksa .dcfg.cfgsk summary>span:last-child{display:none}
@@ -323,7 +324,7 @@ details.ksec .kt{padding-top:0}
 </style>
 <section id="home" aria-label="Daftar isi kegiatan">
   <div class="gs"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="gq" type="search" placeholder="Cari asesi / asesor di semua batch" aria-label="Cari asesi di semua batch" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="gqR"><div id="gqR" class="gqr" role="listbox" hidden></div></div>
-  <div class="seg" id="hTabs" style="margin:0 0 16px"><button type="button" data-ht="sum" class="on">Home</button><button type="button" data-ht="list">Daftar kegiatan</button></div>
+  <div class="seg" id="hTabs" style="margin:0 0 16px"><button type="button" data-ht="sum" class="on">Home</button><button type="button" data-ht="list">Daftar kegiatan</button><a id="tabRem" href="reminder.html" style="display:inline-flex;align-items:center;min-height:42px;padding:0 14px;border-left:1px solid var(--line);font-weight:600;font-size:14px;color:inherit;text-decoration:none">Reminder</a></div>
   <div id="hSum"></div>
   <div id="hListW">
   <div class="htools"><input id="hq" type="search" placeholder="Cari kegiatan, batch, atau skema" aria-label="Cari kegiatan"><select id="hYear" class="btn" aria-label="Filter tahun" style="min-height:44px"><option value="">Semua tahun</option></select><div class="seg" id="hSeg"><button type="button" data-hv="aktif" class="on">Aktif</button><button type="button" data-hv="arsip">Selesai</button><button type="button" data-hv="semua">Semua</button></div></div>
@@ -466,7 +467,7 @@ dialog .mb>.mact:last-child{position:sticky;bottom:0;z-index:3;background:var(--
 .foot{max-width:1240px;margin:8px auto 0;padding:18px clamp(16px,4vw,40px) 28px;border-top:1px solid var(--line);color:var(--mute);font-size:13px;line-height:1.6;text-align:center}
 .foot b{color:var(--ink);font-weight:600}
 </style>
-<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Versi 20261222.1344</span></footer>
+<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Versi 20261222.1508</span></footer>
 <script>document.getElementById('fYear').textContent = new Date().getFullYear();</script>
 
 <dialog id="mUp"><div class="mb">
@@ -1262,6 +1263,7 @@ function renderSum() {
   $('hSum')._as = am;
 }
 function setHTab(t) { hTab = t; document.body.classList.toggle('hsum', t === 'sum'); $('hTabs').querySelectorAll('[data-ht]').forEach(b => b.classList.toggle('on', b.dataset.ht === t)); render(); }
+if (location.hash === '#daftar') { history.replaceState(null, '', location.pathname); addEventListener('load', () => setHTab('list')); }   // datang dari reminder.html
 // buka batch dengan filter
 // pilih batch dulu kalau hasilnya ada di lebih dari satu batch
 function pickBatch(cnt, title, go) {
