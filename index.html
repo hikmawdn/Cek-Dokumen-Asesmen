@@ -467,7 +467,7 @@ dialog .mb>.mact:last-child{position:sticky;bottom:0;z-index:3;background:var(--
 .foot{max-width:1240px;margin:8px auto 0;padding:18px clamp(16px,4vw,40px) 28px;border-top:1px solid var(--line);color:var(--mute);font-size:13px;line-height:1.6;text-align:center}
 .foot b{color:var(--ink);font-weight:600}
 </style>
-<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Versi 20261222.1508</span></footer>
+<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Versi 20261222.1616</span></footer>
 <script>document.getElementById('fYear').textContent = new Date().getFullYear();</script>
 
 <dialog id="mUp"><div class="mb">
@@ -2760,7 +2760,15 @@ function sha256(str) {
 }
 const pwHash = (u, pw) => sha256('cekdok|' + String(u).trim().toLowerCase() + '|' + pw);
 const SID = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
-let chTyAt = 0, chTyOff = false, chBaca = 0;   // chat: sedang mengetik, sudah dibaca sampai
+let chTyAt = 0, chTyOff = false, chBaca = 0;
+// datang dari reminder.html (?ke=reminder): setelah masuk sebagai admin, kembali ke halaman Reminder
+const KE = new URLSearchParams(location.search).get('ke') === 'reminder' ? 'reminder' : '';
+const KE_MSG = KE ? (String(new URLSearchParams(location.search).get('pesan') || '').slice(0, 160) || 'Masuk dengan akun admin untuk membuka halaman Reminder.') : '';
+function keLanjut() {
+  if (!KE || !myUser || pwForced) return;
+  if (myRole === 'admin') { location.replace('reminder.html'); return; }
+  history.replaceState(null, '', location.pathname); toast('Halaman Reminder khusus admin.');
+}   // chat: sedang mengetik, sudah dibaca sampai
 let useJsonp = false, noCors = false, jpN = 0;
 function jsonp(u) {
   return new Promise((res, rej) => {
@@ -2830,6 +2838,7 @@ const SheetDB = (() => {
     const j = await call('GET', first ? 0 : Math.max(0, since - 30000));
     since = j.now;
     if (j.aktif) SheetDB.onPresence?.(j.aktif);
+    if (KE && myUser && location.search) keLanjut();
     if (Array.isArray(j.chat)) { chatSince = Math.max(0, j.now - 30000); SheetDB.onChat?.(j.chat, j); }
     const ch = applyRemote(j.docs);
     if (first || ch.length) emit(ch, first);
@@ -2943,7 +2952,7 @@ const pwBad = (u, pw) => pw.length < 8 ? 'Password minimal 8 karakter.' : pw.toL
 function shSet(mode, msg) {
   shMode = mode;
   $('shT').textContent = mode === 'setup' ? 'Buat akun pertama' : 'Cek dokumen asesmen';
-  $('shIntro').textContent = msg || (mode === 'setup' ? 'Belum ada akun di database ini. Buat akun pertama dengan kode akses tim; setelah itu, akun untuk rekan lain dibuat lewat ⋯ → Data master → Pengguna.' : '');
+  $('shIntro').textContent = msg || (mode === 'setup' ? 'Belum ada akun di database ini. Buat akun pertama dengan kode akses tim; setelah itu, akun untuk rekan lain dibuat lewat ⋯ → Data master → Pengguna.' : KE_MSG);
   $('shIntro').hidden = !$('shIntro').textContent; $('shLupa').hidden = mode === 'setup';
   $('shSetup').hidden = mode !== 'setup';
   $('shPw').autocomplete = mode === 'setup' ? 'new-password' : 'current-password';
@@ -3047,7 +3056,7 @@ $('shOk').addEventListener('click', async () => {
   try { if (!window.SHEETS_URL) localStorage.setItem(CFG_KEY, JSON.stringify({ url })); } catch (e) {}
   sesiSimpan(j); $('shPw').value = ''; $('shKode').value = '';
   $('mSheet').close(); whoLine();
-  if (j.ganti) pwOpen(true);
+  if (j.ganti) pwOpen(true); else keLanjut();
   if (live && oldUrl && oldUrl !== url) { location.reload(); return; }
   if (!live) connect(); else { SheetDB.ping().catch(() => {}); SheetDB.flush(); SheetDB.onState(); }
 });
@@ -3076,7 +3085,7 @@ $('pwOk').addEventListener('click', async () => {
   let j; try { j = await SheetDB.act({ act: 'gantiPw', token: sheetCfg.kode, ph: pwHash(myUser, baru), lama: pwForced ? undefined : pwHash(myUser, lama) }); } catch (e) { j = { ok: false, error: 'net' }; }
   $('pwOk').disabled = false;
   if (!j.ok) return err(j.error === 'net' ? 'Database tidak bisa dihubungi. Coba lagi.' : j.error === 'kode' ? 'Sesi berakhir. Muat ulang halaman lalu masuk lagi.' : PW_ERR[j.error] || 'Gagal: ' + j.error);
-  pwForced = false; $('mPw').close(); toast('Password baru disimpan. Sesi di perangkat lain otomatis keluar.');
+  pwForced = false; $('mPw').close(); toast('Password baru disimpan. Sesi di perangkat lain otomatis keluar.'); keLanjut();
 });
 $('pwBaru').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); $('pwOk').click(); } });
 async function keluar() {

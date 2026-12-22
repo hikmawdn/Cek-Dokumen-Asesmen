@@ -113,9 +113,6 @@ label.cek{display:flex;gap:10px;align-items:center;min-height:44px}.cek input{wi
 <form id="fT"><div id="tList"></div>
 <div class="row"><button class="go">Simpan redaksi</button><button type="button" data-tutup>Batal</button><button type="button" id="bBaku" class="txt">Isi ulang redaksi awal</button></div></form>
 </dialog>
-<dialog id="dM" aria-labelledby="hM"><h2 id="hM">Masuk</h2><p class="mut" style="margin-top:6px">Pakai akun Cek dokumen asesmen.</p>
-<form id="fM"><label>Username<input id="mU" autocomplete="username" autocapitalize="none" spellcheck="false"></label><label>Password<input id="mPw" type="password" autocomplete="current-password"></label>
-<p id="mErr" class="red" role="alert" hidden></p><div class="row"><button class="go" id="mOk">Masuk</button><a class="btn" href="index.html">Buka Cek dokumen asesmen</a></div></form></dialog>
 <div id="toast" role="status" hidden><span></span><button type="button" hidden>Urungkan</button></div>
 
 <style>
@@ -139,8 +136,8 @@ dialog{border:0;border-radius:16px}#toast{border-radius:12px}
 #stat{color:#c9d6ee}#stat.ok{color:#8fe3b4}#stat.busy{color:#ffd27a}#stat.bad{color:#ffb0a8}
 #akun{position:relative}#akun summary{list-style:none;cursor:pointer}#akun summary::-webkit-details-marker{display:none}#akun>div{position:absolute;right:0;top:42px;z-index:5;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:10px;width:220px}#akun button{color:var(--ink);border-color:var(--line)}
 :focus-visible{outline-color:var(--btx)}header :focus-visible{outline-color:#fff}
-#dM{width:min(420px,calc(100vw - 32px))}#dM::backdrop{background:#0d1b3d}
 body:not(.admin) #bNew,body:not(.admin) #bRed,body:not(.admin) main,.admin #khususAdmin{display:none!important}
+.pergi main,.pergi header .row,.pergi #navw{visibility:hidden}
 </style>
 <script>
 {
@@ -229,22 +226,14 @@ function kirim(o,p,d){
 function simpan(e){const{id,...d}=e;evs=[...evs.filter(x=>x.id!=id),e];gambar();return kirim('set','reminder/'+id,d)}
 function ubah(e,d){const n={...e,...d,sent:{...e.sent,...d.sent},teks:{...e.teks,...d.teks}};evs=evs.map(x=>x.id==e.id?n:x);gambar();return kirim('update','reminder/'+e.id,d)}
 async function hapus(e){evs=evs.filter(x=>x.id!=e.id);gambar();if(await kirim('delete','reminder/'+e.id))toast('Event dihapus.',()=>simpan(e))}
-function peran(){document.body.classList.toggle('admin',ses.r=='admin');$('khususAdmin').hidden=!ses.t||ses.r=='admin';
+function peran(){document.body.classList.toggle('admin',ses.r=='admin');$('khususAdmin').hidden=!ses.t||ses.r=='admin';if(ses.t&&ses.r&&ses.r!='admin'){document.body.classList.add('pergi');location.replace('index.html');return}
   $('ava').textContent=(ses.n||'?').trim()[0]?.toUpperCase()||'?';$('siapa').textContent=(ses.n||'')+' · '+({admin:'Admin',pemeriksa:'Pemeriksa',tamu:'Tamu'}[ses.r]||'')}
-function masuk(m){$('mErr').textContent=m||'';$('mErr').hidden=!m;stat('Belum masuk');if(!siap)$('ringkas').textContent='Masuk dengan akun Cek dokumen asesmen.';if(!$('dM').open){document.querySelectorAll('dialog[open]').forEach(d=>d.close());$('mPw').value='';$('dM').showModal()}}
-const sha=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(v=>v.toString(16).padStart(2,'0')).join('');
-$('dM').addEventListener('cancel',v=>v.preventDefault());
-$('fM').onsubmit=async v=>{v.preventDefault();const u=$('mU').value.trim().toLowerCase(),pw=$('mPw').value,err=m=>{$('mErr').textContent=m;$('mErr').hidden=false};
-  if(!u||!pw)return err('Isi username dan password.');
-  $('mOk').disabled=true;let j;
-  try{j=await(await fetch(URL_DB,{method:'POST',headers:HDR,body:JSON.stringify({act:'login',u,ph:await sha('cekdok|'+u+'|'+pw)})})).json()}catch{j={error:'net'}}
-  $('mOk').disabled=false;$('mPw').value='';
-  if(!j.ok)return err({salah:'Username atau password salah.'+(j.sisa&&j.sisa<=2?' Tersisa '+j.sisa+' percobaan sebelum akun dikunci sementara.':''),nonaktif:'Akun ini sudah dinonaktifkan. Hubungi admin.',habis:'Masa berlaku akun ini sudah habis. Hubungi admin.',kunci:'Terlalu banyak percobaan salah. Akun dikunci '+(j.menit||15)+' menit.',net:'Tidak bisa masuk dari sini. Masuk lewat Cek dokumen asesmen, lalu buka tab Reminder.'}[j.error]||'Gagal masuk. Coba lagi.');
-  if(j.ganti)return err('Akun ini masih memakai password sementara. Buat password baru dulu di Cek dokumen asesmen.');
-  ses={t:j.token,u:j.u,n:j.nama,r:j.peran||'pemeriksa'};since=0;docs.clear();try{sessionStorage.setItem(KUNCI,JSON.stringify(ses))}catch{}
-  peran();$('dM').close();stat('Memuat…','busy');muat()};
-$('bKeluar').onclick=async()=>{const t=ses.t;$('akun').open=false;ses={};since=0;docs.clear();evs=[];siap=false;['kerja','semua','kosong'].forEach(i=>$(i).hidden=true);try{sessionStorage.removeItem(KUNCI)}catch{}peran();masuk();
-  try{await fetch(URL_DB,{method:'POST',headers:HDR,body:JSON.stringify({act:'logout',token:t})})}catch{}};
+// login hanya di index.html: tanpa sesi (atau sesi habis) pindah ke layar masuk index.html, lalu otomatis kembali ke sini
+function masuk(m){document.body.classList.add('pergi');stat('Mengalihkan ke halaman masuk…');try{sessionStorage.removeItem(KUNCI)}catch{}ses={};
+  location.replace('index.html?ke=reminder'+(m?'&pesan='+encodeURIComponent(m):''))}
+$('bKeluar').onclick=async()=>{const t=ses.t;$('akun').open=false;document.body.classList.add('pergi');stat('Keluar…');
+  try{await fetch(URL_DB,{method:'POST',headers:HDR,keepalive:true,body:JSON.stringify({act:'logout',token:t})})}catch{}
+  try{sessionStorage.removeItem(KUNCI)}catch{}location.replace('index.html')};
 const antrean=()=>evs.filter(e=>e.tgl>=kini()).flatMap(tahap).filter(x=>!x.ok).sort((a,b)=>a.tgl.localeCompare(b.tgl));
 function gambar(){
   if(!siap)return;
@@ -301,8 +290,8 @@ $('fT').onsubmit=async v=>{v.preventDefault();const items={};BAKU.forEach(t=>ite
   if(await kirim('set','config/reminder',{items}))toast('Redaksi disimpan.')};
 
 $('thn').textContent=new Date().getFullYear();peran();muat();
-setInterval(()=>{if(document.visibilityState=='visible'&&ses.t&&!$('dM').open)muat()},20000);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible'&&ses.t&&!$('dM').open)muat()});
+setInterval(()=>{if(document.visibilityState=='visible'&&ses.t&&!document.body.classList.contains('pergi'))muat()},20000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible'&&ses.t&&!document.body.classList.contains('pergi'))muat()});
 addEventListener('beforeunload',v=>{if(tunggu){v.preventDefault();v.returnValue=''}});
 let hr=kini();setInterval(()=>{if(hr!=kini()){hr=kini();gambar()}},60000);
 }
