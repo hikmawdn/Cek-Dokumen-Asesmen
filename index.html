@@ -201,7 +201,29 @@ body.r-pemeriksa #bDelBatch,body.r-pemeriksa #dDel,body.home.r-pemeriksa #bSet,b
 body.r-pemeriksa .dcfg.cfgsk summary{pointer-events:none}body.r-pemeriksa .dcfg.cfgsk summary>span:last-child{display:none}
 .matool{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.matool .sp{flex:1}
 #maQ{min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:inherit;min-width:200px;flex:1;max-width:320px;background:var(--bg);color:var(--ink)}
-#maF{min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 8px;font:inherit;background:var(--bg);color:var(--ink)}
+#maF{min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 8px;font:inherit;background:var(--bg);color:var(--ink);max-width:300px}
+#maQ{flex:1;min-width:0}
+.mast{display:flex;gap:18px;margin:8px 0 10px;font-size:14px}
+.mast button{background:none;border:0;padding:2px 0;color:var(--mute);cursor:pointer;font:inherit}
+.mast button[data-f=w]{color:var(--warn)}
+.mast button.on{color:var(--ink);font-weight:700;box-shadow:inset 0 -2px 0 var(--blue,#0b2f6b)}
+.masplit{display:grid;grid-template-columns:minmax(220px,38%) 1fr;border:1px solid var(--line);border-radius:12px;height:min(56vh,520px);overflow:hidden}
+#malist{overflow:auto;border-right:1px solid var(--line)}
+.mali{display:flex;align-items:center;gap:8px;width:100%;padding:9px 14px;border:0;background:none;text-align:left;font:inherit;font-size:14.5px;cursor:pointer;color:inherit}
+.mali:hover{background:var(--card)}.mali.on{background:light-dark(#eaf0fb,#1b2638);box-shadow:inset 3px 0 0 var(--blue,#0b2f6b)}
+.mali .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mali .dt{width:8px;height:8px;border-radius:50%;background:#e0a23a;flex:none}
+.mali.off .n{color:var(--mute)}.mali .gt{display:none;color:var(--mute)}
+.maemp{padding:14px;color:var(--mute);font-size:14px}
+#madet{padding:16px 20px;overflow:auto}
+.mdh{display:flex;align-items:center;gap:10px}.mdh b{font-size:17px}.mdh .sp{flex:1}
+#madet dl{display:grid;grid-template-columns:72px 1fr;gap:10px 12px;margin:14px 0 0;font-size:14.5px}
+#madet dt{color:var(--mute)}#madet dd{margin:0}#madet .miss{color:var(--warn)}
+.mchip{display:inline-block;background:light-dark(#eef2f9,#1b2638);color:light-dark(#0b2f6b,#bcd0f5);border-radius:12px;padding:1px 9px;font-size:13px;margin:0 4px 4px 0}
+.mdu{color:var(--mute);font-size:13px;margin-top:14px}
+.mdback{display:none}#madet .mdback{background:none;border:0;padding:0;min-height:0;height:auto;color:var(--blue,#0b2f6b);font-weight:700;font-size:15px;margin-bottom:6px}
+@media(max-width:600px){.matool #maF{order:3;flex:1 1 100%;max-width:none}.mast{gap:14px}.masplit{grid-template-columns:1fr;height:auto;max-height:none}#malist{border-right:0}#madet{display:none;padding:14px}
+.masplit.dopen #malist{display:none}.masplit.dopen #madet{display:block}.mdback{display:inline-flex}.mali{padding:11px 14px}.mali .gt{display:inline}.mali.on{background:none;box-shadow:none}}
 .matab td{vertical-align:top}.matab tr.off td{color:var(--mute)}.matab .nm b{display:block}.matab small{color:var(--mute);font-size:12.5px}
 .matab .skl{font-size:13px;max-width:280px}.matab .bsn{display:block;color:var(--mute);font-size:12.5px}@media(max-width:600px){.matab .bsn{display:inline}}.matab .miss{color:#8a4b00;font-size:13px}
 .mesk{margin:12px 0}#meSk{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:4px 14px;margin-top:6px;max-height:240px;overflow:auto}
@@ -444,7 +466,7 @@ dialog .mb>.mact:last-child{position:sticky;bottom:0;z-index:3;background:var(--
 .foot{max-width:1240px;margin:8px auto 0;padding:18px clamp(16px,4vw,40px) 28px;border-top:1px solid var(--line);color:var(--mute);font-size:13px;line-height:1.6;text-align:center}
 .foot b{color:var(--ink);font-weight:600}
 </style>
-<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Versi 20261221.0946</span></footer>
+<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Versi 20261222.1010</span></footer>
 <script>document.getElementById('fYear').textContent = new Date().getFullYear();</script>
 
 <dialog id="mUp"><div class="mb">
@@ -585,15 +607,14 @@ dialog .mb>.mact:last-child{position:sticky;bottom:0;z-index:3;background:var(--
   <h3>Data master</h3>
   <div class="seg" id="maNav" role="tablist" style="margin:4px 0 10px"><button type="button" data-mtab="as" class="on">Asesor</button><button type="button" data-mtab="sk">Skema &amp; MAPA</button></div>
   <section data-mtab="as">
-    <p style="margin-top:0">Nama, NIP, MET, dan skema setiap asesor. Berlaku di semua batch; MET dicetak di FR.VA. Nama asesor dari batch yang sudah diupload otomatis masuk ke sini.</p>
     <div class="matool"><input id="maQ" type="search" placeholder="Cari asesor" aria-label="Cari asesor" autocomplete="off">
-      <select id="maF" aria-label="Saring asesor"><option value="">Semua</option><option value="nonip">Belum ada NIP</option><option value="nomet">Belum ada MET</option><option value="nosk">Belum ada skema</option><option value="off">Nonaktif</option></select>
-      <span class="sp"></span><button type="button" class="btn" id="maNew">+ Tambah asesor</button>
-      <div class="menu"><button type="button" class="btn" data-menu="popMa" aria-haspopup="true" aria-expanded="false">Excel ▾</button>
-        <div class="pop" id="popMa" hidden><button id="maXl">Unduh data asesor (Excel)</button><button id="maUp">Upload data asesor (Excel)</button></div></div>
+      <select id="maF" aria-label="Saring skema"></select>
+      <div class="menu"><button type="button" class="btn" data-menu="popMa" aria-haspopup="true" aria-expanded="false" aria-label="Menu asesor">⋯</button>
+        <div class="pop" id="popMa" hidden><button id="maNew">+ Tambah asesor</button><button id="maXl">Unduh data asesor (Excel)</button><button id="maUp">Upload data asesor (Excel)</button></div></div>
       <input type="file" id="maFile" accept=".xlsx,.xls,.csv" hidden></div>
-    <p id="maInfo" style="font-size:14px;color:var(--mute);margin:8px 0"></p>
-    <div class="scroll"><table class="ftab matab"><thead><tr><th>Nama asesor</th><th>NIP</th><th>MET</th><th>Skema</th><th class="num">Asesi</th><th></th></tr></thead><tbody id="matb"></tbody></table></div>
+    <div class="mast" id="maSt"><button type="button" data-f="" class="on">Semua</button><button type="button" data-f="w">Belum lengkap</button><button type="button" data-f="o">Nonaktif</button></div>
+    <p id="maInfo" hidden></p>
+    <div class="masplit" id="maSplit"><div id="malist"></div><div id="madet"></div></div>
   </section>
   <section data-mtab="sk" hidden id="maSk"></section>
   <div class="mact"><span class="sp"></span><button type="button" class="btn" data-close>Tutup</button></div>
@@ -2409,19 +2430,37 @@ $('bBak').addEventListener('click', () => {
 /* ---------- Data master (asesor & skema) ---------- */
 let maEdit = null;
 const maUse = () => { const m = new Map(); for (const a of A.values()) if (a.asesor && B.has(a.b)) { const k = UP(a.asesor); const o = m.get(k) || { n: 0, bs: new Set() }; o.n++; o.bs.add(a.b); m.set(k, o); } return m; };
+let maSel = null, maSt = '';
+function maSkOpts() {
+  const el = $('maF'), cur = el.value, seen = new Set(), o = [];
+  for (const x of [...skemas.map(k => k.nama), ...Object.values(asSk).flat()]) { const k = skNorm(x); if (!x || seen.has(k)) continue; seen.add(k); o.push(x); }
+  el.innerHTML = '<option value="">Semua skema</option>' + o.map(x => `<option value="${esc(skNorm(x))}">${esc(x)}</option>`).join('') + '<option value="-">Belum dibatasi skema</option>';
+  el.value = [...el.options].some(x => x.value === cur) ? cur : '';
+}
+const maBad = n => !asOff[n] && (!asNip[n] || !asMet[n]);
 function maDraw() {
-  const q = UP($('maQ').value), f = $('maF').value, use = maUse(), all = [...maNames()].sort((x, y) => x.localeCompare(y, 'id'));
-  const xs = all.filter(n => (!q || n.includes(q) || (asNip[n] || '').includes(q) || UP(asMet[n] || '').includes(q))
-    && (f === 'nonip' ? !asNip[n] : f === 'nomet' ? !asMet[n] : f === 'nosk' ? !(asSk[n] || []).length : f === 'off' ? asOff[n] : true));
-  const noMet = all.filter(n => !asOff[n] && !asMet[n]).length;
-  $('maInfo').textContent = `${all.length} asesor (${all.filter(n => asOff[n]).length} nonaktif). ${noMet ? noMet + ' asesor aktif belum ada MET.' : 'Semua asesor aktif sudah ada MET.'}`;
-  $('matb').innerHTML = xs.length ? xs.map(n => { const u = use.get(n), sk = asSk[n] || [];
-    return `<tr data-ma="${esc(n)}"${asOff[n] ? ' class="off"' : ''}><td class="nm"><b>${esc(n)}</b>${asOff[n] ? '<small>Nonaktif</small>' : ''}</td>
-      <td data-l="NIP">${asNip[n] ? esc(asNip[n]) : '<span class="miss">Belum ada</span>'}</td><td data-l="MET">${asMet[n] ? esc(asMet[n]) : '<span class="miss">Belum ada</span>'}</td>
-      <td class="skl" data-l="Skema">${sk.length ? esc(sk.join('; ')) : '<span style="color:var(--mute)">Semua skema</span>'}</td>
-      <td class="num" data-l="Asesi">${u ? u.n : 0}${u ? `<small class="bsn"> · ${u.bs.size} batch</small>` : ''}</td>
-      <td>${isAdmin() ? `<button type="button" class="lnk" data-maed="${esc(n)}"${MOVED ? ' disabled' : ''}>Ubah</button>` : ''}</td></tr>`; }).join('')
-    : '<tr><td colspan="6" style="color:var(--mute)">Tidak ada asesor yang cocok.</td></tr>';
+  maSkOpts();
+  const q = UP($('maQ').value), fk = $('maF').value, all = [...maNames()].sort((x, y) => x.localeCompare(y, 'id'));
+  const base = all.filter(n => fk === '-' ? !(asSk[n] || []).length : !fk || (asSk[n] || []).some(x => skNorm(x) === fk));
+  const cnt = { '': base.length, w: base.filter(maBad).length, o: base.filter(n => asOff[n]).length };
+  $('maSt').querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.f === maSt); b.textContent = { '': 'Semua', w: 'Belum lengkap', o: 'Nonaktif' }[b.dataset.f] + ' ' + cnt[b.dataset.f]; });
+  const xs = base.filter(n => (!q || n.includes(q) || (asNip[n] || '').includes(q) || UP(asMet[n] || '').includes(q)) && (maSt === 'w' ? maBad(n) : maSt === 'o' ? asOff[n] : true));
+  const mob = matchMedia('(max-width:600px)').matches;
+  if (!xs.includes(maSel) && !mob) maSel = xs[0] || null;
+  $('maNew').hidden = $('maUp').hidden = !isAdmin();
+  $('malist').innerHTML = xs.length ? xs.map(n => `<button type="button" class="mali${asOff[n] ? ' off' : ''}${n === maSel ? ' on' : ''}" data-ma="${esc(n)}"><span class="n">${esc(n)}</span>${maBad(n) ? '<span class="dt" title="Data belum lengkap" aria-label="Data belum lengkap"></span>' : ''}<span class="gt">›</span></button>`).join('')
+    : '<p class="maemp">Tidak ada asesor yang cocok.</p>';
+  maDet();
+}
+function maDet() {
+  const n = maSel, d = $('madet');
+  if (!n || !maNames().has(n)) { d.innerHTML = '<p class="maemp">Pilih asesor di sebelah kiri.</p>'; $('maSplit').classList.remove('dopen'); return; }
+  const u = maUse().get(n), sk = asSk[n] || [], miss = '<span class="miss">Belum diisi</span>';
+  d.innerHTML = `<div class="mdh"><button type="button" class="btn mdback" id="mdBack">‹ Kembali</button></div>
+    <div class="mdh" style="margin-top:4px"><b>${esc(n)}</b><span class="sp"></span>${isAdmin() && !MOVED ? `<button type="button" class="btn" data-maed="${esc(n)}">Ubah</button>` : ''}</div>
+    <dl><dt>NIP</dt><dd>${asNip[n] ? esc(asNip[n]) : miss}</dd><dt>MET</dt><dd>${asMet[n] ? esc(asMet[n]) : miss}</dd>
+    <dt>Skema</dt><dd>${sk.length ? sk.map(x => `<span class="mchip">${esc(x)}</span>`).join('') : 'Semua skema'}</dd><dt>Status</dt><dd>${asOff[n] ? 'Nonaktif' : 'Aktif'}</dd></dl>
+    <p class="mdu">${u ? `Dipakai oleh ${u.n} asesi di ${u.bs.size} batch.` : 'Belum dipakai di batch mana pun.'}</p>`;
 }
 function maOpen(n) {
   maEdit = n || null; const N = n || '';
@@ -2434,7 +2473,7 @@ function maOpen(n) {
   $('meDel').hidden = !n || !!u;
   $('mMaEd').showModal(); setTimeout(() => $(n ? 'meNip' : 'meNama').focus(), 0);
 }
-$('bMaster').addEventListener('click', () => { closeMenus?.(); skDraft = skemas.map(x => ({ ...x, _o: x.nama })); drawSk(); drawMp(); maDraw(); maTab('as');
+$('bMaster').addEventListener('click', () => { closeMenus?.(); skDraft = skemas.map(x => ({ ...x, _o: x.nama })); drawSk(); drawMp(); $('maSplit').classList.remove('dopen'); maDraw(); maTab('as');
   const ro = !isAdmin(); $('mMaster').classList.toggle('mro', ro); $('maSk').querySelectorAll('input, button, select').forEach(el => { el.disabled = ro || MOVED; });
   $('mMaster').showModal(); });
 function maTab(k) { $('maNav').querySelectorAll('[data-mtab]').forEach(b => b.classList.toggle('on', b.dataset.mtab === k)); $('mMaster').querySelectorAll('section[data-mtab]').forEach(x => x.hidden = x.dataset.mtab !== k); }
@@ -2442,8 +2481,10 @@ $('maNav').addEventListener('click', e => { const b = e.target.closest('[data-mt
 // pindahkan bagian Skema & MAPA dari Pengaturan ke Data master
 $('maSk').append(...[...document.querySelector('#mSet section[data-ssec="s"]').childNodes]); document.querySelector('#mSet section[data-ssec="s"]').remove();
 $('maQ').addEventListener('input', maDraw); $('maF').addEventListener('change', maDraw);
-$('matb').addEventListener('click', e => { const b = e.target.closest('[data-maed]'); if (b) maOpen(b.dataset.maed); });
-$('matb').addEventListener('dblclick', e => { const r = e.target.closest('[data-ma]'); if (r && !MOVED && isAdmin()) maOpen(r.dataset.ma); });
+$('maSt').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) { maSt = b.dataset.f; maDraw(); } });
+$('malist').addEventListener('click', e => { const b = e.target.closest('[data-ma]'); if (!b) return; maSel = b.dataset.ma; $('malist').querySelectorAll('.mali').forEach(x => x.classList.toggle('on', x === b)); maDet(); $('maSplit').classList.add('dopen'); $('madet').scrollTop = 0; });
+$('madet').addEventListener('click', e => { if (e.target.closest('#mdBack')) { $('maSplit').classList.remove('dopen'); return; } const b = e.target.closest('[data-maed]'); if (b) maOpen(b.dataset.maed); });
+$('malist').addEventListener('dblclick', e => { const r = e.target.closest('[data-ma]'); if (r && !MOVED && isAdmin()) maOpen(r.dataset.ma); });
 $('maNew').addEventListener('click', () => { if (!MOVED && isAdmin()) maOpen(null); });
 $('meOk').addEventListener('click', async () => {
   const err = m => { $('meErr').textContent = m; $('meErr').hidden = false; };
@@ -2462,7 +2503,7 @@ $('meOk').addEventListener('click', async () => {
   if (nip) asNip[nm] = nip; if (met) asMet[nm] = met; if (sk.length) asSk[nm] = sk; if (!on) asOff[nm] = true;
   maAdd(nm); asNipSave();
   if (ren.length) { const now = Date.now(); for (const a of ren) { A.set(a.id, { ...a, asesor: nm, up: now }); queue('asesi/' + a.id, () => db.doc('asesi/' + a.id).update({ asesor: nm, up: now })); } }
-  $('mMaEd').close(); maDraw(); drawSk(); detKey = ''; render(); if (homeV) renderSum();
+  maSel = nm; $('mMaEd').close(); maDraw(); drawSk(); detKey = ''; render(); if (homeV) renderSum();
   toast(old ? `Data asesor ${nm} disimpan.` : `Asesor ${nm} ditambahkan.`);
 });
 $('meDel').addEventListener('click', async () => {
@@ -2470,7 +2511,7 @@ $('meDel').addEventListener('click', async () => {
   if (!await ask('Hapus asesor?', `"${n}" dihapus dari Data master beserta NIP, MET, dan skemanya.`, 'Hapus')) return;
   asNip = { ...asNip }; asMet = { ...asMet }; asSk = { ...asSk }; asOff = { ...asOff };
   delete asNip[n]; delete asMet[n]; delete asSk[n]; delete asOff[n]; asList = asList.filter(x => x !== n); asNipSave();
-  $('mMaEd').close(); maDraw(); toast(`Asesor ${n} dihapus.`);
+  maSel = null; $('mMaEd').close(); maDraw(); toast(`Asesor ${n} dihapus.`);
 });
 $('maXl').addEventListener('click', () => {
   if (!window.XLSX) { toast('Pembuat Excel belum termuat.'); return; }
@@ -2867,7 +2908,7 @@ dl = {
 };
 // dialog masuk: username + password (akun per orang); akun pertama dibuat dengan kode tim
 document.body.insertAdjacentHTML('beforeend', `<dialog id="mSheet" aria-labelledby="shT"><div class="mb">
-  <div class="shIco" aria-hidden="true"><svg id="shIcoS" viewBox="0 0 24 24" width="26" height="26"><rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="16" r="1.4" fill="currentColor"/></svg></div>
+  <div class="shIco" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" fill="#fff" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M14 3v5h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.5 12.5h7M8.5 16h4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
   <h3 id="shT">Selamat datang</h3>
   <p class="shSub">Cek dokumen asesmen</p>
   <p id="shIntro" class="shMsg"></p>
@@ -2897,7 +2938,7 @@ const PW_ERR = { salah: 'Username atau password salah.', nonaktif: 'Akun ini sud
 const pwBad = (u, pw) => pw.length < 8 ? 'Password minimal 8 karakter.' : pw.toLowerCase() === String(u).toLowerCase() ? 'Password tidak boleh sama dengan username.' : /^(.)\1+$/.test(pw) || /^(12345678|password|qwerty)/i.test(pw) ? 'Password terlalu mudah ditebak.' : '';
 function shSet(mode, msg) {
   shMode = mode;
-  $('shT').textContent = mode === 'setup' ? 'Buat akun pertama' : 'Selamat datang';
+  $('shT').textContent = mode === 'setup' ? 'Buat akun pertama' : 'Cek dokumen asesmen';
   $('shIntro').textContent = msg || (mode === 'setup' ? 'Belum ada akun di database ini. Buat akun pertama dengan kode akses tim; setelah itu, akun untuk rekan lain dibuat lewat ⋯ → Data master → Pengguna.' : '');
   $('shIntro').hidden = !$('shIntro').textContent; $('shLupa').hidden = mode === 'setup';
   $('shSetup').hidden = mode !== 'setup';
@@ -2921,8 +2962,31 @@ const EYE_X = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true
 function pwEyes() { document.querySelectorAll('[data-eye]').forEach(b => { const on = $(b.dataset.eye).type === 'text'; b.innerHTML = on ? EYE_X : EYE; b.setAttribute('aria-label', on ? 'Sembunyikan password' : 'Tampilkan password'); b.title = b.getAttribute('aria-label'); b.setAttribute('aria-pressed', on); }); }
 document.addEventListener('click', e => { const b = e.target.closest?.('[data-eye]'); if (!b) return; const i = $(b.dataset.eye); i.type = i.type === 'password' ? 'text' : 'password'; pwEyes(); i.focus(); });
 document.head.insertAdjacentHTML('beforeend', `<style>
-#mSheet{width:min(380px,calc(100vw - 24px));border:0;box-shadow:0 16px 48px rgba(0,0,0,.28)}
-#mSheet::backdrop{background:#0b2f6b}
+#mSheet{width:min(380px,calc(100vw - 32px));color-scheme:dark;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.38);border-radius:22px;box-shadow:0 24px 60px rgba(2,10,30,.35);-webkit-backdrop-filter:blur(22px) saturate(1.2);backdrop-filter:blur(22px) saturate(1.2)}
+#mSheet::backdrop{background:transparent}
+#mSheet h3{color:#fff;text-align:left!important;font-size:24px!important;margin:0 0 16px!important}
+#mSheet label{color:#fff}
+#mSheet .shIco,#mSheet .shSub{display:none!important}
+#mSheet #shLupa{color:#dbe5f7!important}
+#mSheet .shFoot{color:#b9c8e4!important}
+#mSheet .shMsg{background:rgba(245,185,66,.16);color:#fbdc9b}
+#mSheet #shErr{color:#ffb4ab!important}
+#mSheet input:not([type=checkbox]){background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.42);border-radius:12px;color:#fff}
+#mSheet input::placeholder{color:rgba(255,255,255,.6)}
+#mSheet input:focus,#mSheet input:focus-visible{outline:none!important;box-shadow:0 0 0 2px #f5b942!important;border-color:transparent!important}
+#mSheet .pweye{color:#dbe5f7}#mSheet .pweye:hover{background:rgba(255,255,255,.12);color:#fff}
+#mSheet #shOk{border-radius:12px!important;background:#f5b942!important;border-color:#f5b942!important;color:#3a2405!important;box-shadow:none!important}#mSheet #shOk:hover{background:#f8c862!important}
+/* latar layar masuk: biru tua; bercak kuning mengikuti kursor, bercak biru bergerak pelan */
+#shBg{position:fixed;inset:0;z-index:2147483000;background:#0d1b3d;overflow:hidden;pointer-events:none}
+#shBg[hidden]{display:none}
+#shBg i{position:absolute;border-radius:50%;filter:blur(70px);will-change:transform}
+#shBgY{width:38vmax;height:38vmax;left:0;top:0;background:#f59e0b;opacity:.55}
+#shBgB{width:46vmax;height:46vmax;right:-10vmax;bottom:-12vmax;background:#1e40af;opacity:.8;animation:shDr 14s ease-in-out infinite}
+#shBgC{width:30vmax;height:30vmax;left:-10vmax;top:-8vmax;background:#1e3a8a;opacity:.5;animation:shDr 18s ease-in-out infinite reverse}
+@keyframes shDr{0%,100%{transform:translate(0,0)}50%{transform:translate(-6vmax,-5vmax)}}
+#shBg.auto #shBgY{animation:shAu 12s ease-in-out infinite}
+@keyframes shAu{0%,100%{transform:translate(5vw,40vh)}33%{transform:translate(45vw,10vh)}66%{transform:translate(25vw,60vh)}}
+@media (prefers-reduced-motion:reduce){#shBg i{animation:none!important;transition:none!important}}
 #mSheet .mb{padding:28px 26px 20px}
 #mSheet .shIco{width:52px;height:52px;border-radius:15px;background:var(--yel,#ffd84a);color:#0b2f6b;display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
 #mSheet h3{text-align:center;font-size:22px;margin:0}
@@ -2934,6 +2998,18 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 #mSheet input:focus{outline:2px solid #0b2f6b;outline-offset:1px}
 #mSheet .shFoot{text-align:center;font-size:12px;color:var(--mute);margin:16px 0 0}
 </style>`);
+// latar layar masuk; bercak kuning mengikuti mouse (di HP/tanpa mouse: bergerak sendiri)
+document.body.insertAdjacentHTML('beforeend', '<div id="shBg" aria-hidden="true" hidden><i id="shBgC"></i><i id="shBgB"></i><i id="shBgY"></i></div>');
+(function () {
+  const bg = $('shBg'), y = $('shBgY'), still = matchMedia('(prefers-reduced-motion: reduce)').matches, fine = matchMedia('(pointer: fine)').matches;
+  let tx = innerWidth * .25, ty = innerHeight * .3, x = tx, y0 = ty, raf = 0;
+  const place = () => { const r = y.offsetWidth / 2; y.style.transform = `translate(${x - r}px,${y0 - r}px)`; };
+  const step = () => { x += (tx - x) * .08; y0 += (ty - y0) * .08; place(); raf = Math.abs(tx - x) + Math.abs(ty - y0) > .5 ? requestAnimationFrame(step) : 0; };
+  if (!fine && !still) bg.classList.add('auto'); else place();
+  document.addEventListener('mousemove', e => { if (bg.hidden || still || !fine) return; tx = e.clientX; ty = e.clientY; if (!raf) raf = requestAnimationFrame(step); }, { passive: true });
+  const sync = () => { bg.hidden = !$('mSheet').open; };
+  new MutationObserver(sync).observe($('mSheet'), { attributes: true, attributeFilter: ['open'] }); sync();
+})();
 document.head.insertAdjacentHTML('beforeend', `<style>.pwrap{position:relative;display:block}.pwrap input{padding-right:48px!important;width:100%}.pweye{position:absolute;right:4px;top:50%;transform:translateY(-50%);margin-top:4px;width:40px;height:40px;border:0;background:none;color:var(--mute);cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:8px}.pweye:hover{color:var(--ink);background:var(--card)}</style>`);
 function sesiSimpan(j) {
   sheetCfg.kode = j.token; myUser = j.u; myName = j.nama; myRole = j.peran || 'pemeriksa';
