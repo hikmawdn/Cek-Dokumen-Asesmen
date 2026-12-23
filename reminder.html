@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Reminder event - Cek dokumen asesmen</title>
+<title>Reminder · MUK · LSP Bank Mandiri</title>
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <style>
@@ -22,6 +22,47 @@ input,textarea,select{font:16px/1.5 Inter,system-ui,sans-serif;width:100%;min-he
 </style>
 </head>
 <body>
+<style>
+:root{--apbh:56px;--sw:232px;--nb:#0b2f6b}
+body.navc{--sw:64px}
+#apb{position:fixed;left:0;right:0;top:0;height:var(--apbh);z-index:60;background:var(--nb);color:#fff;padding:0 16px 0 10px;display:flex;align-items:center;gap:10px;font-family:Inter,system-ui,sans-serif}
+#navTg{width:40px;height:40px;min-height:0;padding:0;border:0;border-radius:10px;background:none;color:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+#navTg:hover{background:rgba(255,255,255,.12)}
+.mlg{width:32px;height:32px;border-radius:8px;background:#ffd84a;color:var(--nb);display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:10.5px;flex:none}
+.mtt{display:flex;flex-direction:column;line-height:1.15}.mtt b{font-size:15px;font-weight:700;white-space:nowrap}.mtt small{font-size:12px;color:#c9d6ee}
+body{padding-top:var(--apbh)}
+#sNav{position:fixed;left:0;top:var(--apbh);bottom:0;width:var(--sw);z-index:55;background:var(--bg);border-right:1px solid var(--line);padding:10px 8px 12px;display:flex;flex-direction:column;gap:2px;overflow:hidden auto;transition:width .18s;font-family:Inter,system-ui,sans-serif}
+#sNav .g{font-size:12px;font-weight:600;color:var(--mut);margin:14px 10px 4px;white-space:nowrap}
+#sNav .it{display:flex;align-items:center;gap:12px;min-height:42px;padding:0 11px;border-radius:10px;color:var(--ink);font-size:15px;font-weight:600;text-decoration:none;white-space:nowrap}
+#sNav .it svg{width:20px;height:20px;flex:none}#sNav .it:hover{background:var(--soft)}
+#sNav .it.on{background:light-dark(#eef3fb,#14233b);color:light-dark(#0b2f6b,#8fb3ff)}
+#sNav .sn{margin-left:auto;font-size:11px;font-weight:600;padding:1px 7px;border-radius:8px;background:var(--soft);color:var(--mut)}
+#sNav .sp{flex:1}#sNav .ln{border-top:1px solid var(--line);margin:8px 4px 6px}
+body.navc #sNav .g{visibility:hidden;height:6px;margin:4px 0}body.navc #sNav .it span,body.navc #sNav .sn{display:none}body.navc #sNav .it{justify-content:center;padding:0}
+#sScrim{display:none}.snHead{display:none;align-items:center;gap:10px;padding:2px 6px 10px;border-bottom:1px solid var(--line);margin-bottom:6px}.snHead .mtt small{color:var(--mut)}
+#navw{display:none!important}
+#apb .r{margin-left:auto;display:flex;gap:12px;align-items:center;font-size:13px}#apb #stat{color:#8fe3b4}@media(max-width:600px){#apb #stat{display:none}}header .atas{display:none!important}
+@media(min-width:901px){body{padding-left:var(--sw);transition:padding-left .18s}}
+@media(max-width:900px){#sNav{width:272px;transform:translateX(-100%);transition:transform .2s;top:0;z-index:70;padding-top:12px}body.navo #sNav{transform:none;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+ body.navo #sScrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:65}.snHead{display:flex}.mtt small{display:none}#apb .mtt b{font-size:14px}
+ body.navc #sNav .g{visibility:visible;height:auto;margin:14px 10px 4px}body.navc #sNav .it span,body.navc #sNav .sn{display:inline}body.navc #sNav .it{justify-content:flex-start;padding:0 11px}}
+@media (prefers-reduced-motion:reduce){#sNav,body{transition:none}}
+</style>
+<div id="apb"><button type="button" id="navTg" aria-label="Tampilkan atau sembunyikan menu" aria-controls="sNav"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><span class="mlg" aria-hidden="true">MUK</span><span class="mtt"><b>Materi Uji Kompetensi</b><small>LSP Bank Mandiri</small></span></div>
+<nav id="sNav" aria-label="Menu utama"><div class="snHead"><span class="mlg" aria-hidden="true">MUK</span><span class="mtt"><b>Materi Uji Kompetensi</b><small>LSP Bank Mandiri</small></span></div>
+<a class="it" href="index.html" title="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg><span>Home</span></a>
+<div class="g">Data master</div><a class="it" href="index.html#asesor" title="Asesor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c2 .7 3.2 2.4 3.5 5.2"/></svg><span>Asesor</span></a><a class="it" href="index.html#skema" title="Skema &amp; bank soal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h4v18H6a2 2 0 0 1-2-2zM10 3h4v18h-4zM14.5 4.2l3.6-1 3.4 16.6-3.7 1z"/></svg><span>Skema &amp; bank soal</span></a>
+<div class="g">Sebelum asesmen</div><a class="it on" href="reminder.html" title="Reminder" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h2.5"/></svg><span>Reminder</span></a><a class="it" href="index.html#buat" title="Buat MUK"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11.5v6M9 14.5h6"/></svg><span>Buat MUK</span><em class="sn" style="font-style:normal">Segera</em></a>
+<div class="g">Sesudah asesmen</div><a class="it" href="index.html#daftar" title="Cek MUK"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.3 1.3L7 5M3.5 12l1.3 1.3L7 11M3.5 18l1.3 1.3L7 17"/></svg><span>Cek MUK</span></a>
+<div class="sp"></div><div class="ln"></div><a class="it" href="index.html#pengaturan" title="Pengaturan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span>Pengaturan</span></a>
+</nav><div id="sScrim"></div>
+<script>(()=>{const b=document.body,mob=()=>matchMedia('(max-width:900px)').matches,tg=document.getElementById('navTg');
+try{if(localStorage.getItem('muk-navc')==='1')b.classList.add('navc')}catch(e){}
+const sy=()=>tg.setAttribute('aria-expanded',String(mob()?b.classList.contains('navo'):!b.classList.contains('navc')));
+tg.onclick=()=>{if(mob()){b.classList.toggle('navo');sy();return}const c=b.classList.toggle('navc');try{localStorage.setItem('muk-navc',c?'1':'0')}catch(e){}sy()};
+document.getElementById('sScrim').onclick=()=>{b.classList.remove('navo');sy()};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&b.classList.contains('navo')){b.classList.remove('navo');sy()}});addEventListener('resize',sy);sy();
+const r=document.createElement('div');r.className='r';document.getElementById('apb').append(r);const mv=()=>['stat','akun'].forEach(i=>{const x=document.getElementById(i);if(x&&x.parentNode!==r)r.append(x)});let n=0;const t=setInterval(()=>{mv();if(++n>40)clearInterval(t)},250);addEventListener('DOMContentLoaded',mv)})();</script>
 <style>
 header{border-top:12px solid var(--fill)}header .band{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:end;padding-bottom:20px}
 h1{font-size:clamp(32px,5vw,48px)}
@@ -46,7 +87,7 @@ h1{font-size:clamp(32px,5vw,48px)}
 #teks{min-height:380px;resize:vertical;background:var(--soft);border:0;padding:18px;display:block}
 @media(max-width:700px){#kerja{grid-template-columns:minmax(0,1fr)}}
 </style>
-<div class="band" id="khususAdmin" hidden><h2>Khusus admin</h2><p style="margin:10px 0 16px;max-width:60ch">Halaman Reminder hanya bisa dibuka oleh akun Admin.</p><a class="btn" href="index.html">Kembali ke Cek dokumen asesmen</a></div>
+<div class="band" id="khususAdmin" hidden><h2>Khusus admin</h2><p style="margin:10px 0 16px;max-width:60ch">Halaman Reminder hanya bisa dibuka oleh akun Admin.</p><a class="btn" href="index.html">Kembali ke Home</a></div>
 <main>
 <div class="band" id="kosong" hidden>
 <h2>Belum ada event</h2>

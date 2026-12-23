@@ -467,7 +467,7 @@ dialog .mb>.mact:last-child{position:sticky;bottom:0;z-index:3;background:var(--
 .foot{max-width:1240px;margin:8px auto 0;padding:18px clamp(16px,4vw,40px) 28px;border-top:1px solid var(--line);color:var(--mute);font-size:13px;line-height:1.6;text-align:center}
 .foot b{color:var(--ink);font-weight:600}
 </style>
-<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Versi 20261222.1616</span></footer>
+<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Versi 20261223.1702</span></footer>
 <script>document.getElementById('fYear').textContent = new Date().getFullYear();</script>
 
 <dialog id="mUp"><div class="mb">
@@ -4060,6 +4060,124 @@ header.top p.eb{display:none}
   // tombol chat hanya muncul setelah masuk, untuk admin & pemeriksa
   setInterval(() => { const on = can() && ready; if ($('chFab').hidden === on) $('chFab').hidden = !on; if (!on && isOpen()) show(false); }, 800);
   setInterval(() => { if (isOpen() && document.visibilityState === 'visible') { const L = $('chList'); if (L.scrollHeight - L.scrollTop - L.clientHeight < 60 && !$('chList').querySelector('.chM.sel')) draw(); } }, 60000);   // perbarui tombol "Ubah" yang kedaluwarsa
+})();
+
+// ===== Bilah atas & menu samping: Materi Uji Kompetensi =====
+(() => {
+  document.title = 'MUK · LSP Bank Mandiri';
+  document.head.insertAdjacentHTML('beforeend', `<style>
+:root{--apbh:56px;--sw:232px}
+body.navc{--sw:64px}
+#apb{position:fixed;left:0;right:0;top:0;height:var(--apbh);z-index:60;background:var(--blue);color:#fff;padding:0 16px 0 10px;display:flex;align-items:center}
+#apb .tnav{flex:1;margin:0;border:0;min-height:0;padding:0;flex-wrap:nowrap}
+#apb #conn{margin:0;font-size:13px}
+#apb #conn.sv.ok{color:#8fe3b4}#apb #conn.sv.busy{color:#ffd27a}#apb #conn.sv.bad,#apb #conn.warn{color:#ffb0a8}
+#apb .tapp{gap:10px;min-width:0;flex:1}
+#apb .tr{flex-wrap:nowrap;gap:10px;flex:none}
+@media(max-width:600px){#apb{padding:0 10px 0 6px}#apb .tapp{gap:8px}#apb .tr{gap:6px}#apb .stk span{width:26px;height:26px}#apb .tav{width:32px;height:32px}}
+#navTg{width:40px;height:40px;border:0;border-radius:10px;background:none;color:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex:none}
+#navTg:hover{background:rgba(255,255,255,.12)}#navTg:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+#apb .hback{background:transparent;border-color:rgba(255,255,255,.35);color:#fff;width:32px;height:32px;margin:0;flex:none}#apb .hback:hover{background:rgba(255,255,255,.12);border-color:#fff}
+body.home #apb .hback{display:none}
+.mlg{width:32px;height:32px;border-radius:8px;background:var(--yel);color:var(--blue);display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:10.5px;letter-spacing:.02em;flex:none}
+.mtt{display:flex;flex-direction:column;line-height:1.15;min-width:0}.mtt b{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mtt small{font-size:12px;font-weight:500;color:#c9d6ee}
+body.shell{padding-top:var(--apbh)}
+#sNav{position:fixed;left:0;top:var(--apbh);bottom:0;width:var(--sw);z-index:55;background:var(--bg);border-right:1px solid var(--line);padding:10px 8px 12px;display:flex;flex-direction:column;gap:2px;overflow-y:auto;overflow-x:hidden;transition:width .18s}
+#sNav .g{font-size:12px;font-weight:600;color:var(--mute);margin:14px 10px 4px;white-space:nowrap}
+#sNav .it{display:flex;align-items:center;gap:12px;width:100%;min-height:42px;padding:0 11px;border:0;border-radius:10px;background:none;color:var(--ink);font:inherit;font-size:15px;font-weight:600;text-align:left;text-decoration:none;cursor:pointer;white-space:nowrap}
+#sNav .it svg{width:20px;height:20px;flex:none}
+#sNav .it:hover{background:var(--card)}#sNav .it:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+#sNav .it.on{background:var(--blue-bg);color:var(--blue-tx)}
+#sNav .bd{margin-left:auto;font-size:12px;font-weight:700;min-width:22px;height:20px;padding:0 6px;border-radius:10px;background:var(--yel);color:#3a2f12;display:inline-flex;align-items:center;justify-content:center}
+#sNav .bd:empty{display:none}
+#sNav .sn{margin-left:auto;font-size:11px;font-weight:600;padding:1px 7px;border-radius:8px;background:var(--card);color:var(--mute)}
+#sNav .sp{flex:1}#sNav .ln{border-top:1px solid var(--line);margin:8px 4px 6px}
+body.navc #sNav .g{visibility:hidden;height:6px;margin:4px 0}
+body.navc #sNav .it span,body.navc #sNav .bd,body.navc #sNav .sn{display:none}
+body.navc #sNav .it{justify-content:center;padding:0}
+body.navc #sNav .it.cek{position:relative}
+body:not(.r-admin) #sNav [data-grp=pra]{display:none}
+body.r-tamu #sNav [data-grp=dm],body.r-tamu #sNav [data-go=set],body.r-pemeriksa #sNav [data-go=set]{display:none}
+#sScrim{display:none}
+@media(min-width:901px){body.shell{padding-left:var(--sw);transition:padding-left .18s}}
+@media(max-width:900px){
+ #sNav{width:272px;transform:translateX(-100%);transition:transform .2s;box-shadow:none;top:0;z-index:70;padding-top:12px}
+ body.navo #sNav{transform:none;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+ body.navo #sScrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:65}
+ body.navc #sNav .g{visibility:visible;height:auto;margin:14px 10px 4px}
+ body.navc #sNav .it span,body.navc #sNav .sn{display:inline}body.navc #sNav .bd:not(:empty){display:inline-flex}
+ body.navc #sNav .it{justify-content:flex-start;padding:0 11px}
+ .snHead{display:flex!important}
+ .mtt small{display:none}.mtt b{font-size:14px}
+}
+.snHead{display:none;align-items:center;gap:10px;padding:2px 6px 10px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.snHead .mtt small{display:block;color:var(--mute)}.snHead .mtt b{color:var(--ink)}
+#hTabs{display:none!important}
+header.top{padding-top:18px}
+#popMore #bSet,#popMore #bMaster{display:none}
+@media (prefers-reduced-motion:reduce){#sNav,body.shell{transition:none}}
+</style>`);
+  const I = {
+    home: '<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/>',
+    as: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c2 .7 3.2 2.4 3.5 5.2"/>',
+    sk: '<path d="M4 5a2 2 0 0 1 2-2h4v18H6a2 2 0 0 1-2-2zM10 3h4v18h-4zM14.5 4.2l3.6-1 3.4 16.6-3.7 1z"/>',
+    rem: '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h2.5"/>',
+    buat: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11.5v6M9 14.5h6"/>',
+    cek: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.3 1.3L7 5M3.5 12l1.3 1.3L7 11M3.5 18l1.3 1.3L7 17"/>',
+    set: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'
+  };
+  const ic = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
+  const it = (k, t, x = '') => `<button type="button" class="it ${k}" data-go="${k}" title="${t}">${ic(k)}<span>${t}</span>${x}</button>`;
+  const brand = '<span class="mlg" aria-hidden="true">MUK</span><span class="mtt"><b>Materi Uji Kompetensi</b><small>LSP Bank Mandiri</small></span>';
+  const tn = document.querySelector('.tnav'), apb = document.createElement('div'); apb.id = 'apb'; document.body.prepend(apb); apb.append(tn);
+  const ta = tn.querySelector('.tapp'); ta.querySelectorAll(':scope>svg,.tl,.ts').forEach(x => x.remove());
+  ta.insertAdjacentHTML('afterbegin', `<button type="button" id="navTg" aria-label="Tampilkan atau sembunyikan menu" aria-controls="sNav" aria-expanded="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>`);
+  ta.insertAdjacentHTML('beforeend', brand);
+  apb.insertAdjacentHTML('afterend', `<nav id="sNav" aria-label="Menu utama">
+    <div class="snHead">${brand}</div>
+    ${it('home', 'Home')}
+    <div data-grp="dm"><div class="g">Data master</div>${it('as', 'Asesor')}${it('sk', 'Skema &amp; bank soal')}</div>
+    <div data-grp="pra"><div class="g">Sebelum asesmen</div>${it('rem', 'Reminder')}${it('buat', 'Buat MUK', '<em class="sn" style="font-style:normal">Segera</em>')}</div>
+    <div data-grp="pasca"><div class="g">Sesudah asesmen</div>${it('cek', 'Cek MUK', '<b class="bd" id="snCek"></b>')}</div>
+    <div class="sp"></div><div class="ln"></div>${it('set', 'Pengaturan')}
+  </nav><div id="sScrim"></div>`);
+  document.body.classList.add('shell');
+  const mob = () => matchMedia('(max-width:900px)').matches;
+  try { if (localStorage.getItem('muk-navc') === '1') document.body.classList.add('navc'); } catch (e) {}
+  const tgSync = () => $('navTg').setAttribute('aria-expanded', String(mob() ? document.body.classList.contains('navo') : !document.body.classList.contains('navc')));
+  const drawer = on => { document.body.classList.toggle('navo', on); tgSync(); };
+  $('navTg').addEventListener('click', () => {
+    if (mob()) { drawer(!document.body.classList.contains('navo')); return; }
+    const c = document.body.classList.toggle('navc'); try { localStorage.setItem('muk-navc', c ? '1' : '0'); } catch (e) {} tgSync();
+  });
+  $('sScrim').addEventListener('click', () => drawer(false));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('navo')) drawer(false); });
+  addEventListener('resize', tgSync); tgSync();
+  const go = k => {
+    drawer(false); closeMenus?.();
+    if (k === 'rem') { location.href = 'reminder.html'; return; }
+    if (k === 'buat') { toast('Halaman Buat MUK sedang disiapkan.'); return; }
+    if (k === 'home' || k === 'cek') { if (!homeV) goHome(); setHTab(k === 'home' ? 'sum' : 'list'); scrollTo({ top: 0 }); return; }
+    if (k === 'as' || k === 'sk') { $('bMaster').click(); maTab(k); return; }
+    if (k === 'set') { $('bSet').click(); return; }
+  };
+  $('sNav').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });
+  let dlg = '';
+  const sync = () => {
+    const bd = document.body, k = dlg || (bd.classList.contains('home') && bd.classList.contains('hsum') ? 'home' : 'cek');
+    $('sNav').querySelectorAll('[data-go]').forEach(b => { const on = b.dataset.go === k; b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
+    if (bd.classList.contains('home')) $('hT').textContent = bd.classList.contains('hsum') ? 'Home' : 'Cek MUK';
+    const n = [...B.values()].filter(b => !b.arsip).length; $('snCek').textContent = n ? String(n) : ''; $('snCek').title = n + ' batch aktif';
+  };
+  const dsync = () => { dlg = $('mMaster').open ? ($('maNav').querySelector('[data-mtab].on')?.dataset.mtab || 'as') : $('mSet').open ? 'set' : ''; sync(); };
+  new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  ['mMaster', 'mSet'].forEach(id => new MutationObserver(dsync).observe($(id), { attributes: true, attributeFilter: ['open'] }));
+  $('maNav').addEventListener('click', () => setTimeout(dsync, 0));
+  const _rb = renderBatches; renderBatches = function () { const r = _rb.apply(this, arguments); sync(); return r; };
+  sync();
+  // datang dari halaman lain (reminder.html): index.html#asesor, #skema, #pengaturan, #buat
+  const H = { '#asesor': 'as', '#skema': 'sk', '#pengaturan': 'set', '#buat': 'buat', '#home': 'home' }[location.hash];
+  if (H) { history.replaceState(null, '', location.pathname); const t = setInterval(() => { if (live && myUser) { clearInterval(t); go(H); } }, 300); setTimeout(() => clearInterval(t), 30000); }
 })();
 }
 </script>
