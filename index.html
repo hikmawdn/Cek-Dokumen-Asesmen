@@ -467,7 +467,7 @@ dialog .mb>.mact:last-child{position:sticky;bottom:0;z-index:3;background:var(--
 .foot{max-width:1240px;margin:8px auto 0;padding:18px clamp(16px,4vw,40px) 28px;border-top:1px solid var(--line);color:var(--mute);font-size:13px;line-height:1.6;text-align:center}
 .foot b{color:var(--ink);font-weight:600}
 </style>
-<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Versi 20261223.1702</span></footer>
+<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Versi 20261223.2159</span></footer>
 <script>document.getElementById('fYear').textContent = new Date().getFullYear();</script>
 
 <dialog id="mUp"><div class="mb">
@@ -2923,7 +2923,7 @@ dl = {
 document.body.insertAdjacentHTML('beforeend', `<dialog id="mSheet" aria-labelledby="shT"><div class="mb">
   <div class="shIco" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" fill="#fff" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M14 3v5h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.5 12.5h7M8.5 16h4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
   <h3 id="shT">Selamat datang</h3>
-  <p class="shSub">Cek dokumen asesmen</p>
+  <p class="shSub">LSP Bank Mandiri</p>
   <p id="shIntro" class="shMsg"></p>
   <label>Link database (Apps Script) <input id="shUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label>
   <div id="shSetup" hidden>
@@ -2951,8 +2951,8 @@ const PW_ERR = { salah: 'Username atau password salah.', nonaktif: 'Akun ini sud
 const pwBad = (u, pw) => pw.length < 8 ? 'Password minimal 8 karakter.' : pw.toLowerCase() === String(u).toLowerCase() ? 'Password tidak boleh sama dengan username.' : /^(.)\1+$/.test(pw) || /^(12345678|password|qwerty)/i.test(pw) ? 'Password terlalu mudah ditebak.' : '';
 function shSet(mode, msg) {
   shMode = mode;
-  $('shT').textContent = mode === 'setup' ? 'Buat akun pertama' : 'Cek dokumen asesmen';
-  $('shIntro').textContent = msg || (mode === 'setup' ? 'Belum ada akun di database ini. Buat akun pertama dengan kode akses tim; setelah itu, akun untuk rekan lain dibuat lewat ⋯ → Data master → Pengguna.' : KE_MSG);
+  $('shT').textContent = mode === 'setup' ? 'Buat akun pertama' : 'Materi Uji Kompetensi';
+  $('shIntro').textContent = msg || (mode === 'setup' ? 'Belum ada akun di database ini. Buat akun pertama dengan kode akses tim; setelah itu, akun untuk rekan lain dibuat lewat menu Data master → Asesor → Pengguna.' : KE_MSG);
   $('shIntro').hidden = !$('shIntro').textContent; $('shLupa').hidden = mode === 'setup';
   $('shSetup').hidden = mode !== 'setup';
   $('shPw').autocomplete = mode === 'setup' ? 'new-password' : 'current-password';
@@ -3210,6 +3210,7 @@ function keyLabel(path, k) {
     return [{ scan: 'Sudah discan', link: 'Link scan MUK', hasil: 'Hasil asesmen', no: 'Nomor', nama: 'Nama', asesor: 'Asesor', nip: 'NIP asesi', metode: 'Metode' }[k] || k, v => v === true ? 'Ya' : v === false ? 'Tidak' : v];
   }
   if (path.startsWith('batches/')) return [{ kegiatan: 'Nama kegiatan', batch: 'Nama batch', tahun: 'Tahun', skema: 'Skema', noSkema: 'Nomor skema', metode: 'Metode', arsip: 'Selesai', periode: 'Periode', tanggal: 'Tanggal', tempat: 'Tempat' }[m[0]] || (m[0] === 'd11' ? '11.D per batch' : m[0] === 'va' ? 'Isian FR.VA' : k), v => v === true ? 'Ya' : v === false ? 'Tidak' : v];
+  if (path.startsWith('bank/')) return ['Bank soal ' + (BK.get(path.slice(5))?.sk || path.slice(5))];
   return [{ 'config/forms': 'Daftar dokumen', 'config/skema': 'Daftar skema', 'config/mapa': 'Data MAPA', 'config/asesor': 'NIP & MET asesor' }[path] || path];
 }
 const bLab = id => { const b = B.get(id); return b ? bl(b) : ''; };
@@ -3230,6 +3231,7 @@ function describe(g) {
   if (bUpd.length) out.push('mengubah pengaturan batch ' + bUpd.map(x => bLab(x.p.slice(8)) || x.l).join(', '));
   if (bDel.length) out.push('menghapus batch ' + bDel.map(x => x.l).join(', '));
   if (cf.length) out.push('mengubah ' + cf.map(x => keyLabel(x.p, '')[0].toLowerCase()).join(', '));
+  const bk = d.filter(x => x.p.startsWith('bank/')); if (bk.length) out.push((bk.some(x => x.o === 'hapus') ? 'menghapus ' : 'mengubah ') + bk.map(x => keyLabel(x.p, '')[0].replace(/^Bank/, 'bank')).join(', '));
   return out.join('; ') || 'menyimpan perubahan';
 }
 const lTime = t => { const d = new Date(t); return dTime(t) + (new Date().toDateString() === d.toDateString() ? '' : ' ' + d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })); };
@@ -4097,7 +4099,7 @@ body.navc #sNav .it span,body.navc #sNav .bd,body.navc #sNav .sn{display:none}
 body.navc #sNav .it{justify-content:center;padding:0}
 body.navc #sNav .it.cek{position:relative}
 body:not(.r-admin) #sNav [data-grp=pra]{display:none}
-body.r-tamu #sNav [data-grp=dm],body.r-tamu #sNav [data-go=set],body.r-pemeriksa #sNav [data-go=set]{display:none}
+body:not(.r-admin) #sNav [data-go=sk],body.r-tamu #sNav [data-grp=dm],body.r-tamu #sNav [data-go=set],body.r-pemeriksa #sNav [data-go=set]{display:none}
 #sScrim{display:none}
 @media(min-width:901px){body.shell{padding-left:var(--sw);transition:padding-left .18s}}
 @media(max-width:900px){
@@ -4155,21 +4157,23 @@ header.top{padding-top:18px}
   addEventListener('resize', tgSync); tgSync();
   const go = k => {
     drawer(false); closeMenus?.();
+    if (k === 'sk') { bkOpen(); return; }
+    bkClose();
     if (k === 'rem') { location.href = 'reminder.html'; return; }
     if (k === 'buat') { toast('Halaman Buat MUK sedang disiapkan.'); return; }
     if (k === 'home' || k === 'cek') { if (!homeV) goHome(); setHTab(k === 'home' ? 'sum' : 'list'); scrollTo({ top: 0 }); return; }
-    if (k === 'as' || k === 'sk') { $('bMaster').click(); maTab(k); return; }
+    if (k === 'as') { $('bMaster').click(); maTab(k); return; }
     if (k === 'set') { $('bSet').click(); return; }
   };
   $('sNav').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });
   let dlg = '';
   const sync = () => {
-    const bd = document.body, k = dlg || (bd.classList.contains('home') && bd.classList.contains('hsum') ? 'home' : 'cek');
+    const bd = document.body, k = dlg || (bd.classList.contains('pgx') ? 'sk' : bd.classList.contains('home') && bd.classList.contains('hsum') ? 'home' : 'cek');
     $('sNav').querySelectorAll('[data-go]').forEach(b => { const on = b.dataset.go === k; b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
     if (bd.classList.contains('home')) $('hT').textContent = bd.classList.contains('hsum') ? 'Home' : 'Cek MUK';
     const n = [...B.values()].filter(b => !b.arsip).length; $('snCek').textContent = n ? String(n) : ''; $('snCek').title = n + ' batch aktif';
   };
-  const dsync = () => { dlg = $('mMaster').open ? ($('maNav').querySelector('[data-mtab].on')?.dataset.mtab || 'as') : $('mSet').open ? 'set' : ''; sync(); };
+  const dsync = () => { dlg = $('mMaster').open ? 'as' : $('mSet').open ? 'set' : ''; sync(); };
   new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   ['mMaster', 'mSet'].forEach(id => new MutationObserver(dsync).observe($(id), { attributes: true, attributeFilter: ['open'] }));
   $('maNav').addEventListener('click', () => setTimeout(dsync, 0));
@@ -4179,6 +4183,474 @@ header.top{padding-top:18px}
   const H = { '#asesor': 'as', '#skema': 'sk', '#pengaturan': 'set', '#buat': 'buat', '#home': 'home' }[location.hash];
   if (H) { history.replaceState(null, '', location.pathname); const t = setInterval(() => { if (live && myUser) { clearInterval(t); go(H); } }, 300); setTimeout(() => clearInterval(t), 30000); }
 })();
+
+// ===== Skema & bank soal (khusus admin) =====
+const BK = new Map();   // id dokumen bank -> isi
+const BK_DIM = ['TS', 'TMS', 'CMS', 'JRES', 'TRS'];
+const BK_JML = { pg: 20, es: 5, li: 4 };
+const BK_T = { unit: 'Unit kompetensi', pj: 'IA.04 Proyek', pg: 'IA.05 Pilihan ganda', es: 'IA.06 Esai', li: 'IA.07 Lisan' };
+let bkSel = '', bkTab = 'pg', bkQ = '', bkF = 'all', bkOpenM = false, bkImp = null, bkEd = null;
+const bkId = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80) || 'SKEMA';
+const bkNorm = s => String(s || '').toLowerCase().replace(/\s+/g, ' ').trim();
+const bkUid = () => 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const bkOn = x => x.on !== false;
+const bkEmpty = () => ({ sk: '', no: '', peny: [], val: [], jml: { ...BK_JML }, unit: [], pj: [], pg: [], es: [], li: [] });
+function bkNew(sk) { const d = bkEmpty(); d.sk = sk?.nama || ''; d.no = sk?.nomor || ''; return d; }
+// daftar skema di halaman: semua skema di Data master + bank soal yang skemanya sudah tidak ada di daftar
+function bkRows() {
+  const out = [], seen = new Set();
+  for (const s of skemas) { const id = bkId(s.nomor || s.nama); if (seen.has(id)) continue; seen.add(id); out.push({ id, sk: s, d: BK.get(id) }); }
+  for (const [id, d] of BK) if (!seen.has(id)) out.push({ id, sk: { nama: d.sk, nomor: d.no }, d, orphan: true });
+  return out;
+}
+const bkCnt = d => d ? { unit: (d.unit || []).length, pj: (d.pj || []).filter(bkOn).length, pg: (d.pg || []).filter(bkOn).length, es: (d.es || []).filter(bkOn).length, li: (d.li || []).filter(bkOn).length, pgAll: (d.pg || []).length } : null;
+
+/* ---------- pemeriksaan isi ---------- */
+function bkIssues(d) {
+  const m = new Map(), add = (t, id, l, s) => { const k = t + ':' + id; if (!m.has(k)) m.set(k, []); m.get(k).push([l, s]); };
+  const kode = new Set((d.unit || []).map(u => bkNorm(u.kode)));
+  const kel = new Set((d.unit || []).map(u => String(u.kel)));
+  const seenK = new Map();
+  (d.unit || []).forEach(u => { if (!u.kode) add('unit', u.id, 'b', 'Kode unit kosong'); if (!u.judul) add('unit', u.id, 'b', 'Judul unit kosong'); if (!u.kel) add('unit', u.id, 'w', 'Kelompok pekerjaan belum diisi');
+    const k = bkNorm(u.kode); if (k && seenK.has(k)) add('unit', u.id, 'w', 'Kode unit sama dengan baris lain'); seenK.set(k, 1); });
+  const dup = (t, list) => { const s = new Map(); list.forEach((x, i) => { const k = bkNorm(x.q); if (!k) return; if (s.has(k)) add(t, x.id, 'w', `Soal sama dengan soal ${s.get(k) + 1}`); else s.set(k, i); }); };
+  const unitW = (t, x) => { if (x.u && kode.size && !kode.has(bkNorm(x.u))) add(t, x.id, 'w', `Unit ${x.u} tidak ada di daftar unit`); };
+  (d.pg || []).forEach(x => { if (!String(x.q || '').trim()) add('pg', x.id, 'b', 'Soal kosong');
+    const n = (x.o || []).filter(v => String(v || '').trim()).length; if (n < 4) add('pg', x.id, 'b', n ? `Pilihan jawaban baru ${n}, harus 4` : 'Pilihan jawaban belum ada');
+    if (!/^[abcd]$/.test(x.k || '')) add('pg', x.id, 'b', 'Kunci jawaban belum dipilih'); else if (!String((x.o || [])['abcd'.indexOf(x.k)] || '').trim()) add('pg', x.id, 'b', `Kunci ${x.k} menunjuk pilihan yang kosong`);
+    unitW('pg', x); });
+  dup('pg', d.pg || []);
+  (d.es || []).forEach(x => { if (!String(x.q || '').trim()) add('es', x.id, 'b', 'Pertanyaan kosong'); if (!String(x.k || '').trim()) add('es', x.id, 'w', 'Kunci jawaban kosong');
+    if (x.d && !BK_DIM.includes(x.d)) add('es', x.id, 'w', `Dimensi "${x.d}" tidak dikenal`); unitW('es', x); });
+  dup('es', d.es || []);
+  (d.li || []).forEach(x => { if (!String(x.q || '').trim()) add('li', x.id, 'b', 'Pertanyaan kosong'); unitW('li', x); });
+  (d.pj || []).forEach(x => { if (![x.s, x.t, x.a, x.r].some(v => String(v || '').trim())) add('pj', x.id, 'b', 'Uraian proyek (S/T/A/R) kosong');
+    if (!x.kel) add('pj', x.id, 'w', 'Kelompok pekerjaan belum diisi'); else if (kel.size && !kel.has(String(x.kel))) add('pj', x.id, 'w', `Kelompok ${x.kel} tidak ada di daftar unit`); });
+  return m;
+}
+const bkBad = (m, t, id) => (m.get(t + ':' + id) || []).some(x => x[0] === 'b');
+// soal yang masih bermasalah tidak boleh aktif (supaya tidak ikut ke MUK)
+function bkFixOn(d) { const m = bkIssues(d); let n = 0; for (const t of ['pg', 'es', 'li', 'pj']) for (const x of d[t] || []) if (bkOn(x) && bkBad(m, t, x.id)) { x.on = false; n++; } return n; }
+
+/* ---------- simpan ---------- */
+function bkPut(id, d) {
+  d.upd = Date.now(); d.by = myName || ''; BK.set(id, d);
+  queue('bank/' + id, () => db.doc('bank/' + id).set(d));
+  bkDraw();
+}
+SheetDB.collection('bank').onSnapshot(s => {
+  for (const ch of s.docChanges()) { if (ch.type === 'removed') BK.delete(ch.doc.id); else BK.set(ch.doc.id, ch.doc.data()); }
+  if (bkOpenM && !$('mBkEd').open) bkDraw();
+});
+
+/* ---------- Excel ---------- */
+const BK_SH = {
+  Identitas: [['Isian', 'Nilai']],
+  Unit: [['Kelompok', 'Kode unit', 'Judul unit']],
+  IA04: [['Kelompok', 'Kode proyek', 'Situation', 'Task', 'Action', 'Result', 'Aktif', 'ID']],
+  IA05: [['No', 'Soal', 'a', 'b', 'c', 'd', 'Kunci', 'Unit', 'Aktif', 'ID']],
+  IA06: [['No', 'Pertanyaan', 'Dimensi', 'Kunci jawaban', 'Unit', 'Aktif', 'ID']],
+  IA07: [['No', 'Pertanyaan', 'Kunci jawaban', 'Unit', 'Aktif', 'ID']]
+};
+const BK_W = { Petunjuk: [100], Identitas: [26, 60], Unit: [10, 20, 60], IA04: [10, 12, 50, 40, 60, 40, 8, 14], IA05: [5, 55, 30, 30, 30, 30, 7, 18, 8, 14], IA06: [5, 55, 9, 70, 18, 8, 14], IA07: [5, 55, 60, 18, 8, 14] };
+const BK_HELP = [
+  ['Format isi skema & bank soal · Materi Uji Kompetensi'], [''],
+  ['Satu file untuk satu skema. Sheet Identitas wajib berisi Judul skema dan Nomor skema persis seperti di daftar skema.'],
+  ['Baris catatan di atas judul kolom boleh ada; aplikasi mencari baris judul kolom sendiri.'], [''],
+  ['Identitas  : Penyusun dan Validator ditulis "Nama | No. MET". Jumlah soal per MUK = jumlah soal yang diambil dari bank untuk setiap kegiatan.'],
+  ['Unit       : satu baris per unit kompetensi. Kelompok = nomor kelompok pekerjaan (dipakai MAPA, IA.04 dan AK.02).'],
+  ['IA04       : satu baris per proyek singkat (format STAR). Satu kelompok boleh punya beberapa proyek; satu proyek dipilih per kegiatan.'],
+  ['IA05       : pilihan ganda. Kunci diisi huruf a, b, c atau d. Unit = kode unit (boleh kosong).'],
+  ['IA06       : esai. Dimensi: TS, TMS, CMS, JRES atau TRS. Kunci jawaban: satu poin per baris; awali "- " untuk butir dan "  -- " untuk sub-butir; **teks** = tebal.'],
+  ['IA07       : pertanyaan lisan beserta kunci jawabannya.'], [''],
+  ['Kolom Aktif: isi Tidak untuk soal yang disimpan tapi tidak dipakai. Kosong = aktif.'],
+  ['Kolom ID   : diisi aplikasi saat file diunduh. Biarkan apa adanya supaya soal yang diubah tetap dikenali (riwayat pemakaian tidak hilang). Soal baru: kosongkan.']
+];
+function bkWb(d) {
+  const W = XLSX.utils.book_new(), add = (n, rows) => { const ws = XLSX.utils.aoa_to_sheet(rows); ws['!cols'] = (BK_W[n] || []).map(w => ({ wch: w })); if (n !== 'Petunjuk') ws['!freeze'] = { xSplit: 0, ySplit: 1 }; XLSX.utils.book_append_sheet(W, ws, n); };
+  const ya = x => bkOn(x) ? '' : 'Tidak', pv = l => (l || []).map(x => [x.n, x.met].filter(Boolean).join(' | '));
+  add('Petunjuk', BK_HELP);
+  const jml = { ...BK_JML, ...(d.jml || {}) };
+  const idn = [['Judul skema', d.sk || ''], ['Nomor skema', d.no || '']];
+  pv(d.peny).forEach((v, i) => idn.push(['Penyusun ' + (i + 1), v])); if (!(d.peny || []).length) idn.push(['Penyusun 1', '']);
+  pv(d.val).forEach((v, i) => idn.push(['Validator ' + (i + 1), v])); if (!(d.val || []).length) idn.push(['Validator 1', '']);
+  idn.push(['Jumlah soal pilihan ganda per MUK', jml.pg], ['Jumlah soal esai per MUK', jml.es], ['Jumlah pertanyaan lisan per MUK', jml.li]);
+  add('Identitas', BK_SH.Identitas.concat(idn));
+  add('Unit', BK_SH.Unit.concat((d.unit || []).map(u => [u.kel, u.kode, u.judul])));
+  add('IA04', BK_SH.IA04.concat((d.pj || []).map(x => [x.kel, x.kode || '', x.s || '', x.t || '', x.a || '', x.r || '', ya(x), x.id])));
+  add('IA05', BK_SH.IA05.concat((d.pg || []).map((x, i) => [i + 1, x.q, ...[0, 1, 2, 3].map(j => (x.o || [])[j] || ''), x.k || '', x.u || '', ya(x), x.id])));
+  add('IA06', BK_SH.IA06.concat((d.es || []).map((x, i) => [i + 1, x.q, x.d || '', x.k || '', x.u || '', ya(x), x.id])));
+  add('IA07', BK_SH.IA07.concat((d.li || []).map((x, i) => [i + 1, x.q, x.k || '', x.u || '', ya(x), x.id])));
+  return W;
+}
+function bkDownload(d, name) {
+  const data = XLSX.write(bkWb(d), { bookType: 'xlsx', type: 'array' });
+  dl.save({ filename: name.replace(/[^\p{L}\p{N} ._-]+/gu, ' ').replace(/\s+/g, ' ').trim() + '.xlsx', data });
+}
+// baca file Excel isi skema; nama sheet & kolom dicocokkan longgar
+function bkRead(buf) {
+  const wb = XLSX.read(buf, { type: 'array' }), sh = {}, info = [];
+  for (const n of wb.SheetNames) sh[n.toLowerCase().replace(/[^a-z0-9]/g, '')] = XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, defval: '', raw: false, blankrows: false });
+  const S = (...ks) => { for (const k of ks) if (sh[k]) return sh[k]; return null; };
+  const cell = v => String(v ?? '').replace(/\r\n?/g, '\n').replace(/[ \t]+\n/g, '\n').trim();
+  // cari baris judul kolom, kembalikan baris data sebagai objek {judul: isi}
+  const table = (rows, need) => {
+    if (!rows) return null;
+    const h = rows.findIndex(r => r.some(c => need.test(bkNorm(c))));
+    if (h < 0) return [];
+    const head = rows[h].map(c => bkNorm(c));
+    return rows.slice(h + 1).map(r => { const o = {}; head.forEach((k, i) => { if (k) o[k] = cell(r[i]); }); return o; }).filter(o => Object.values(o).some(v => v));
+  };
+  const pick = (o, ...ks) => { for (const k of ks) for (const [h, v] of Object.entries(o)) if (h === k || h.startsWith(k)) return v; return ''; };
+  const aktif = v => !/^(tidak|t|n|no|0|nonaktif|non aktif|false)$/i.test(String(v || '').trim());
+  const d = bkEmpty(); let hasJ = {};
+  const idn = table(S('identitas'), /^isian$/);
+  if (idn) for (const o of idn) {
+    const k = bkNorm(pick(o, 'isian')), v = pick(o, 'nilai');
+    if (/^judul/.test(k)) d.sk = v; else if (/^nomor/.test(k)) d.no = v;
+    else if (/^(penyusun|validator)/.test(k) && v) { const [n, met] = v.split('|').map(x => x.trim()); (/^penyusun/.test(k) ? d.peny : d.val).push({ n, met: met || '' }); }
+    else if (/pilihan ganda/.test(k) && +v >= 0 && v !== '') { d.jml.pg = +v; hasJ.pg = 1; }
+    else if (/esai|essay/.test(k) && v !== '') { d.jml.es = +v; hasJ.es = 1; }
+    else if (/lisan/.test(k) && v !== '') { d.jml.li = +v; hasJ.li = 1; }
+  } else info.push('Sheet Identitas tidak ditemukan');
+  const un = table(S('unit', 'unitkompetensi'), /^kode/);
+  if (un) d.unit = un.map(o => ({ id: bkUid(), kel: pick(o, 'kelompok', 'kel') , kode: pick(o, 'kode'), judul: pick(o, 'judul') })).map(u => ({ ...u, kel: String(u.kel).replace(/^kelompok( pekerjaan)?\s*/i, '') }));
+  const pj = table(S('ia04', 'proyek', 'ia04a'), /^situation|^kelompok/);
+  if (pj) d.pj = pj.map(o => ({ id: pick(o, 'id') || bkUid(), kel: String(pick(o, 'kelompok')).replace(/^kelompok( pekerjaan)?\s*/i, ''), kode: pick(o, 'kode'), s: pick(o, 'situation'), t: pick(o, 'task'), a: pick(o, 'action'), r: pick(o, 'result'), on: aktif(pick(o, 'aktif')) })).filter(x => x.s || x.t || x.a || x.r);
+  const pg = table(S('ia05', 'pilihanganda', 'ia05a'), /^soal$|^pertanyaan$/);
+  if (pg) d.pg = pg.map(o => { const k = String(pick(o, 'kunci')).trim().toLowerCase().replace(/[^a-d]/g, '').slice(0, 1);
+    return { id: pick(o, 'id') || bkUid(), q: pick(o, 'soal', 'pertanyaan'), o: ['a', 'b', 'c', 'd'].map(x => o[x] ?? o[x + '.'] ?? ''), k, u: pick(o, 'unit'), on: aktif(pick(o, 'aktif')) }; }).filter(x => x.q || x.o.some(Boolean));
+  const es = table(S('ia06', 'esai', 'essay', 'ia06a'), /^pertanyaan$|^soal$/);
+  if (es) d.es = es.map(o => ({ id: pick(o, 'id') || bkUid(), q: pick(o, 'pertanyaan', 'soal'), d: String(pick(o, 'dimensi')).toUpperCase().replace(/[^A-Z]/g, ''), k: pick(o, 'kunci'), u: pick(o, 'unit'), on: aktif(pick(o, 'aktif')) })).filter(x => x.q || x.k);
+  const li = table(S('ia07', 'lisan', 'pertanyaanlisan'), /^pertanyaan$|^soal$/);
+  if (li) d.li = li.map(o => ({ id: pick(o, 'id') || bkUid(), q: pick(o, 'pertanyaan', 'soal'), k: pick(o, 'kunci'), u: pick(o, 'unit'), on: aktif(pick(o, 'aktif')) })).filter(x => x.q || x.k);
+  const got = { unit: !!un, pj: !!pj, pg: !!pg, es: !!es, li: !!li };
+  return { d, got, hasJ, info };
+}
+// gabungkan hasil baca ke bank yang sudah ada
+function bkMerge(old, r, mode) {
+  const n = r.d;
+  if (mode === 'ganti' || !old) { const d = { ...bkEmpty(), ...n }; return d; }
+  const d = JSON.parse(JSON.stringify(old));
+  d.sk = n.sk || d.sk; d.no = n.no || d.no;
+  if (n.peny.length) d.peny = n.peny; if (n.val.length) d.val = n.val;
+  d.jml = { ...BK_JML, ...(d.jml || {}) }; for (const k of Object.keys(r.hasJ)) d.jml[k] = n.jml[k];
+  if (r.got.unit && n.unit.length) d.unit = n.unit;
+  for (const t of ['pj', 'pg', 'es', 'li']) {
+    if (!r.got[t]) continue; d[t] = d[t] || [];
+    for (const x of n[t]) {
+      const same = t === 'pj' ? (y => (x.kode && bkNorm(y.kode) === bkNorm(x.kode) && String(y.kel) === String(x.kel)) || bkNorm([y.s, y.t, y.a, y.r].join(' ')) === bkNorm([x.s, x.t, x.a, x.r].join(' '))) : (y => bkNorm(y.q) === bkNorm(x.q));
+      let i = d[t].findIndex(y => y.id === x.id); if (i < 0) i = d[t].findIndex(same);
+      if (i >= 0) d[t][i] = { ...d[t][i], ...x, id: d[t][i].id }; else d[t].push(x);
+    }
+  }
+  return d;
+}
+
+/* ---------- tampilan halaman ---------- */
+document.head.insertAdjacentHTML('beforeend', `<style>
+body.pgx>header.top,body.pgx #home,body.pgx .stats,body.pgx main.work,body.pgx .rekap{display:none!important}
+#pgBank[hidden]{display:none}
+.bkTop{border-image:linear-gradient(var(--blue) 0 0) fill 0 // 0 100vmax;color:#fff;margin-bottom:18px}
+.bkTopIn{max-width:1240px;margin:auto;padding:18px clamp(16px,4vw,40px) 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between}
+.bkTop h1{margin:0;font-size:clamp(26px,4vw,34px);line-height:1.1;letter-spacing:-.01em}.bkTop .bkSub{margin:6px 0 0;color:#c9d6ee;font-size:15px;font-weight:600}
+.bkTop .btn{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}.bkTop .btn:hover{border-color:#fff}
+.bkTop .btn.pri{background:var(--yel);color:var(--blue);border-color:var(--yel)}.bkTop .btn.pri:hover{background:#ffe27a}
+.bkWrap{max-width:1240px;margin:auto;padding:0 clamp(16px,4vw,40px) 32px;display:grid;grid-template-columns:300px minmax(0,1fr);gap:22px;align-items:start}
+.bkL{position:sticky;top:calc(var(--apbh,56px) + 12px);display:flex;flex-direction:column;gap:8px;max-height:calc(100vh - var(--apbh,56px) - 24px)}
+.bkL input[type=search]{width:100%;min-height:42px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);font-size:15px}
+#bkList{overflow:auto;display:flex;flex-direction:column;gap:6px;padding:2px}
+.bkS{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:10px 12px;cursor:pointer}
+.bkS:hover{border-color:var(--mute)}.bkS.on{border-color:var(--blue-tx);background:var(--blue-bg);box-shadow:inset 3px 0 0 var(--blue-tx)}
+.bkS b{display:block;font-size:14.5px;line-height:1.3}.bkS small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}
+.bkS .ct{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.bkC{font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--card);color:var(--mute);white-space:nowrap}
+.bkC.g{background:light-dark(#e2f3e9,#14301f);color:light-dark(#17703f,#8fe3b4)}.bkC.w{background:light-dark(#fff3cf,#3a2f12);color:light-dark(#8a5a00,#ffd27a)}.bkC.b{background:light-dark(#fbe3e0,#3b1714);color:light-dark(#b3261e,#ffb0a8)}
+.bkDh{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-start;justify-content:space-between;margin-bottom:12px}
+.bkDh h2{margin:0;font-size:22px;line-height:1.2}.bkDh p{margin:4px 0 0;color:var(--mute);font-size:14px}
+.bkBack{display:none}
+.bkStats{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.bkCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-bottom:18px}
+.bkCard{border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.bkCard h3{margin:0 0 8px;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.bkJ{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.bkJ label{font-size:12.5px;font-weight:600;color:var(--mute);display:flex;flex-direction:column;gap:4px}
+.bkJ input{min-height:40px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--bg);font-size:16px;font-weight:700;width:100%}
+.bkJ small{font-weight:600}.bkJ small.w{color:light-dark(#8a5a00,#ffd27a)}
+.bkPv{margin:0;padding:0;list-style:none;font-size:14px}.bkPv li{display:flex;gap:8px;padding:3px 0}.bkPv .r{color:var(--mute);min-width:74px;font-size:12.5px;font-weight:600;padding-top:1px}
+.bkTabs{display:flex;max-width:100%;overflow-x:auto;margin-bottom:10px}.bkTabs button{white-space:nowrap}
+.bkTabs em{font-style:normal;font-size:11px;font-weight:700;background:light-dark(#fff3cf,#3a2f12);color:light-dark(#8a5a00,#ffd27a);border-radius:9px;padding:0 6px;margin-left:5px}
+.bkTool{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center}
+.bkTool input,.bkTool select{min-height:42px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg);font-size:15px}
+.bkTool input{flex:1;min-width:180px}
+.bkIt{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:4px 12px;align-items:start;padding:12px 4px;border-bottom:1px solid var(--line)}
+.bkIt .no{color:var(--mute);font-weight:700;font-size:14px;padding-top:1px;text-align:right}
+.bkIt .q{font-size:15px;line-height:1.45;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.bkIt .mt{font-size:13px;color:var(--mute);margin-top:4px;display:flex;flex-wrap:wrap;gap:4px 10px}
+.bkIt .mt b{color:var(--ink);font-weight:700}
+.bkIt .is{font-size:13px;margin-top:4px;display:flex;flex-direction:column;gap:2px}.bkIt .is .b{color:var(--bad)}.bkIt .is .w{color:light-dark(#8a5a00,#ffd27a)}
+.bkIt .ac{display:flex;gap:8px;align-items:center}
+.bkIt.off .q{color:var(--mute)}
+.bkIt .btn{min-height:36px;font-size:14px;padding:0 12px}
+.bkSw{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--mute);cursor:pointer;white-space:nowrap}
+.bkSw input{width:18px;height:18px;accent-color:var(--blue)}
+.bkEmpty{border:2px dashed var(--line);border-radius:16px;padding:28px;text-align:center}.bkEmpty h3{margin:0 0 6px}.bkEmpty p{color:var(--mute);margin:0 0 14px}
+.bkEmpty .acts{justify-content:center}
+.bkUt{width:100%;border-collapse:collapse;font-size:14.5px}.bkUt th{text-align:left;font-size:12.5px;color:var(--mute);padding:6px 8px;border-bottom:1px solid var(--line)}
+.bkUt td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}.bkUt td:last-child{text-align:right;white-space:nowrap}
+.bkMore{display:block;margin:12px auto 0}
+#mBkEd textarea,#mBkImp select{display:block;width:100%;margin-top:6px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg);font-size:16px;font-weight:400;resize:vertical}
+#mBkImp select{min-height:44px}
+.bkOpt{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;align-items:center;margin-top:8px}
+.bkOpt input[type=radio]{width:20px;height:20px;accent-color:var(--blue);margin:0 auto}
+.bkOpt input[type=text]{min-height:42px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);font-size:16px;width:100%}
+.bkErr{color:var(--bad);font-size:14px;font-weight:600;min-height:20px;margin-top:10px}
+.bkSum{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.bkIss{max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14px;margin-top:8px}
+.bkIss div{padding:3px 0}.bkIss .b{color:var(--bad)}.bkIss .w{color:light-dark(#8a5a00,#ffd27a)}
+.bkMode{display:flex;flex-direction:column;gap:6px;margin-top:10px}.bkMode label{display:flex!important;gap:10px;align-items:flex-start;font-weight:600;margin:0!important}
+.bkMode input{width:20px!important;height:20px;min-height:0!important;margin:2px 0 0!important;flex:none;accent-color:var(--blue)}.bkMode small{display:block;color:var(--mute);font-weight:400}
+@media(max-width:900px){.bkWrap{grid-template-columns:1fr}.bkL{position:static;max-height:none}body.bkDet .bkL{display:none}body:not(.bkDet) .bkR{display:none}.bkBack{display:inline-flex}
+ .bkIt{grid-template-columns:28px minmax(0,1fr)}.bkIt .ac{grid-column:2;justify-content:space-between}.bkJ{grid-template-columns:1fr 1fr 1fr}}
+</style>`);
+document.querySelector('footer.foot').insertAdjacentHTML('beforebegin', `<div id="pgBank" hidden>
+  <div class="bkTop"><div class="bkTopIn">
+    <div><h1>Skema &amp; bank soal</h1><p class="bkSub" id="bkSub"></p></div>
+    <div class="acts"><button type="button" class="btn" id="bkTpl">Unduh format Excel</button><button type="button" class="btn pri" id="bkUp">Unggah Excel skema</button></div>
+  </div></div>
+  <div class="bkWrap">
+    <aside class="bkL" aria-label="Daftar skema"><input type="search" id="bkFind" placeholder="Cari skema atau nomor" aria-label="Cari skema"><div id="bkList"></div><button type="button" class="lnk" id="bkSkMan">Tambah atau ubah daftar skema</button></aside>
+    <section class="bkR" id="bkDet" aria-live="polite"></section>
+  </div>
+  <input type="file" id="bkFile" accept=".xlsx,.xls" hidden>
+</div>`);
+document.body.insertAdjacentHTML('beforeend', `<dialog id="mBkImp" class="wide" aria-labelledby="bkiT"><div class="mb">
+  <h3 id="bkiT">Periksa isi Excel</h3><p id="bkiF"></p>
+  <label>Masukkan ke skema <select id="bkiTo"></select></label>
+  <div class="bkSum" id="bkiSum"></div>
+  <div class="bkMode" id="bkiMode"></div>
+  <div id="bkiIss"></div>
+  <div class="bkErr" id="bkiErr" aria-live="polite"></div>
+  <div class="mact"><button type="button" class="btn" id="bkiNo">Batal</button><button type="button" class="btn pri" id="bkiOk">Simpan ke bank soal</button></div>
+</div></dialog>
+<dialog id="mBkEd" class="wide" aria-labelledby="bkeT"><div class="mb">
+  <h3 id="bkeT">Ubah soal</h3><div id="bkeBody"></div>
+  <div class="bkErr" id="bkeErr" aria-live="polite"></div>
+  <div class="mact"><button type="button" class="btn dng" id="bkeDel" style="margin-right:auto">Hapus</button><button type="button" class="btn" id="bkeNo">Batal</button><button type="button" class="btn pri" id="bkeOk">Simpan</button></div>
+</div></dialog>`);
+
+function bkOpen() { bkOpenM = true; document.body.classList.add('pgx'); $('pgBank').hidden = false; scrollTo({ top: 0 }); bkDraw(); }
+function bkClose() { if (!bkOpenM) return; bkOpenM = false; document.body.classList.remove('pgx', 'bkDet'); $('pgBank').hidden = true; }
+const bkCur = () => bkRows().find(r => r.id === bkSel);
+const bkTime = t => t ? new Date(t).toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+function bkDraw() {
+  if (!bkOpenM) return;
+  const rows = bkRows(), q = bkNorm($('bkFind').value);
+  const isi = rows.filter(r => r.d).length, tot = rows.reduce((a, r) => a + (r.d ? (r.d.pg || []).length + (r.d.es || []).length + (r.d.li || []).length : 0), 0);
+  $('bkSub').textContent = `${rows.length} skema · ${isi} sudah punya bank soal · ${tot} soal`;
+  if (!bkSel || !rows.some(r => r.id === bkSel)) bkSel = (rows.find(r => r.d) || rows[0] || {}).id || '';
+  $('bkList').innerHTML = rows.filter(r => !q || bkNorm(r.sk.nama + ' ' + r.sk.nomor).includes(q)).map(r => { const c = bkCnt(r.d);
+    return `<button type="button" class="bkS${r.id === bkSel ? ' on' : ''}" data-sk="${esc(r.id)}"${r.id === bkSel ? ' aria-current="true"' : ''}><b>${esc(r.sk.nama || '(tanpa nama)')}</b><small>${esc(r.sk.nomor || '')}${r.orphan ? ' · tidak ada di daftar skema' : ''}</small>
+      <span class="ct">${c ? `<span class="bkC g">${c.pg} PG</span><span class="bkC g">${c.es} esai</span><span class="bkC">${c.li} lisan</span><span class="bkC">${c.pj} proyek</span>` : '<span class="bkC">Belum ada bank soal</span>'}</span></button>`; }).join('') || '<p class="muted" style="padding:8px">Tidak ada skema yang cocok.</p>';
+  bkDrawDet();
+}
+function bkDrawDet() {
+  const r = bkCur(), el = $('bkDet');
+  if (!r) { el.innerHTML = '<div class="bkEmpty"><h3>Belum ada skema</h3><p>Tambahkan skema di daftar skema dulu.</p></div>'; return; }
+  const back = '<button type="button" class="btn bkBack" data-bk="back">← Semua skema</button>';
+  if (!r.d) { el.innerHTML = `${back}<div class="bkDh"><div><h2>${esc(r.sk.nama)}</h2><p>${esc(r.sk.nomor)}</p></div></div>
+    <div class="bkEmpty"><h3>Belum ada bank soal</h3><p>Unggah Excel isi skema ini, atau mulai dari format kosong yang sudah berisi judul dan nomor skema.</p>
+    <div class="acts"><button type="button" class="btn" data-bk="tplsk">Unduh format untuk skema ini</button><button type="button" class="btn pri" data-bk="imp">Unggah Excel</button><button type="button" class="btn" data-bk="manual">Isi manual</button></div></div>`; return; }
+  const d = r.d, c = bkCnt(d), iss = bkIssues(d), jml = { ...BK_JML, ...(d.jml || {}) };
+  const nIss = t => (d[t] || []).filter(x => iss.has(t + ':' + x.id)).length;
+  const pv = (l, lab) => (l || []).map((x, i) => `<li><span class="r">${i ? '' : lab}</span><span>${esc(x.n)}${x.met ? ` · <span class="muted">${esc(x.met)}</span>` : ''}</span></li>`).join('') || `<li><span class="r">${lab}</span><span class="muted">belum diisi</span></li>`;
+  const jw = k => { const n = c[k]; return jml[k] > n ? `<small class="w">aktif ${n}, kurang ${jml[k] - n}</small>` : `<small>dari ${n} aktif</small>`; };
+  el.innerHTML = `${back}<div class="bkDh"><div><h2>${esc(d.sk || r.sk.nama)}</h2><p>${esc(d.no || r.sk.nomor)}${d.upd ? ` · diperbarui ${esc(bkTime(d.upd))}${d.by ? ' oleh ' + esc(d.by) : ''}` : ''}</p></div>
+    <div class="acts"><button type="button" class="btn" data-bk="exp">Unduh Excel</button><button type="button" class="btn" data-bk="imp">Unggah Excel</button><button type="button" class="btn dng" data-bk="del" aria-label="Hapus bank soal skema ini">Hapus</button></div></div>
+    <div class="bkStats"><span class="bkC">${c.unit} unit</span><span class="bkC">${c.pj} proyek</span><span class="bkC g">${c.pg} pilihan ganda aktif</span><span class="bkC g">${c.es} esai aktif</span><span class="bkC">${c.li} lisan aktif</span>${[...iss.values()].flat().some(x => x[0] === 'b') ? '<span class="bkC b">ada soal bermasalah</span>' : ''}</div>
+    <div class="bkCards">
+      <div class="bkCard"><h3>Soal per MUK</h3><div class="bkJ">
+        <label>Pilihan ganda<input type="number" min="0" max="200" step="1" inputmode="numeric" data-jml="pg" value="${jml.pg}">${jw('pg')}</label>
+        <label>Esai<input type="number" min="0" max="50" step="1" inputmode="numeric" data-jml="es" value="${jml.es}">${jw('es')}</label>
+        <label>Lisan<input type="number" min="0" max="50" step="1" inputmode="numeric" data-jml="li" value="${jml.li}">${jw('li')}</label></div></div>
+      <div class="bkCard"><h3>Penyusun &amp; validator <button type="button" class="lnk" data-bk="pv" style="min-height:0;padding:0">Ubah</button></h3><ul class="bkPv">${pv(d.peny, 'Penyusun')}${pv(d.val, 'Validator')}</ul></div>
+    </div>
+    <div class="seg bkTabs" role="tablist">${Object.entries(BK_T).map(([k, t]) => `<button type="button" role="tab" data-bt="${k}" class="${k === bkTab ? 'on' : ''}" aria-selected="${k === bkTab}">${t}${nIss(k) ? `<em title="${nIss(k)} perlu dicek">${nIss(k)}</em>` : ''}</button>`).join('')}</div>
+    ${bkTab === 'unit' ? '' : `<div class="bkTool"><input type="search" id="bkQ" placeholder="Cari di ${BK_T[bkTab]}" aria-label="Cari soal" value="${esc(bkQ)}"><select id="bkF" aria-label="Saring"><option value="all">Semua</option><option value="on">Aktif saja</option><option value="off">Nonaktif saja</option><option value="iss">Perlu dicek</option></select><button type="button" class="btn" data-bk="add">+ Tambah</button></div>`}
+    <div id="bkItems"></div>`;
+  if ($('bkF')) $('bkF').value = bkF;
+  bkDrawItems();
+}
+let bkLim = 60;
+function bkDrawItems() {
+  const r = bkCur(); if (!r || !r.d) return; const d = r.d, iss = bkIssues(d), box = $('bkItems'); if (!box) return;
+  if (bkTab === 'unit') {
+    const u = d.unit || [];
+    box.innerHTML = `<table class="bkUt"><thead><tr><th style="width:84px">Kelompok</th><th style="width:170px">Kode unit</th><th>Judul unit</th><th></th></tr></thead><tbody>${u.map(x => { const is = iss.get('unit:' + x.id) || [];
+      return `<tr><td>${esc(x.kel)}</td><td>${esc(x.kode)}</td><td>${esc(x.judul)}${is.map(([l, m]) => `<div class="${l === 'b' ? 'bad' : 'muted'}" style="font-size:13px">${l === 'b' ? '⛔' : '⚠'} ${esc(m)}</div>`).join('')}</td><td><button type="button" class="btn" style="min-height:36px;font-size:14px" data-ed="${esc(x.id)}">Ubah</button></td></tr>`; }).join('')}</tbody></table>
+      ${u.length ? '' : '<p class="muted">Belum ada unit kompetensi.</p>'}<button type="button" class="btn" data-bk="add" style="margin-top:10px">+ Tambah unit</button>`;
+    return;
+  }
+  const t = bkTab, all = d[t] || [], q = bkNorm(bkQ);
+  const list = all.map((x, i) => ({ x, i })).filter(({ x }) => (bkF === 'all' || (bkF === 'on' ? bkOn(x) : bkF === 'off' ? !bkOn(x) : iss.has(t + ':' + x.id))) && (!q || bkNorm([x.q, x.s, x.t, x.a, x.r, x.k, ...(x.o || []), x.kode].join(' ')).includes(q)));
+  const meta = x => t === 'pg' ? (x.k ? `<span>Kunci <b>${esc(x.k)}</b> · ${esc((x.o || [])['abcd'.indexOf(x.k)] || '')}</span>` : '') :
+    t === 'es' ? `<span>Dimensi <b>${esc(x.d || '–')}</b></span>${x.k ? `<span>Kunci ${esc(String(x.k).split('\n').length)} baris</span>` : ''}` :
+    t === 'li' ? (x.k ? `<span>Kunci: ${esc(String(x.k).slice(0, 80))}${String(x.k).length > 80 ? '…' : ''}</span>` : '<span>Kunci belum diisi</span>') :
+    `<span>Kelompok <b>${esc(x.kel || '–')}</b></span>${x.kode ? `<span><b>${esc(x.kode)}</b></span>` : ''}<span>Task (T)</span>`;
+  const title = x => t === 'pj' ? (x.t || x.a || x.s || '') : x.q;
+  box.innerHTML = list.slice(0, bkLim).map(({ x, i }) => { const is = iss.get(t + ':' + x.id) || [], bad = is.some(v => v[0] === 'b');
+    return `<div class="bkIt${bkOn(x) ? '' : ' off'}" data-id="${esc(x.id)}"><span class="no">${i + 1}</span>
+      <div><div class="q">${esc(title(x) || '(kosong)')}</div><div class="mt">${meta(x)}${x.u ? `<span>Unit ${esc(x.u)}</span>` : ''}</div>
+      ${is.length ? `<div class="is">${is.map(([l, m]) => `<span class="${l}">${l === 'b' ? '⛔' : '⚠'} ${esc(m)}</span>`).join('')}</div>` : ''}</div>
+      <div class="ac"><label class="bkSw" title="${bad ? 'Perbaiki dulu supaya bisa diaktifkan' : ''}"><input type="checkbox" data-on${bkOn(x) ? ' checked' : ''}${bad && !bkOn(x) ? ' disabled' : ''}> Aktif</label><button type="button" class="btn" data-ed="${esc(x.id)}">Ubah</button></div></div>`; }).join('')
+    + (list.length > bkLim ? `<button type="button" class="btn bkMore" data-bk="more">Tampilkan ${Math.min(60, list.length - bkLim)} lagi (${list.length - bkLim} tersisa)</button>` : '')
+    + (list.length ? '' : `<p class="muted" style="padding:12px 4px">${all.length ? 'Tidak ada yang cocok dengan pencarian atau saringan.' : 'Belum ada soal. Tambah satu per satu atau unggah Excel.'}</p>`);
+}
+
+/* ---------- interaksi halaman ---------- */
+$('bkFind').addEventListener('input', bkDraw);
+$('bkList').addEventListener('click', e => { const b = e.target.closest('[data-sk]'); if (!b) return; bkSel = b.dataset.sk; bkQ = ''; bkLim = 60; document.body.classList.add('bkDet'); bkDraw(); if (matchMedia('(max-width:900px)').matches) scrollTo({ top: 0 }); });
+$('bkSkMan').addEventListener('click', () => { $('bMaster').click(); maTab('sk'); });
+$('bkTpl').addEventListener('click', () => { const d = bkEmpty(); d.unit = []; bkDownload(d, 'Format isi skema dan bank soal'); });
+$('bkUp').addEventListener('click', () => { bkImpTo = ''; $('bkFile').value = ''; $('bkFile').click(); });
+let bkImpTo = '';
+$('bkFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try { const r = bkRead(new Uint8Array(await f.arrayBuffer())); bkImpShow(r, f.name); }
+  catch (x) { console.warn(x); toast('File tidak bisa dibaca. Pastikan berformat Excel (.xlsx).'); }
+});
+$('bkDet').addEventListener('click', async e => {
+  const b = e.target.closest('[data-bk],[data-bt],[data-ed]'); if (!b) return;
+  const r = bkCur(); if (!r) return;
+  if (b.dataset.bt) { bkTab = b.dataset.bt; bkQ = ''; bkF = 'all'; bkLim = 60; bkDrawDet(); return; }
+  if (b.dataset.ed) { bkEdit(bkTab, b.dataset.ed); return; }
+  const k = b.dataset.bk;
+  if (k === 'back') { document.body.classList.remove('bkDet'); bkDraw(); return; }
+  if (k === 'more') { bkLim += 60; bkDrawItems(); return; }
+  if (k === 'imp') { bkImpTo = r.id; $('bkFile').value = ''; $('bkFile').click(); return; }
+  if (k === 'exp') { bkDownload(r.d, 'Bank soal ' + (r.d.sk || r.sk.nama)); return; }
+  if (k === 'tplsk') { bkDownload(bkNew(r.sk), 'Format bank soal ' + r.sk.nama); return; }
+  if (k === 'manual') { bkPut(r.id, bkNew(r.sk)); bkTab = 'unit'; bkDrawDet(); return; }
+  if (k === 'add') { bkEdit(bkTab, ''); return; }
+  if (k === 'pv') { bkEdit('pv', ''); return; }
+  if (k === 'del') {
+    if (!await ask('Hapus bank soal?', `Semua unit, proyek dan soal skema "${r.d.sk || r.sk.nama}" dihapus dari aplikasi. Unduh Excel-nya dulu kalau ingin menyimpan salinan. Skema tetap ada di daftar skema.`, 'Hapus')) return;
+    BK.delete(r.id); queue('bank/' + r.id, () => db.doc('bank/' + r.id).delete()); bkDraw(); toast('Bank soal dihapus.');
+  }
+});
+$('bkDet').addEventListener('input', e => {
+  if (e.target.id === 'bkQ') { bkQ = e.target.value; bkLim = 60; bkDrawItems(); }
+});
+$('bkDet').addEventListener('change', e => {
+  const r = bkCur(); if (!r || !r.d) return;
+  if (e.target.id === 'bkF') { bkF = e.target.value; bkLim = 60; bkDrawItems(); return; }
+  if (e.target.dataset.jml) { const v = Math.max(0, Math.min(200, Math.round(+e.target.value || 0))); const d = { ...r.d, jml: { ...BK_JML, ...(r.d.jml || {}), [e.target.dataset.jml]: v } }; bkPut(r.id, d); return; }
+  if (e.target.matches('[data-on]')) {
+    const id = e.target.closest('[data-id]').dataset.id, d = JSON.parse(JSON.stringify(r.d)), x = (d[bkTab] || []).find(y => y.id === id); if (!x) return;
+    if (e.target.checked && bkBad(bkIssues(d), bkTab, id)) { e.target.checked = false; toast('Perbaiki soal ini dulu supaya bisa diaktifkan.'); return; }
+    x.on = e.target.checked; bkPut(r.id, d);
+  }
+});
+
+/* ---------- unggah: periksa lalu simpan ---------- */
+function bkImpShow(r, fname) {
+  bkImp = r; const d = r.d, rows = bkRows();
+  const match = bkImpTo || (rows.find(x => d.no && bkNorm(x.sk.nomor) === bkNorm(d.no)) || rows.find(x => d.sk && bkNorm(x.sk.nama) === bkNorm(d.sk)) || {}).id || '';
+  $('bkiF').textContent = fname + (d.sk || d.no ? ` · ${[d.sk, d.no].filter(Boolean).join(' · ')}` : ' · judul dan nomor skema tidak ditemukan di sheet Identitas');
+  $('bkiTo').innerHTML = `<option value="">— pilih skema —</option>` + rows.map(x => `<option value="${esc(x.id)}">${esc(x.sk.nama)}${x.sk.nomor ? ' · ' + esc(x.sk.nomor) : ''}</option>`).join('')
+    + (d.sk && d.no && !match ? `<option value="+">Tambahkan skema baru: ${esc(d.sk)} · ${esc(d.no)}</option>` : '');
+  $('bkiTo').value = match || (d.sk && d.no ? '+' : '');
+  bkImpDraw(); $('mBkImp').showModal();
+}
+function bkImpDraw() {
+  const r = bkImp, d = r.d, to = $('bkiTo').value, old = to && to !== '+' ? BK.get(to) : null;
+  const iss = bkIssues(d), all = [...iss.entries()];
+  const nb = all.reduce((a, [, v]) => a + v.filter(x => x[0] === 'b').length, 0), nw = all.reduce((a, [, v]) => a + v.filter(x => x[0] === 'w').length, 0);
+  $('bkiSum').innerHTML = [r.got.unit && `<span class="bkC">${d.unit.length} unit</span>`, r.got.pj && `<span class="bkC">${d.pj.length} proyek</span>`, r.got.pg && `<span class="bkC g">${d.pg.length} pilihan ganda</span>`, r.got.es && `<span class="bkC g">${d.es.length} esai</span>`, r.got.li && `<span class="bkC">${d.li.length} lisan</span>`,
+    nb && `<span class="bkC b">${nb} harus diperbaiki</span>`, nw && `<span class="bkC w">${nw} perlu dicek</span>`, !nb && !nw && '<span class="bkC g">Tidak ada masalah</span>'].filter(Boolean).join('');
+  const m0 = $('bkiMode').querySelector('input:checked')?.value;
+  $('bkiMode').innerHTML = old ? `<b style="font-size:14px">Skema ini sudah punya bank soal (${(old.pg || []).length} PG, ${(old.es || []).length} esai, ${(old.li || []).length} lisan)</b>
+    <label><input type="radio" name="bkm" value="gabung"${m0 !== 'ganti' ? ' checked' : ''}><span>Tambah &amp; perbarui<small>Soal dengan ID atau teks yang sama diperbarui, soal baru ditambahkan, soal lama yang tidak ada di Excel tetap disimpan.</small></span></label>
+    <label><input type="radio" name="bkm" value="ganti"${m0 === 'ganti' ? ' checked' : ''}><span>Ganti seluruh isi<small>Isi bank soal skema ini diganti persis dengan isi Excel.</small></span></label>` : '';
+  const lab = { unit: 'Unit', pj: 'IA.04', pg: 'IA.05', es: 'IA.06', li: 'IA.07' };
+  const pos = (t, id) => { const i = (t === 'unit' ? d.unit : d[t]).findIndex(x => x.id === id); return `${lab[t]} no. ${i + 1}`; };
+  const lines = all.flatMap(([k, v]) => { const [t, id] = k.split(':'); return v.map(([l, m]) => ({ l, s: `${pos(t, id)}: ${m}` })); }).sort((a, b) => a.l === b.l ? 0 : a.l === 'b' ? -1 : 1);
+  $('bkiIss').innerHTML = (r.info.length ? `<p style="margin:8px 0 0">${r.info.map(esc).join('<br>')}</p>` : '') + (lines.length ? `<div class="bkIss">${lines.slice(0, 200).map(x => `<div class="${x.l}">${x.l === 'b' ? '⛔' : '⚠'} ${esc(x.s)}</div>`).join('')}${lines.length > 200 ? `<div class="muted">… ${lines.length - 200} lainnya</div>` : ''}</div>` : '')
+    + (nb ? '<p class="muted" style="margin:8px 0 0;font-size:14px">Soal bertanda ⛔ tetap disimpan, tetapi dalam keadaan nonaktif sampai diperbaiki, supaya tidak ikut ke MUK.</p>' : '');
+  $('bkiErr').textContent = '';
+}
+$('bkiTo').addEventListener('change', () => { $('bkiErr').textContent = ''; bkImpDraw(); });
+$('bkiNo').addEventListener('click', () => $('mBkImp').close());
+$('bkiOk').addEventListener('click', () => {
+  const r = bkImp; let to = $('bkiTo').value;
+  if (!to) { $('bkiErr').textContent = 'Pilih skema tujuan dulu.'; $('bkiTo').focus(); return; }
+  if (to === '+') { const sk = { nama: r.d.sk.trim().replace(/\s+/g, ' '), nomor: r.d.no.trim() }; skemas = [...skemas, sk]; skSave(); to = bkId(sk.nomor || sk.nama); }
+  const row = bkRows().find(x => x.id === to), old = BK.get(to);
+  const mode = $('bkiMode').querySelector('input:checked')?.value || 'ganti';
+  const d = bkMerge(old, r, old ? mode : 'ganti');
+  d.sk = row?.sk.nama || d.sk; d.no = row?.sk.nomor || d.no;
+  const off = bkFixOn(d);
+  bkPut(to, d); bkSel = to; $('mBkImp').close(); document.body.classList.add('bkDet'); bkDraw();
+  toast(`Bank soal ${d.sk} tersimpan${off ? ` · ${off} soal bermasalah dinonaktifkan` : ''}.`);
+});
+
+/* ---------- ubah satu soal / unit / penyusun ---------- */
+const bkTa = (k, lab, v, rows = 3, ph = '') => `<label>${lab}<textarea data-f="${k}" rows="${rows}"${ph ? ` placeholder="${esc(ph)}"` : ''}>${esc(v || '')}</textarea></label>`;
+const bkIn = (k, lab, v, ph = '') => `<label>${lab}<input type="text" data-f="${k}" value="${esc(v || '')}"${ph ? ` placeholder="${esc(ph)}"` : ''}></label>`;
+function bkUnitSel(d, v) { const u = d.unit || []; return `<label>Unit kompetensi (boleh kosong)<select data-f="u"><option value="">— tidak ditentukan —</option>${u.map(x => `<option value="${esc(x.kode)}"${bkNorm(x.kode) === bkNorm(v) ? ' selected' : ''}>${esc(x.kode)} · ${esc(x.judul)}</option>`).join('')}${v && !u.some(x => bkNorm(x.kode) === bkNorm(v)) ? `<option value="${esc(v)}" selected>${esc(v)} (tidak ada di daftar unit)</option>` : ''}</select></label>`; }
+function bkEdit(t, id) {
+  const r = bkCur(); if (!r || !r.d) return; const d = r.d;
+  const list = t === 'unit' ? d.unit || [] : t === 'pv' ? null : d[t] || [];
+  const x = list ? (list.find(y => y.id === id) || null) : null;
+  bkEd = { t, id: x ? x.id : '' };
+  const on = `<label class="bkSw" style="margin-top:14px"><input type="checkbox" data-f="on"${!x || bkOn(x) ? ' checked' : ''}> Aktif (ikut dipilih untuk MUK)</label>`;
+  let h = '', title = (x ? 'Ubah ' : 'Tambah ') + ({ unit: 'unit kompetensi', pj: 'proyek IA.04', pg: 'soal pilihan ganda', es: 'soal esai', li: 'pertanyaan lisan' }[t] || '');
+  if (t === 'pg') h = bkTa('q', 'Soal', x?.q, 3) + '<label style="margin-bottom:0">Pilihan jawaban <span class="muted" style="font-weight:400">(lingkaran = kunci)</span></label>'
+    + [0, 1, 2, 3].map(j => `<div class="bkOpt"><input type="radio" name="bkK" value="${'abcd'[j]}" aria-label="Kunci ${'abcd'[j]}"${x?.k === 'abcd'[j] ? ' checked' : ''}><input type="text" data-o="${j}" aria-label="Pilihan ${'abcd'[j]}" placeholder="Pilihan ${'abcd'[j]}" value="${esc((x?.o || [])[j] || '')}"></div>`).join('') + bkUnitSel(d, x?.u) + on;
+  else if (t === 'es') h = bkTa('q', 'Pertanyaan', x?.q, 3) + `<label>Dimensi<select data-f="d"><option value="">—</option>${BK_DIM.map(v => `<option${x?.d === v ? ' selected' : ''}>${v}</option>`).join('')}</select></label>`
+    + bkTa('k', 'Kunci jawaban', x?.k, 9, 'Satu poin per baris. Awali "- " untuk butir, "  -- " untuk sub-butir. **teks** = tebal.') + bkUnitSel(d, x?.u) + on;
+  else if (t === 'li') h = bkTa('q', 'Pertanyaan', x?.q, 3) + bkTa('k', 'Kunci jawaban', x?.k, 5) + bkUnitSel(d, x?.u) + on;
+  else if (t === 'pj') { const kel = [...new Set((d.unit || []).map(u => String(u.kel)).filter(Boolean))];
+    h = `<div class="two"><label>Kelompok pekerjaan<select data-f="kel">${kel.map(k => `<option${String(x?.kel) === k ? ' selected' : ''}>${esc(k)}</option>`).join('')}${x?.kel && !kel.includes(String(x.kel)) ? `<option selected>${esc(x.kel)}</option>` : ''}${kel.length ? '' : '<option>1</option><option>2</option><option>3</option><option>4</option>'}</select></label>${bkIn('kode', 'Kode proyek (boleh kosong)', x?.kode, 'mis. DIT 1.2')}</div>`
+      + bkTa('s', 'Situation (S)', x?.s, 4) + bkTa('t', 'Task (T)', x?.t, 3) + bkTa('a', 'Action (A)', x?.a, 8) + bkTa('r', 'Result (R)', x?.r, 3) + '<p class="muted" style="font-size:13px;margin:6px 0 0">Satu poin per baris; awali "- " untuk butir; **teks** = tebal.</p>' + on; }
+  else if (t === 'unit') h = `<div class="two">${bkIn('kel', 'Kelompok pekerjaan', x?.kel, 'mis. 1')}${bkIn('kode', 'Kode unit', x?.kode, 'mis. K.64GEB00.001.1')}</div>` + bkIn('judul', 'Judul unit', x?.judul);
+  else if (t === 'pv') { title = 'Penyusun & validator'; const f = l => (l || []).map(v => [v.n, v.met].filter(Boolean).join(' | ')).join('\n');
+    h = '<p>Satu orang per baris, tulis "Nama | No. MET".</p>' + bkTa('peny', 'Penyusun', f(d.peny), 3, 'Sriyanto | MET.000.006924 2024') + bkTa('val', 'Validator', f(d.val), 3); }
+  $('bkeT').textContent = title; $('bkeBody').innerHTML = h; $('bkeErr').textContent = '';
+  $('bkeDel').hidden = !x; $('mBkEd').showModal();
+  $('bkeBody').querySelector('textarea,input[type=text]')?.focus();
+}
+$('bkeBody').addEventListener('input', () => { $('bkeErr').textContent = ''; });
+$('bkeNo').addEventListener('click', () => $('mBkEd').close());
+$('bkeDel').addEventListener('click', async () => {
+  const r = bkCur(), { t, id } = bkEd; if (!r || !id) return;
+  const nm = t === 'unit' ? 'unit ini' : t === 'pj' ? 'proyek ini' : 'soal ini';
+  $('mBkEd').close();
+  if (!await ask('Hapus ' + nm + '?', 'Kalau hanya ingin tidak dipakai sementara, cukup matikan "Aktif".', 'Hapus')) { $('mBkEd').showModal(); return; }
+  const d = JSON.parse(JSON.stringify(r.d)), k = t === 'unit' ? 'unit' : t; d[k] = (d[k] || []).filter(x => x.id !== id); bkPut(r.id, d); toast('Dihapus.');
+});
+$('bkeOk').addEventListener('click', () => {
+  const r = bkCur(); if (!r) return; const { t, id } = bkEd, B0 = $('bkeBody');
+  const f = k => { const el = B0.querySelector(`[data-f="${k}"]`); return el ? (el.type === 'checkbox' ? el.checked : String(el.value).replace(/\r\n?/g, '\n').trim()) : ''; };
+  const err = (m, sel) => { $('bkeErr').textContent = m; if (sel) B0.querySelector(sel)?.focus(); };
+  const d = JSON.parse(JSON.stringify(r.d));
+  if (t === 'pv') { const p = v => v.split('\n').map(s => s.trim()).filter(Boolean).map(s => { const [n, met] = s.split('|').map(z => z.trim()); return { n, met: met || '' }; }); d.peny = p(f('peny')); d.val = p(f('val')); bkPut(r.id, d); $('mBkEd').close(); return; }
+  let x;
+  if (t === 'pg') { const o = [0, 1, 2, 3].map(j => String(B0.querySelector(`[data-o="${j}"]`).value).trim()), k = B0.querySelector('input[name=bkK]:checked')?.value || '';
+    if (!f('q')) return err('Isi soalnya dulu.', '[data-f=q]');
+    const kosong = o.findIndex(v => !v); if (kosong >= 0) return err(`Isi pilihan ${'abcd'[kosong]}.`, `[data-o="${kosong}"]`);
+    if (!k) return err('Pilih kunci jawaban (lingkaran di kiri pilihan).', 'input[name=bkK]');
+    x = { q: f('q'), o, k, u: f('u'), on: f('on') }; }
+  else if (t === 'es') { if (!f('q')) return err('Isi pertanyaannya dulu.', '[data-f=q]'); x = { q: f('q'), d: f('d'), k: f('k'), u: f('u'), on: f('on') }; }
+  else if (t === 'li') { if (!f('q')) return err('Isi pertanyaannya dulu.', '[data-f=q]'); x = { q: f('q'), k: f('k'), u: f('u'), on: f('on') }; }
+  else if (t === 'pj') { if (![f('s'), f('t'), f('a'), f('r')].some(Boolean)) return err('Isi minimal satu bagian S/T/A/R.', '[data-f=s]'); x = { kel: f('kel'), kode: f('kode'), s: f('s'), t: f('t'), a: f('a'), r: f('r'), on: f('on') }; }
+  else if (t === 'unit') { if (!f('kode')) return err('Isi kode unit.', '[data-f=kode]'); if (!f('judul')) return err('Isi judul unit.', '[data-f=judul]'); x = { kel: f('kel').replace(/^kelompok( pekerjaan)?\s*/i, ''), kode: f('kode'), judul: f('judul') }; }
+  const k = t === 'unit' ? 'unit' : t; d[k] = d[k] || [];
+  const i = id ? d[k].findIndex(y => y.id === id) : -1;
+  if (i >= 0) d[k][i] = { ...d[k][i], ...x }; else d[k].push({ id: bkUid(), ...x });
+  bkPut(r.id, d); $('mBkEd').close(); toast(i >= 0 ? 'Perubahan disimpan.' : 'Ditambahkan.');
+});
+{ const _sf = skFill; skFill = function () { const r = _sf.apply(this, arguments); if (bkOpenM) bkDraw(); return r; }; }
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input:not([data-live]),select:not([data-live]),textarea:not([data-live])').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
