@@ -467,7 +467,7 @@ dialog .mb>.mact:last-child{position:sticky;bottom:0;z-index:3;background:var(--
 .foot{max-width:1240px;margin:8px auto 0;padding:18px clamp(16px,4vw,40px) 28px;border-top:1px solid var(--line);color:var(--mute);font-size:13px;line-height:1.6;text-align:center}
 .foot b{color:var(--ink);font-weight:600}
 </style>
-<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Versi 20261223.2159</span></footer>
+<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Versi 20261223.2230</span></footer>
 <script>document.getElementById('fYear').textContent = new Date().getFullYear();</script>
 
 <dialog id="mUp"><div class="mb">
@@ -4139,7 +4139,7 @@ header.top{padding-top:18px}
     <div class="snHead">${brand}</div>
     ${it('home', 'Home')}
     <div data-grp="dm"><div class="g">Data master</div>${it('as', 'Asesor')}${it('sk', 'Skema &amp; bank soal')}</div>
-    <div data-grp="pra"><div class="g">Sebelum asesmen</div>${it('rem', 'Reminder')}${it('buat', 'Buat MUK', '<em class="sn" style="font-style:normal">Segera</em>')}</div>
+    <div data-grp="pra"><div class="g">Sebelum asesmen</div>${it('rem', 'Reminder')}${it('buat', 'Buat MUK')}</div>
     <div data-grp="pasca"><div class="g">Sesudah asesmen</div>${it('cek', 'Cek MUK', '<b class="bd" id="snCek"></b>')}</div>
     <div class="sp"></div><div class="ln"></div>${it('set', 'Pengaturan')}
   </nav><div id="sScrim"></div>`);
@@ -4157,10 +4157,10 @@ header.top{padding-top:18px}
   addEventListener('resize', tgSync); tgSync();
   const go = k => {
     drawer(false); closeMenus?.();
-    if (k === 'sk') { bkOpen(); return; }
-    bkClose();
+    if (k === 'sk') { mkClose(); bkOpen(); return; }
+    if (k === 'buat') { bkClose(); mkOpen(); return; }
+    bkClose(); mkClose();
     if (k === 'rem') { location.href = 'reminder.html'; return; }
-    if (k === 'buat') { toast('Halaman Buat MUK sedang disiapkan.'); return; }
     if (k === 'home' || k === 'cek') { if (!homeV) goHome(); setHTab(k === 'home' ? 'sum' : 'list'); scrollTo({ top: 0 }); return; }
     if (k === 'as') { $('bMaster').click(); maTab(k); return; }
     if (k === 'set') { $('bSet').click(); return; }
@@ -4168,7 +4168,7 @@ header.top{padding-top:18px}
   $('sNav').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });
   let dlg = '';
   const sync = () => {
-    const bd = document.body, k = dlg || (bd.classList.contains('pgx') ? 'sk' : bd.classList.contains('home') && bd.classList.contains('hsum') ? 'home' : 'cek');
+    const bd = document.body, k = dlg || (bd.classList.contains('pgx') ? (mkOpenM ? 'buat' : 'sk') : bd.classList.contains('home') && bd.classList.contains('hsum') ? 'home' : 'cek');
     $('sNav').querySelectorAll('[data-go]').forEach(b => { const on = b.dataset.go === k; b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
     if (bd.classList.contains('home')) $('hT').textContent = bd.classList.contains('hsum') ? 'Home' : 'Cek MUK';
     const n = [...B.values()].filter(b => !b.arsip).length; $('snCek').textContent = n ? String(n) : ''; $('snCek').title = n + ' batch aktif';
@@ -4651,6 +4651,826 @@ $('bkeOk').addEventListener('click', () => {
   bkPut(r.id, d); $('mBkEd').close(); toast(i >= 0 ? 'Perubahan disimpan.' : 'Ditambahkan.');
 });
 { const _sf = skFill; skFill = function () { const r = _sf.apply(this, arguments); if (bkOpenM) bkDraw(); return r; }; }
+// Perakit MUK (Word): isi nama asesi/asesor/No. Reg ke template Word, lalu gabungkan semua formulir
+// menjadi satu .docx. Setiap formulir = section sendiri, nomor halaman mulai dari 1.
+// Ditulis untuk berjalan di browser (JSZip + DOMParser) maupun Node (xmldom).
+(function (root) {
+  const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+  const R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  const PR = 'http://schemas.openxmlformats.org/package/2006/relationships';
+  const CT = 'http://schemas.openxmlformats.org/package/2006/content-types';
+  let DP, XS;
+  function env(o) { DP = o.DOMParser; XS = o.XMLSerializer; }
+  const parse = s => new DP().parseFromString(s, 'text/xml');
+  const ser = d => new XS().serializeToString(d);
+  const kids = (n, name) => { const a = []; for (let c = n.firstChild; c; c = c.nextSibling) if (c.nodeType === 1 && (!name || c.nodeName === name)) a.push(c); return a; };
+  const all = (n, name) => Array.from(n.getElementsByTagName(name));
+  const kid = (n, name) => kids(n, name)[0] || null;
+  const txt = n => all(n, 'w:t').map(t => t.textContent).join('').replace(/\s+/g, ' ').trim();
+  const mk = (doc, name, attrs) => { const e = doc.createElementNS(W, name); for (const k in attrs || {}) e.setAttributeNS(W, k, attrs[k]); return e; };
+
+  // ---------- pengisian nama ----------
+  const LBL = {
+    asesi: /^nama asesi\s*:?$/i, asesor: /^nama asesor\s*:?$/i, nama: /^nama\s*:?$/i, noreg: /^no\.?\s*reg\.?\s*:?$/i,
+    lead: /^nama lead asesor/i, tgl: /^(tanggal( asesmen)?|mulai|selesai|waktu)\s*:?$/i,
+  };
+  function cellsOf(tr) { let g = 0; return kids(tr, 'w:tc').map(tc => { const pr = kid(tc, 'w:tcPr'), gs = pr && kid(pr, 'w:gridSpan'), vm = pr && kid(pr, 'w:vMerge'); const span = gs ? +gs.getAttribute('w:val') || 1 : 1; const c = { tc, g, span, t: txt(tc), vcont: vm && vm.getAttribute('w:val') !== 'restart' }; g += span; return c; }); }
+  function runPr(tc) { const r = all(tc, 'w:r').find(r => kid(r, 'w:t')); const p = r && kid(r, 'w:rPr'); return p ? p.cloneNode(true) : null; }
+  function setCell(tc, val, rprFrom) {
+    const doc = tc.ownerDocument, ps = kids(tc, 'w:p'), rpr = runPr(tc) || (rprFrom && runPr(rprFrom));
+    let p = ps[0]; if (!p) { p = mk(doc, 'w:p'); tc.appendChild(p); }
+    ps.slice(1).forEach(x => tc.removeChild(x));
+    kids(p).forEach(c => { if (c.nodeName !== 'w:pPr') p.removeChild(c); });
+    if (val) p.appendChild(newRun(doc, val, rpr));
+  }
+  function newRun(doc, val, rpr) {
+    const r = mk(doc, 'w:r'); if (rpr) { all(rpr, 'w:b').concat(all(rpr, 'w:bCs')).forEach(b => b.parentNode.removeChild(b)); r.appendChild(rpr); }
+    const t = mk(doc, 'w:t'); t.setAttribute('xml:space', 'preserve'); t.appendChild(doc.createTextNode(val)); r.appendChild(t); return r;
+  }
+  function appendInCell(tc, val) {   // "Nama :" tanpa sel isian: tambahkan di sel yang sama
+    const p = kids(tc, 'w:p').find(p => /:\s*$/.test(txt(p)) && /nama|reg/i.test(txt(p))) || kids(tc, 'w:p')[0];
+    p.appendChild(newRun(tc.ownerDocument, ' ' + val, runPr(tc)));
+  }
+  function valueCell(cells, i) {
+    const c = cells.findIndex((x, j) => j > i && x.t === ':');
+    if (c >= 0) return cells[c + 1] || null;
+    if (/:\s*$/.test(cells[i].t)) return cells[i + 1] || null;
+    return cells.length > i + 1 ? cells[cells.length - 1] === cells[i] ? null : cells[i + 1] : null;
+  }
+  function headingRole(rows, ri, g, idx) {   // judul "Asesi :" / "Asesor :" / "Admin LSP :" di baris atas, kolom terdekat
+    for (let k = ri - 1; k >= Math.max(0, ri - 4); k--) {
+      const hs = rows[k].filter(c => /^(asesi|asesor|admin lsp)\s*:?$/i.test(c.t));
+      const rowTxt = rows[k].map(c => c.t).join(' ');
+      if (/^nama (penyusun|validator)/i.test(rowTxt)) return 'skip';
+      if (hs.length) { const cur = rows[ri]; const h = (rows[k].length === cur.length && /^(asesi|asesor|admin lsp)\s*:?$/i.test(rows[k][idx] ? rows[k][idx].t : '')) ? rows[k][idx] : hs.filter(x => x.g <= g).sort((a, b) => b.g - a.g)[0] || hs[0]; const t = h.t.toLowerCase(); return t.startsWith('admin') ? 'admin' : t.startsWith('asesor') ? 'asesor' : 'asesi'; }
+    }
+    return null;
+  }
+  function fill(doc, data, log) {
+    for (const tbl of all(doc, 'w:tbl')) {
+      const trs = kids(tbl, 'w:tr'), rows = trs.map(cellsOf);
+      rows.forEach((cells, ri) => cells.forEach((c, i) => {
+        const t = c.t; let role = null, vc = null;
+        if (LBL.lead.test(t)) {   // AK.06: nama lead asesor di baris berikutnya
+          const nx = rows[ri + 1] && rows[ri + 1].find(x => x.g === c.g); if (nx && data.asesor != null) { setCell(nx.tc, data.asesor, c.tc); log.push('asesor'); } return;
+        }
+        if (LBL.asesi.test(t) && i > 0 && /^no\.?$/i.test(cells[0].t)) {   // AK.05: kolom "Nama Asesi" → baris nomor 1
+          const r1 = rows.slice(ri + 1).find(r => r[0] && /^1\.?$/.test(r[0].t)); const nx = r1 && r1.find(x => x.g === c.g);
+          if (nx && data.asesi != null) { setCell(nx.tc, data.asesi, c.tc); log.push('asesi'); } return;
+        }
+        if (LBL.asesi.test(t)) role = 'asesi'; else if (LBL.asesor.test(t)) role = 'asesor';
+        else if (LBL.nama.test(t)) { role = headingRole(rows, ri, c.g, i); if (role === 'skip') return; }
+        else if (LBL.noreg.test(t)) { const h = headingRole(rows, ri, c.g, i); if (h !== 'asesor') return; role = 'noreg'; }
+        else if (LBL.tgl.test(t)) {   // tanggal lama di template dikosongkan
+          vc = valueCell(cells, i); if (vc && /\d/.test(vc.t)) { setCell(vc.tc, '', c.tc); log.push('tanggal dikosongkan'); } return;
+        } else return;
+        if (!role) return;
+        const val = data[role]; if (val == null) return;
+        if (val === '' && (role === 'asesi' || role === 'asesor')) { const vc0 = valueCell(cells, i); if (vc0 && vc0.t && !/^(nama|tanggal|tanda|no\.?\s*reg)/i.test(vc0.t)) { setCell(vc0.tc, '', c.tc); log.push(role + ' dikosongkan'); } return; }
+        const nx = cells[i + 1];
+        if (/:\s*$/.test(t) && (!nx || /^(nama|tanggal|tanda)/i.test(nx.t))) { appendInCell(c.tc, val); log.push(role); return; }
+        vc = valueCell(cells, i); if (!vc) { appendInCell(c.tc, val); log.push(role); return; }
+        setCell(vc.tc, val, c.tc); log.push(role);
+      }));
+    }
+    // paragraf di luar tabel (mis. sampul: "NAMA : ....", termasuk kotak teks & salinan VML-nya)
+    if (data.sampul) for (const p of all(doc, 'w:p')) {
+      if (all(p, 'w:p').length) continue;
+      const t = txt(p); if (!/^nama\s*:\s*[.…_\s]*$/i.test(t)) continue;
+      const rs = all(p, 'w:r').filter(r => kid(r, 'w:t')); let seen = false, done = false;
+      for (const r of rs) { const w = kid(r, 'w:t'), tx = w.textContent;
+        if (!seen) { const ci = tx.indexOf(':'); if (ci < 0) continue; seen = true; const rest = tx.slice(ci + 1);
+          if (/[.…_]/.test(rest)) { w.textContent = tx.slice(0, ci + 1) + ' ' + data.asesi; w.setAttribute('xml:space', 'preserve'); done = true; } continue; }
+        if (!/[.…_]/.test(tx) || !/^[.…_\s]*$/.test(tx)) continue;
+        if (!done) { w.textContent = tx.replace(/[.…_]+/, data.asesi).replace(/[.…_]/g, ''); w.setAttribute('xml:space', 'preserve'); done = true; } else r.parentNode.removeChild(r); }
+      if (done) log.push('asesi');
+    }
+    // sampul: paragraf kotak teks yang hanya berisi ":" (sisa template, tertumpuk dengan titik dua NAMA) dikosongkan
+    if (data.sampul) for (const p of all(doc, 'w:p')) { if (all(p, 'w:p').length || txt(p) !== ':') continue; let a = p.parentNode; while (a && a.nodeName !== 'w:txbxContent' && a.nodeName !== 'v:textbox') a = a.parentNode; if (!a) continue; all(p, 'w:t').forEach(t => t.textContent = ''); log.push('titik dua ganda'); }
+    // sampul: "– BATCH 4" menyesuaikan batch kegiatan
+    if (data.sampul && data.batch) for (const w of all(doc, 'w:t')) if (/BATCH\s*\d+/i.test(w.textContent)) { w.textContent = w.textContent.replace(/BATCH\s*\d+/i, 'BATCH ' + data.batch); log.push('batch'); }
+    return log;
+  }
+
+
+  // ---------- simbol Wingdings → Unicode (untuk PDF: font Wingdings tidak tersedia di semua pengonversi) ----------
+  const SYM = {
+    'wingdings 2': { 0x52: '\u2611\uFE0E', 0x54: '\u2612', 0x53: '\u2612', 0xA3: '\u2610', 0x2A: '\u2610', 0x50: '\u2713', 0x4F: '\u2717' },
+    'wingdings': { 0x4A: '\u263A\uFE0E', 0x4B: '\uD83D\uDE10\uFE0E', 0x4C: '\u2639\uFE0E', 0x6F: '\u2610', 0x71: '\u2751', 0x78: '\u2612', 0xFC: '\u2714', 0xFE: '\u2611\uFE0E', 0xFD: '\u2612', 0xA8: '\u2610' },
+  };
+  let SYMFONT = 'Segoe UI Symbol';
+  function symToUnicode(d) {
+    const setFont = r => { let rp = kid(r, 'w:rPr'); if (!rp) { rp = mk(d, 'w:rPr'); r.insertBefore(rp, r.firstChild); } let f = kid(rp, 'w:rFonts'); if (!f) { f = mk(d, 'w:rFonts'); rp.insertBefore(f, rp.firstChild); }
+      ['w:ascii', 'w:hAnsi', 'w:cs', 'w:eastAsia'].forEach(a => f.setAttributeNS(W, a, SYMFONT)); ['w:asciiTheme', 'w:hAnsiTheme', 'w:cstheme', 'w:eastAsiaTheme'].forEach(a => f.removeAttribute(a)); };
+    let n = 0;
+    for (const r of all(d, 'w:r')) {
+      const rp = kid(r, 'w:rPr'), f = rp && kid(rp, 'w:rFonts'), fam = f && (f.getAttribute('w:ascii') || f.getAttribute('w:hAnsi') || '').toLowerCase();
+      for (const sy of kids(r, 'w:sym')) { const tb = SYM[(sy.getAttribute('w:font') || '').toLowerCase()]; if (!tb) continue; let c = parseInt(sy.getAttribute('w:char'), 16); if (c >= 0xF000) c -= 0xF000; if (!tb[c]) continue;
+        const t = mk(d, 'w:t'); t.appendChild(d.createTextNode(tb[c])); r.replaceChild(t, sy); setFont(r); n++; }
+      const tb = SYM[fam]; if (!tb) continue;
+      for (const t of kids(r, 'w:t')) { let ok = false; const out = Array.from(t.textContent).map(ch => { let c = ch.codePointAt(0); if (c >= 0xF000) c -= 0xF000; if (tb[c]) { ok = true; return tb[c]; } return ch; }).join(''); if (ok) { t.textContent = out; setFont(r); n++; } }
+    }
+    return n;
+  }
+
+  // ---------- penggabungan ----------
+  function relsOf(zipFiles, part) { const p = part.replace(/([^/]+)$/, '_rels/$1.rels'); return zipFiles[p] || null; }
+  async function merge(JSZip, files, opts) {
+    // files: [{name, buf, data}] berurutan. Paket dasar: file dengan docDefaults paling umum.
+    const srcs = [];
+    for (const f of files) {
+      const z = await JSZip.loadAsync(f.buf), get = async p => z.file(p) ? z.file(p).async('string') : null;
+      srcs.push({ f, z, doc: parse(await get('word/document.xml')), sty: parse(await get('word/styles.xml')), num: (await get('word/numbering.xml')) ? parse(await get('word/numbering.xml')) : null,
+        rels: parse(await get('word/_rels/document.xml.rels')), ct: parse(await get('[Content_Types].xml')) });
+    }
+    const dd = s => { const d = all(s.sty, 'w:docDefaults')[0]; return d ? ser(d).replace(/w:rsid\w*="[^"]*"/g, '') : ''; };
+    const cnt = {}; srcs.forEach(s => cnt[dd(s)] = (cnt[dd(s)] || 0) + 1);
+    const baseI = srcs.findIndex(s => cnt[dd(s)] === Math.max(...Object.values(cnt)));
+    const B = srcs[baseI], out = await JSZip.loadAsync(files[baseI].buf);
+    const bdoc = parse(ser(B.doc)), bbody = all(bdoc, 'w:body')[0];
+    // dasar: isi body dikosongkan, gaya & penomoran dibangun ulang
+    kids(bbody).forEach(n => bbody.removeChild(n));
+    const bsty = B.sty, stRoot = bsty.documentElement, baseStyles = {};
+    kids(stRoot, 'w:style').forEach(s => baseStyles[s.getAttribute('w:styleId')] = s);
+    const norm = s => ser(s).replace(/ w:rsid\w*="[^"]*"/g, '').replace(/<w:rsid[^>]*\/>/g, '').replace(/<w:(qFormat|uiPriority|semiHidden|unhideWhenUsed|locked)[^>]*\/>/g, '');
+    const absList = [], numList = []; let absN = 0, numN = 0, relN = 0, docPr = 1, emptyHF = null;
+    const brels = parse(await out.file('word/_rels/document.xml.rels').async('string')), brRoot = brels.documentElement;
+    // buang relasi body lama dasar kecuali bagian paket (styles, numbering, settings, theme, fontTable, webSettings, footnotes, endnotes)
+    kids(brRoot, 'Relationship').forEach(r => { if (/\/(image|header|footer|hyperlink|oleObject|package|chart|diagram\w*)$/.test(r.getAttribute('Type'))) brRoot.removeChild(r); });
+    const bct = parse(await out.file('[Content_Types].xml').async('string')), ctRoot = bct.documentElement;
+    const hasDefault = ext => kids(ctRoot, 'Default').some(d => d.getAttribute('Extension').toLowerCase() === ext.toLowerCase());
+    const addOverride = (part, type) => { if (kids(ctRoot, 'Override').some(o => o.getAttribute('PartName') === part)) return; const o = bct.createElementNS(CT, 'Override'); o.setAttribute('PartName', part); o.setAttribute('ContentType', type); ctRoot.appendChild(o); };
+    const addRel = (type, target, ext) => { const id = 'rIdM' + (++relN); const r = brels.createElementNS(PR, 'Relationship'); r.setAttribute('Id', id); r.setAttribute('Type', type); r.setAttribute('Target', target); if (ext) r.setAttribute('TargetMode', 'External'); brRoot.appendChild(r); return id; };
+    const ctOf = (s, part) => { const o = kids(s.ct.documentElement, 'Override').find(o => o.getAttribute('PartName') === '/' + part); if (o) return o.getAttribute('ContentType'); const ext = part.split('.').pop().toLowerCase(); const d = kids(s.ct.documentElement, 'Default').find(d => d.getAttribute('Extension').toLowerCase() === ext); return d ? d.getAttribute('ContentType') : null; };
+    // salin satu bagian (header/footer/gambar/…) beserta relasinya, nama berprefiks per formulir
+    async function copyPart(s, k, part, done) {
+      if (done[part]) return done[part];
+      const name = part.replace(/([^/]+)$/, `m${k}_$1`); done[part] = name;
+      const f = s.z.file(part); if (!f) return name;
+      const ext = part.split('.').pop();
+      const rp = part.replace(/([^/]+)$/, '_rels/$1.rels');
+      if (/\.xml$/i.test(part) && s.z.file(rp)) {
+        const rd = parse(await s.z.file(rp).async('string'));
+        for (const r of kids(rd.documentElement, 'Relationship')) {
+          if (r.getAttribute('TargetMode') === 'External') continue;
+          const tgt = new URL(r.getAttribute('Target'), 'http://x/' + part).pathname.slice(1);
+          const nn = await copyPart(s, k, tgt, done);
+          r.setAttribute('Target', nn.split('/').pop() === nn ? nn : relPath(name, nn));
+        }
+        out.file(name.replace(/([^/]+)$/, '_rels/$1.rels'), ser(rd));
+      }
+      if (/^word\/(header|footer)\d*\.xml$/.test(part)) {
+        const hd = parse(await f.async('string')); fixXml(hd, s.map); if (opts && opts.unicodeSymbols) symToUnicode(hd); out.file(name, ser(hd));
+      } else out.file(name, await f.async('uint8array'));
+      const type = ctOf(s, part);
+      if (type) { if (/\.(png|jpe?g|gif|emf|wmf|bmp|tiff?|svg)$/i.test(part)) { if (!hasDefault(ext)) { const d = bct.createElementNS(CT, 'Default'); d.setAttribute('Extension', ext); d.setAttribute('ContentType', type); ctRoot.insertBefore(d, ctRoot.firstChild); } } else addOverride('/' + name, type); }
+      return name;
+    }
+    function relPath(from, to) { const a = from.split('/').slice(0, -1), b = to.split('/'); let i = 0; while (i < a.length && a[i] === b[i]) i++; return '../'.repeat(a.length - i) + b.slice(i).join('/'); }
+    // ganti id gaya, penomoran, dan id gambar di sebuah dokumen XML
+    function fixXml(d, map) {
+      for (const tag of ['w:pStyle', 'w:rStyle', 'w:tblStyle']) all(d, tag).forEach(e => { const v = e.getAttribute('w:val'); if (map.sty[v]) e.setAttribute('w:val', map.sty[v]); });
+      all(d, 'w:numId').forEach(e => { const v = e.getAttribute('w:val'); if (map.num[v] != null) e.setAttribute('w:val', String(map.num[v])); });
+      all(d, 'wp:docPr').forEach(e => e.setAttribute('id', String(docPr++)));
+    }
+    for (let k = 0; k < srcs.length; k++) {
+      const s = srcs[k], data = s.f.data;
+      s.map = { sty: {}, num: {}, rel: {} };
+      // 1) isi nama
+      if (s.f.render) s.f.render(s.doc);
+      s.log = data ? fill(s.doc, data, []) : [];
+      if (opts && opts.symbolFont) SYMFONT = opts.symbolFont;
+      if (opts && opts.unicodeSymbols) { const n = symToUnicode(s.doc); if (n) s.log.push('simbol ' + n); }
+      // 2) gaya: sama → pakai gaya dasar; beda → ganti nama. Bila docDefaults beda, "Normal" formulir ini dibuat tersendiri
+      const sDef = dd(s) !== dd(B), styles = kids(s.sty.documentElement, 'w:style');
+      const defP = styles.find(x => x.getAttribute('w:type') === 'paragraph' && x.getAttribute('w:default') === '1');
+      for (const st of styles) {
+        const id = st.getAttribute('w:styleId');
+        const same = baseStyles[id] && norm(baseStyles[id]) === norm(st) && !(sDef && st === defP);
+        if (same) continue;
+        if (!baseStyles[id] && !(sDef && st === defP)) { s.map.sty[id] = id; continue; }
+        s.map.sty[id] = id + '_m' + k;
+      }
+      for (const st of styles) {
+        const id = st.getAttribute('w:styleId'); if (!(id in s.map.sty)) continue;
+        const c = bsty.importNode(st, true); c.setAttribute('w:styleId', s.map.sty[id]); c.removeAttribute('w:default');
+        kids(c, 'w:name').forEach(n => n.setAttribute('w:val', n.getAttribute('w:val') + (s.map.sty[id] !== id ? ' (' + (k + 1) + ')' : '')));
+        ['w:basedOn', 'w:next', 'w:link'].forEach(t => kids(c, t).forEach(e => { const v = e.getAttribute('w:val'); if (s.map.sty[v]) e.setAttribute('w:val', s.map.sty[v]); }));
+        if (sDef && st === defP) {   // gabungkan docDefaults formulir ini ke "Normal" khususnya
+          const d = all(s.sty, 'w:docDefaults')[0], pd = d && all(d, 'w:pPrDefault')[0], rd = d && all(d, 'w:rPrDefault')[0];
+          const merge2 = (tag, src) => { if (!src) return; const sp = kid(src, tag); if (!sp) return; let cp = kid(c, tag); if (!cp) { cp = bsty.importNode(sp, true); c.appendChild(cp); return; } for (const ch of kids(sp)) if (!kid(cp, ch.nodeName)) cp.appendChild(bsty.importNode(ch, true)); };
+          merge2('w:pPr', pd); merge2('w:rPr', rd);
+        }
+        if (!baseStyles[s.map.sty[id]]) { stRoot.appendChild(c); baseStyles[s.map.sty[id]] = c; }
+      }
+      // paragraf tanpa gaya di formulir yang docDefaults-nya beda → pakai Normal khususnya
+      if (sDef && defP) { const nid = s.map.sty[defP.getAttribute('w:styleId')]; for (const p of all(s.doc, 'w:p')) { let pp = kid(p, 'w:pPr'); if (pp && kid(pp, 'w:pStyle')) continue; if (!pp) { pp = mk(s.doc, 'w:pPr'); p.insertBefore(pp, p.firstChild); } const ps = mk(s.doc, 'w:pStyle', {}); ps.setAttributeNS(W, 'w:val', nid); pp.insertBefore(ps, pp.firstChild); } }
+      // 3) penomoran (list): id digeser supaya tidak bentrok, nsid diacak supaya tidak menyambung ke formulir lain
+      if (s.num) {
+        const aMap = {};
+        for (const a of kids(s.num.documentElement, 'w:abstractNum')) { const o = a.getAttribute('w:abstractNumId'); aMap[o] = absN++; const c = a.cloneNode(true); c.setAttribute('w:abstractNumId', String(aMap[o])); kids(c, 'w:nsid').forEach(n => n.setAttribute('w:val', ((Math.random() * 0xffffffff) >>> 0).toString(16).toUpperCase().padStart(8, '0'))); absList.push({ c, s }); }
+        for (const n of kids(s.num.documentElement, 'w:num')) { const o = n.getAttribute('w:numId'); s.map.num[o] = ++numN; const c = n.cloneNode(true); c.setAttribute('w:numId', String(numN)); kids(c, 'w:abstractNumId').forEach(e => e.setAttribute('w:val', String(aMap[e.getAttribute('w:val')]))); numList.push({ c, s }); }
+        absList.filter(x => x.s === s).forEach(x => all(x.c, 'w:pStyle').forEach(e => { const v = e.getAttribute('w:val'); if (s.map.sty[v]) e.setAttribute('w:val', s.map.sty[v]); }));
+      }
+      // gaya baru yang memakai numId juga perlu digeser
+      for (const st of styles) { const id = st.getAttribute('w:styleId'); if (id in s.map.sty) all(baseStyles[s.map.sty[id]], 'w:numId').forEach(e => { const v = e.getAttribute('w:val'); if (s.map.num[v] != null) e.setAttribute('w:val', String(s.map.num[v])); }); }
+      // 4) relasi body: gambar, header/footer, tautan
+      const done = {};
+      for (const r of kids(s.rels.documentElement, 'Relationship')) {
+        const type = r.getAttribute('Type'), id = r.getAttribute('Id');
+        if (r.getAttribute('TargetMode') === 'External') { s.map.rel[id] = addRel(type, r.getAttribute('Target'), true); continue; }
+        if (!/\/(image|header|footer|oleObject|package|chart|diagramData|diagramLayout|diagramQuickStyle|diagramColors|diagramDrawing)$/.test(type)) continue;
+        const tgt = new URL(r.getAttribute('Target'), 'http://x/word/document.xml').pathname.slice(1);
+        const nn = await copyPart(s, k, tgt, done);
+        s.map.rel[id] = addRel(type, relPath('word/document.xml', nn));
+      }
+      // ganti r:id / r:embed / r:link di body
+      const walk = n => { if (n.nodeType !== 1) return; for (const a of Array.from(n.attributes || [])) if (a.name.startsWith('r:') && s.map.rel[a.value]) n.setAttribute(a.name, s.map.rel[a.value]); for (let c = n.firstChild; c; c = c.nextSibling) walk(c); };
+      const body = all(s.doc, 'w:body')[0]; walk(body); fixXml(s.doc, s.map);
+      // 5) section: section pertama formulir mulai dari halaman 1; header/footer kosong bila formulir tidak punya
+      const sects = all(body, 'w:sectPr');
+      sects.forEach((sp, si) => {
+        if (si === 0) { kids(sp, 'w:type').forEach(t => sp.removeChild(t)); let pg = kid(sp, 'w:pgNumType'); if (!pg) { pg = mk(s.doc, 'w:pgNumType'); const after = kids(sp).find(c => /^w:(pgNumType|cols|formProt|vAlign|noEndnote|titlePg|textDirection|bidi|rtlGutter|docGrid|printerSettings)$/.test(c.nodeName)); sp.insertBefore(pg, after || null); } pg.setAttributeNS(W, 'w:start', '1');
+          for (const kind of ['header', 'footer']) for (const typ of ['default', 'first', 'even']) {
+            if (typ === 'first' && !kid(sp, 'w:titlePg')) continue; if (typ === 'even') continue;
+            if (kids(sp, `w:${kind}Reference`).some(e => (e.getAttribute('w:type') || 'default') === typ)) continue;
+            emptyHF = emptyHF || {};
+            if (!emptyHF[kind]) { const nm = `word/m_kosong_${kind}.xml`; out.file(nm, `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:${kind === 'header' ? 'hdr' : 'ftr'} xmlns:w="${W}" xmlns:r="${R}"><w:p/></w:${kind === 'header' ? 'hdr' : 'ftr'}>`);
+              addOverride('/' + nm, `application/vnd.openxmlformats-officedocument.wordprocessingml.${kind}+xml`); emptyHF[kind] = addRel(`http://schemas.openxmlformats.org/officeDocument/2006/relationships/${kind}`, `m_kosong_${kind}.xml`); }
+            const e = mk(s.doc, `w:${kind}Reference`); e.setAttributeNS(W, 'w:type', typ); e.setAttributeNS(R, 'r:id', emptyHF[kind]); sp.insertBefore(e, sp.firstChild);
+          }
+        }
+      });
+      // 6) pindahkan isi ke dokumen gabungan
+      const last = k === srcs.length - 1, nodes = kids(body), fin = nodes[nodes.length - 1] && nodes[nodes.length - 1].nodeName === 'w:sectPr' ? nodes.pop() : null;
+      for (const n of nodes) bbody.appendChild(bdoc.importNode(n, true));
+      if (fin) {
+        if (last) bbody.appendChild(bdoc.importNode(fin, true));
+        else {
+          const sp = bdoc.importNode(fin, true); kids(sp, 'w:type').forEach(t => sp.removeChild(t));
+          const lastN = bbody.lastChild && bbody.lastChild.nodeName === 'w:p' ? bbody.lastChild : null;
+          let pp = lastN && kid(lastN, 'w:pPr');
+          if (lastN && !(pp && kid(pp, 'w:sectPr'))) { if (!pp) { pp = mk(bdoc, 'w:pPr'); lastN.insertBefore(pp, lastN.firstChild); } const rp = kid(pp, 'w:rPr'); pp.insertBefore(sp, rp ? rp.nextSibling : null); }
+          else { // setelah tabel: paragraf pemisah sekecil mungkin supaya tidak menambah halaman
+            const p = mk(bdoc, 'w:p'); pp = mk(bdoc, 'w:pPr'); const spc = mk(bdoc, 'w:spacing'); spc.setAttributeNS(W, 'w:before', '0'); spc.setAttributeNS(W, 'w:after', '0'); spc.setAttributeNS(W, 'w:line', '20'); spc.setAttributeNS(W, 'w:lineRule', 'exact'); pp.appendChild(spc);
+            const rp = mk(bdoc, 'w:rPr'); const sz = mk(bdoc, 'w:sz'); sz.setAttributeNS(W, 'w:val', '2'); rp.appendChild(sz); pp.appendChild(rp); pp.appendChild(sp); p.appendChild(pp); bbody.appendChild(p); }
+        }
+      }
+    }
+    // 7) numbering.xml gabungan
+    let nd = B.num ? parse(ser(B.num)) : parse(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:numbering xmlns:w="${W}"/>`);
+    const nr = nd.documentElement; kids(nr).filter(c => /^w:(abstractNum|num|numIdMacAtCleanup)$/.test(c.nodeName)).forEach(c => nr.removeChild(c));
+    absList.forEach(x => nr.appendChild(nd.importNode(x.c, true))); numList.forEach(x => nr.appendChild(nd.importNode(x.c, true)));
+    out.file('word/numbering.xml', ser(nd));
+    if (!B.num && numList.length) { addRel('http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering', 'numbering.xml'); addOverride('/word/numbering.xml', 'application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml'); }
+    out.file('word/styles.xml', ser(bsty));
+    out.file('word/document.xml', ser(bdoc));
+    out.file('word/_rels/document.xml.rels', ser(brels));
+    out.file('[Content_Types].xml', ser(bct));
+    // bagian lama milik dasar yang tidak lagi dipakai (header/footer/gambar asli) dibuang
+    Object.keys(out.files).forEach(p => { if (/^word\/(header|footer)\d+\.xml$|^word\/_rels\/(header|footer)\d+\.xml\.rels$|^word\/media\/(?!m\d)/.test(p)) out.remove(p); });
+    kids(ctRoot, 'Override').forEach(o => { if (/^\/word\/(header|footer)\d+\.xml$/.test(o.getAttribute('PartName'))) ctRoot.removeChild(o); });
+    out.file('[Content_Types].xml', ser(bct));
+    return { zip: out, logs: srcs.map(s => ({ name: s.f.name, log: s.log })) };
+  }
+  root.MukDocx = { env, fill, merge };
+})(typeof module !== 'undefined' ? module.exports : window);
+// Isi template Word bertanda: {NAMA}, {#daftar}…{/daftar} (paragraf), {#daftar:r}…{/daftar} (baris tabel),
+// {.isian} di dalam daftar, {X*} / {.x*} teks banyak baris (butir "- ", sub-butir "-- ", **tebal**), {?syarat}.
+(function (root) {
+  const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+  const kids = (n, name) => { const a = []; for (let c = n.firstChild; c; c = c.nextSibling) if (c.nodeType === 1 && (!name || c.nodeName === name)) a.push(c); return a; };
+  const all = (n, name) => Array.from(n.getElementsByTagName(name));
+  const kid = (n, name) => kids(n, name)[0] || null;
+  const up = (n, name) => { for (let a = n.parentNode; a; a = a.parentNode) if (a.nodeName === name) return a; return null; };
+  const ptext = p => all(p, 'w:t').map(t => t.textContent).join('');
+  const mk = (d, n) => d.createElementNS(W, n);
+  const setAttr = (e, k, v) => e.setAttributeNS(W, k, v);
+  function setT(t, v) { t.textContent = v; t.setAttribute('xml:space', 'preserve'); }
+  // ganti token di semua w:t di bawah el
+  function subst(el, re, fn) { for (const t of all(el, 'w:t')) { const v = t.textContent; if (v.indexOf('{') < 0) continue; const n = v.replace(re, fn); if (n !== v) setT(t, n); } }
+  // teks banyak baris -> paragraf; butir memakai contoh {bullet} bila ada
+  function rich(p, text, bullet) {
+    bullet = null;   // butir ditulis sebagai teks (•/◦) supaya penomoran Word tidak menyambung antarbagian
+    const d = p.ownerDocument, par = p.parentNode, lines = String(text || '').replace(/\r\n?/g, '\n').split('\n');
+    while (lines.length > 1 && !lines[lines.length - 1].trim()) lines.pop();
+    const rPr0 = (() => { const r = all(p, 'w:r').find(r => kid(r, 'w:t')); const x = r && kid(r, 'w:rPr'); return x ? x.cloneNode(true) : null; })();
+    for (const ln of lines) {
+      const m = ln.match(/^\s*(--|-|•|◦|\*)\s+(.*)$/), sub = m && (m[1] === '--' || m[1] === '◦' || /^\s{2,}/.test(ln));
+      let np;
+      if (m && bullet) { np = bullet.cloneNode(true); kids(np).forEach(c => { if (c.nodeName !== 'w:pPr') np.removeChild(c); });
+        if (sub) { const il = all(np, 'w:ilvl')[0]; if (il) setAttr(il, 'w:val', '1'); } }
+      else { np = p.cloneNode(true); kids(np).forEach(c => { if (c.nodeName !== 'w:pPr') np.removeChild(c); });
+        if (m) { let pp = kid(np, 'w:pPr'); if (!pp) { pp = mk(d, 'w:pPr'); np.insertBefore(pp, np.firstChild); } kids(pp, 'w:ind').forEach(x => pp.removeChild(x)); const ind = mk(d, 'w:ind'); setAttr(ind, 'w:left', sub ? '720' : '360'); setAttr(ind, 'w:hanging', '360'); const rp = kid(pp, 'w:rPr'); pp.insertBefore(ind, rp || null); } }
+      const body = m ? (m && !bullet ? (sub ? '◦\t' : '•\t') : '') + m[2] : ln;
+      body.split(/(\*\*[^*]+\*\*)/).filter(s => s !== '').forEach(seg => {
+        const r = mk(d, 'w:r'); const rp = rPr0 ? rPr0.cloneNode(true) : null;
+        const b = /^\*\*[^*]+\*\*$/.test(seg);
+        if (rp) { all(rp, 'w:b').concat(all(rp, 'w:bCs')).forEach(x => x.parentNode.removeChild(x)); r.appendChild(rp); }
+        if (b) { let x = kid(r, 'w:rPr'); if (!x) { x = mk(d, 'w:rPr'); r.appendChild(x); } x.insertBefore(mk(d, 'w:b'), x.firstChild); }
+        const parts = (b ? seg.slice(2, -2) : seg).split('\t');
+        parts.forEach((s, i) => { if (i) r.appendChild(mk(d, 'w:tab')); const t = mk(d, 'w:t'); setT(t, s); r.appendChild(t); });
+        np.appendChild(r);
+      });
+      par.insertBefore(np, p);
+    }
+    par.removeChild(p);
+  }
+  // cari paragraf contoh {bullet} sesudah p (dalam induk yang sama)
+  function bulletAfter(p) { for (let n = p.nextSibling; n; n = n.nextSibling) if (n.nodeName === 'w:p' && ptext(n).trim() === '{bullet}') return n; return null; }
+  function itemFill(el, item) {
+    // teks banyak baris dulu
+    for (const p of all(el, 'w:p')) { const m = ptext(p).trim().match(/^\{\.(\w+)\*\}$/); if (m) rich(p, item[m[1]], bulletAfter(p)); }
+    subst(el, /\{\.(\w+)\}/g, (_, k) => item[k] == null ? '' : String(item[k]));
+    // sel kelompok: digabung ke bawah
+    if (item.grp !== undefined) for (const tc of all(el, 'w:tc')) if (tc.__grp) {
+      let pr = kid(tc, 'w:tcPr'); if (!pr) { pr = mk(tc.ownerDocument, 'w:tcPr'); tc.insertBefore(pr, tc.firstChild); }
+      kids(pr, 'w:vMerge').forEach(x => pr.removeChild(x)); const vm = mk(tc.ownerDocument, 'w:vMerge'); if (item.grpFirst) setAttr(vm, 'w:val', 'restart'); pr.appendChild(vm);
+      if (!item.grpFirst) for (const t of all(tc, 'w:t')) setT(t, '');
+    }
+  }
+  function loops(doc, lists) {
+    for (let guard = 0; guard < 200; guard++) {
+      const t = all(doc, 'w:t').find(t => /\{#\w+(:r)?\}/.test(t.textContent)); if (!t) break;
+      const m = t.textContent.match(/\{#(\w+)(:r)?\}/), name = m[1], row = !!m[2], tag = row ? 'w:tr' : 'w:p';
+      const start = up(t, tag) || t; const par = start.parentNode;
+      let end = start; for (let n = start; n; n = n.nextSibling) if (n.nodeType === 1 && ptext(n).indexOf('{/' + name + '}') >= 0) { end = n; break; }
+      const group = []; for (let n = start; n; n = n.nextSibling) { if (n.nodeType === 1) group.push(n); if (n === end) break; }
+      group.forEach(g => subst(g, new RegExp('\\{[#/]' + name + '(:r)?\\}', 'g'), () => ''));
+      // tandai sel kelompok
+      group.forEach(g => all(g, 'w:tc').forEach(tc => { if (ptext(tc).indexOf('{.grp}') >= 0) tc.__grp = 1; }));
+      const items = lists[name] || [];
+      for (const it of items) for (const g of group) { const c = g.cloneNode(true); all(g, 'w:tc').forEach((tc, i) => { if (tc.__grp) all(c, 'w:tc')[i].__grp = 1; }); par.insertBefore(c, start); itemFill(c, it); }
+      group.forEach(g => par.removeChild(g));
+    }
+  }
+  function render(doc, data) {
+    const flags = data.flags || {};
+    // syarat: hapus baris/paragraf yang tidak berlaku
+    for (const t of all(doc, 'w:t').filter(t => /\{\?\w+\}/.test(t.textContent))) {
+      const k = t.textContent.match(/\{\?(\w+)\}/)[1];
+      if (!flags[k]) { const el = up(t, 'w:tr') || up(t, 'w:p'); if (el && el.parentNode) el.parentNode.removeChild(el); }
+      else setT(t, t.textContent.replace(/\{\?\w+\}/g, ''));
+    }
+    loops(doc, data.lists || {});
+    for (const p of all(doc, 'w:p')) { const m = ptext(p).trim().match(/^\{([A-Z]\w*)\*\}$/); if (m && p.parentNode) rich(p, (data.vals || {})[m[1]], bulletAfter(p)); }
+    for (const p of all(doc, 'w:p')) if (ptext(p).trim() === '{bullet}' && p.parentNode) p.parentNode.removeChild(p);
+    subst(doc, /\{([A-Za-z]\w*)\}/g, (_, k) => { const v = (data.vals || {})[k]; return v == null ? '' : String(v); });
+    return doc;
+  }
+  root.MukTpl = { render };
+})(typeof module !== 'undefined' ? module.exports : window);
+
+// ===== Buat MUK (khusus admin) =====
+MukDocx.env({ DOMParser, XMLSerializer });
+const MK = new Map(), RM = new Map(), BKF = new Map();
+const MK_ADMIN = 'DHEA NURMALITA SARI', MK_TPL = 'muk-template.zip';
+const MET_L2 = { nbp: 'Belum berpengalaman', bp: 'Berpengalaman' };
+let mkSel = '', mkTab = 'as', mkOpenM = false, mkTplZ = null, mkPvId = '', mkSelA = new Set();
+SheetDB.collection('muk').onSnapshot(s => { for (const ch of s.docChanges()) { if (ch.type === 'removed') MK.delete(ch.doc.id); else MK.set(ch.doc.id, ch.doc.data()); } if (mkOpenM && !document.querySelector('dialog[open]')) mkDraw(); });
+SheetDB.collection('reminder').onSnapshot(s => { for (const ch of s.docChanges()) { if (ch.type === 'removed') RM.delete(ch.doc.id); else RM.set(ch.doc.id, ch.doc.data()); } if (mkOpenM && !document.querySelector('dialog[open]')) mkDraw(); });
+SheetDB.collection('bankf').onSnapshot(s => { for (const ch of s.docChanges()) { if (ch.type === 'removed') BKF.delete(ch.doc.id); else BKF.set(ch.doc.id, ch.doc.data()); } if (bkOpenM && !document.querySelector('dialog[open]')) bkDraw(); });
+const mkToday = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const mkTgl = s => { if (!s) return 'tanggal belum diisi'; const d = new Date(s + 'T00:00:00'); return isNaN(d) ? s : d.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }); };
+// kegiatan yang tersambung ke Reminder memakai nama/batch/tanggal/tempat dari Reminder
+function mkInfo(m) { const r = m.rem && RM.get(m.rem); return r ? { nama: r.nama || m.nama, batch: r.batch || m.batch, tgl: r.tgl || m.tgl, tempat: r.tempat || m.tempat, rem: true } : { nama: m.nama, batch: m.batch, tgl: m.tgl, tempat: m.tempat, rem: false }; }
+const mkLabel = m => { const i = mkInfo(m); return (i.nama || 'Tanpa nama') + (i.batch ? ' · Batch ' + i.batch : ''); };
+function mkPut(id, m) { m.upd = Date.now(); m.by = myName || ''; MK.set(id, m); queue('muk/' + id, () => db.doc('muk/' + id).set(m)); mkDraw(); }
+const mkCur = () => MK.get(mkSel);
+const mkBank = m => m && m.sk ? BK.get(m.sk) : null;
+const mkSkName = m => { const d = mkBank(m); if (d) return d.sk; const r = bkRows().find(x => x.id === m.sk); return r ? r.sk.nama : ''; };
+const mkMet = n => { try { return asMet[UP(n)] || ''; } catch (e) { return ''; } };
+function mkKnown() { try { return [...maNames()]; } catch (e) { return []; } }
+function lev(a, b) { a = a || ''; b = b || ''; const m = a.length, n = b.length; if (!m || !n) return m || n; let p = Array.from({ length: n + 1 }, (_, i) => i); for (let i = 1; i <= m; i++) { const c = [i]; for (let j = 1; j <= n; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; } return p[n]; }
+function mkSimilar(name) {
+  const u = UP(name), ks = mkKnown(); if (!u) return null;
+  let best = null, bs = 1e9;
+  for (const k of ks) { const d = lev(u, k) / Math.max(u.length, k.length); const tok = u.split(' ').filter(w => w.length > 2 && k.split(' ').includes(w)).length; const s = d - tok * 0.15; if (s < bs) { bs = s; best = k; } }
+  return best && bs < 0.34 ? best : null;
+}
+// pemakaian soal di kegiatan lain
+function mkUse(except) { const u = {}; for (const [id, m] of MK) { if (id === except || !m.paket) continue; for (const t of ['pg', 'es', 'li']) (m.paket[t] || []).forEach(x => u[x] = (u[x] || 0) + 1); Object.values(m.paket.pj || {}).forEach(x => u[x] = (u[x] || 0) + 1); } return u; }
+function mkPick(list, n, key, use, skip) {
+  const g = new Map(); list.filter(x => !skip || !skip.has(x.id)).forEach(x => { const k = key(x) || ''; if (!g.has(k)) g.set(k, []); g.get(k).push(x); });
+  for (const a of g.values()) a.sort((x, y) => (use[x.id] || 0) - (use[y.id] || 0) || Math.random() - .5);
+  const ks = [...g.keys()].sort(() => Math.random() - .5), out = [];
+  while (out.length < n && ks.some(k => g.get(k).length)) for (const k of ks) { const a = g.get(k); if (a.length && out.length < n) out.push(a.shift()); }
+  return out;
+}
+const mkKels = d => [...new Set((d.unit || []).map(u => String(u.kel || '')).filter(Boolean))].sort((a, b) => (+a || 0) - (+b || 0) || a.localeCompare(b));
+function mkAssemble(m) {
+  const d = mkBank(m); if (!d) return null; const use = mkUse(mkSel), jml = { ...BK_JML, ...(d.jml || {}) };
+  const uIdx = k => { const i = (d.unit || []).findIndex(u => bkNorm(u.kode) === bkNorm(k)); return i < 0 ? 999 : i; };
+  const ord = (t, arr) => arr.sort((a, b) => uIdx(a.u) - uIdx(b.u) || d[t].indexOf(a) - d[t].indexOf(b));
+  const pg = ord('pg', mkPick((d.pg || []).filter(bkOn), jml.pg, x => x.u, use));
+  const es = mkPick((d.es || []).filter(bkOn), jml.es, x => x.d, use).sort((a, b) => BK_DIM.indexOf(a.d) - BK_DIM.indexOf(b.d));
+  const li = mkPick((d.li || []).filter(bkOn), jml.li, x => x.u, use);
+  const pj = {}; for (const k of mkKels(d)) { const c = mkPick((d.pj || []).filter(x => bkOn(x) && String(x.kel) === k), 1, () => '', use)[0]; if (c) pj[k] = c.id; }
+  return { pg: pg.map(x => x.id), es: es.map(x => x.id), li: li.map(x => x.id), pj, at: Date.now(), by: myName || '' };
+}
+// isi soal untuk MUK: salinan beku bila paket dikunci, selain itu isi bank terbaru
+function mkContent(m) {
+  if (m.kunci && m.snap) return m.snap;
+  const d = mkBank(m); if (!d || !m.paket) return null; const by = (t, ids) => (ids || []).map(id => (d[t] || []).find(x => x.id === id)).filter(Boolean);
+  const pj = {}; for (const [k, id] of Object.entries(m.paket.pj || {})) { const x = (d.pj || []).find(y => y.id === id); if (x) pj[k] = x; }
+  return { sk: d.sk, no: d.no, unit: d.unit || [], peny: d.peny || [], val: d.val || [], jml: { ...BK_JML, ...(d.jml || {}) }, pg: by('pg', m.paket.pg), es: by('es', m.paket.es), li: by('li', m.paket.li), pj };
+}
+
+/* ---------- membuat file Word ---------- */
+async function mkTpl() {
+  if (mkTplZ) return mkTplZ;
+  let r; try { r = await fetch(MK_TPL, { cache: 'no-cache' }); } catch (e) { r = null; }
+  if (!r || !r.ok) throw Object.assign(new Error('Template MUK (muk-template.zip) belum ada di folder aplikasi.'), { user: 1 });
+  const z = await JSZip.loadAsync(await r.arrayBuffer()), man = JSON.parse(await z.file('manifest.json').async('string')), buf = {};
+  for (const it of man.urutan) { const f = z.file('nbp/' + it.f + '.docx'); if (f) buf[it.f] = await f.async('uint8array'); }
+  return (mkTplZ = { man, buf });
+}
+const b64ToU8 = s => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
+function mkData(c, extra) {
+  const units = (c.unit || []).map(u => ({ ...u, kel: String(u.kel || '') }));
+  const unit = units.map((u, i) => ({ no: i + 1, kode: u.kode, judul: u.judul, grp: 'Kelompok Pekerjaan ' + u.kel, grpFirst: i === 0 || units[i - 1].kel !== u.kel }));
+  const pg = c.pg.map((x, i) => ({ no: i + 1, q: x.q, a: x.o[0], b: x.o[1], c: x.o[2], d: x.o[3], kunci: x.k + '. ' + (x.o['abcd'.indexOf(x.k)] || '') }));
+  const h = Math.ceil(pg.length / 2), pp = [...Array(h)].map((_, i) => ({ n1: (i + 1) + '.', k1: pg[i].kunci, n2: pg[i + h] ? (i + h + 1) + '.' : '', k2: pg[i + h] ? pg[i + h].kunci : '' }));
+  const es = c.es.map((x, i) => ({ no: (i + 1) + '.', q: x.q, d: x.d || '', k: x.k || '' }));
+  const nl = Math.max(c.li.length, c.jml?.li || 0), li = [...Array(nl)].map((_, i) => ({ no: (i + 1) + '.', q: c.li[i]?.q || '', k: c.li[i]?.k || '' }));
+  const pv = (l, i) => (l || [])[i] || {};
+  return { vals: { SKEMA: (c.sk || '').toUpperCase(), Skema: c.sk || '', NOSKEMA: c.no || '', PEN1: pv(c.peny, 0).n || '', PEN1MET: pv(c.peny, 0).met || '', PEN2: pv(c.peny, 1).n || '', PEN2MET: pv(c.peny, 1).met || '', VAL1: pv(c.val, 0).n || '', VAL1MET: pv(c.val, 0).met || '', VAL2: pv(c.val, 1).n || '', VAL2MET: pv(c.val, 1).met || '', ...(extra || {}) },
+    flags: { pj: Object.keys(c.pj || {}).length > 0, es: es.length > 0, pg: pg.length > 0 }, lists: { unit, ub: units.map(u => ({ judul: u.judul })), pg, pp, es, li } };
+}
+// daftar bagian Word untuk satu asesi (urutan dari manifest template)
+async function mkParts(m, a) {
+  const T = await mkTpl(), c = mkContent(m); if (!c) throw Object.assign(new Error('Paket soal belum dirakit.'), { user: 1 });
+  const base = mkData(c), person = { asesi: UP(a.n), asesor: UP(a.as), noreg: mkMet(a.as), admin: MK_ADMIN }, out = [], miss = [];
+  for (const it of T.man.urutan) {
+    if (it.skema) { const f = BKF.get(m.sk + '~' + it.f); if (f && f.x) out.push({ name: it.f, buf: b64ToU8(f.x), data: null }); else miss.push(it.f === 'mapa01' ? 'MAPA.01' : 'MAPA.02'); continue; }
+    if (it.if && !base.flags[it.if]) continue;
+    const buf = T.buf[it.f]; if (!buf) continue;
+    const reps = it.perKel ? Object.keys(c.pj || {}).sort((x, y) => (+x || 0) - (+y || 0)).map(k => ({ k, p: c.pj[k] })) : [{}];
+    for (const r of reps) {
+      const data = r.p ? { ...base, vals: { ...base.vals, KODEPJ: r.p.kode || ('DIT ' + r.k), S: r.p.s, T: r.p.t, A: r.p.a, R: r.p.r }, lists: { ...base.lists, fk: c.unit.filter(u => String(u.kel) === r.k) } } : base;
+      out.push({ name: it.f + (r.k ? '-' + r.k : ''), buf, render: d => MukTpl.render(d, data), data: it.kosong ? null : { ...person, sampul: it.f === 'sampul' } });
+    }
+  }
+  return { parts: out, miss };
+}
+async function mkDocx(m, list, opt) {
+  let parts = [], miss = [];
+  for (const a of list) { const r = await mkParts(m, a); parts = parts.concat(r.parts); miss = r.miss; }
+  const res = await MukDocx.merge(JSZip, parts, opt || {});
+  return { blob: await res.zip.generateAsync({ type: 'blob', compression: 'DEFLATE', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }), miss };
+}
+const mkFile = (m, a) => ('MUK ' + (a ? a.n + ' ' : '') + mkLabel(m)).replace(/[^\p{L}\p{N} ._-]+/gu, ' ').replace(/\s+/g, ' ').trim();
+async function mkSaveBlob(blob, name) { const data = new Uint8Array(await blob.arrayBuffer()); dl.save({ filename: name, data }); }
+let mkDocxLib = null;
+function mkLoadPreview() {
+  if (window.docx?.renderAsync) return Promise.resolve();
+  return mkDocxLib || (mkDocxLib = new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/docx-preview@0.3.5/dist/docx-preview.min.js'; s.onload = res; s.onerror = () => { mkDocxLib = null; rej(new Error('Pratinjau tidak bisa dimuat. Periksa koneksi internet.')); }; document.head.appendChild(s); }));
+}
+async function mkPrint(blob) {
+  await mkLoadPreview();
+  const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(f);
+  const d = f.contentDocument; d.open(); d.write('<!DOCTYPE html><html><head><title>MUK</title><style>@page{margin:0}html,body{margin:0;background:#fff}.docx-wrapper{background:#fff!important;padding:0!important;display:block!important}.docx-wrapper>section.docx{box-shadow:none!important;margin:0 auto!important;break-after:page}</style></head><body></body></html>'); d.close();
+  await docx.renderAsync(blob, d.body, d.head, { inWrapper: true, ignoreLastRenderedPageBreak: true, experimental: true });
+  await new Promise(r => setTimeout(r, 600));
+  f.contentWindow.focus(); f.contentWindow.print();
+  setTimeout(() => f.remove(), 60000);
+}
+
+/* ---------- halaman ---------- */
+document.head.insertAdjacentHTML('beforeend', `<style>
+#pgMuk[hidden]{display:none}
+.mkSec{font-size:12px;font-weight:700;color:var(--mute);margin:10px 4px 2px;text-transform:uppercase;letter-spacing:.04em}
+.mkRow{display:grid;grid-template-columns:30px minmax(0,1fr) minmax(0,1fr) 150px 88px;gap:8px;align-items:start;padding:10px 4px;border-bottom:1px solid var(--line);font-size:14.5px}
+.mkRow.h{font-size:12.5px;color:var(--mute);font-weight:700;padding:6px 4px}
+.mkRow .no{color:var(--mute);font-weight:700;text-align:right}
+.mkRow small{display:block;font-size:12.5px;margin-top:2px}.mkRow .ok{color:light-dark(#17703f,#8fe3b4)}.mkRow .wa{color:light-dark(#8a5a00,#ffd27a)}
+.mkRow select{min-height:36px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:14px;width:100%;padding:0 6px}
+.mkRow .ac{display:flex;gap:4px;justify-content:flex-end}
+.mkRow .x,.mkIt .x{min-height:34px;min-width:34px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.mkUse{font-size:12px;font-weight:700;border:0;background:none;padding:0;color:var(--blue-tx);text-decoration:underline;cursor:pointer}
+.mkIt{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:4px 10px;padding:9px 4px;border-bottom:1px solid var(--line)}
+.mkIt .no{color:var(--mute);font-weight:700;text-align:right}.mkIt .q{font-size:14.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mkIt .mt{font-size:12.5px;color:var(--mute);margin-top:2px;display:flex;gap:4px 10px;flex-wrap:wrap}
+.mkIt .ac{display:flex;gap:6px;align-items:start}.mkIt .btn{min-height:34px;font-size:13.5px;padding:0 10px}
+.mkPk h4{margin:18px 0 4px;font-size:15px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mkPj{display:grid;grid-template-columns:120px minmax(0,1fr);gap:8px;align-items:center;margin:6px 0}
+.mkPj select{min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:14.5px;width:100%;padding:0 8px}
+.mkLock{border-radius:12px;padding:10px 14px;margin:8px 0;font-size:14px;background:var(--blue-bg);color:var(--blue-tx);font-weight:600}
+.mkNote{border-radius:12px;padding:10px 14px;margin:8px 0;font-size:14px;background:light-dark(#fff3cf,#3a2f12);color:light-dark(#5e3d00,#ffd27a)}
+.mkDl{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:16px;align-items:start}
+.mkDl .lst{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.mkA{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line);cursor:pointer}
+.mkA:last-child{border-bottom:0}.mkA.on{background:var(--blue-bg)}.mkA input{width:18px;height:18px;accent-color:var(--blue)}
+.mkA b{font-size:14px;display:block;line-height:1.3}.mkA small{color:var(--mute);font-size:12px}
+.mkA .btn{min-height:32px;font-size:13px;padding:0 9px}
+.mkAll{display:flex;gap:8px;align-items:center;padding:8px 10px;background:var(--card);font-size:13.5px;font-weight:600}
+.mkAll input{width:18px;height:18px;accent-color:var(--blue)}
+#mkPv{border:1px solid var(--line);border-radius:12px;min-height:420px;max-height:78vh;overflow:auto;background:light-dark(#e9ecef,#1d2430);position:relative}
+#mkPv .docx-wrapper{background:transparent!important;padding:12px!important}
+#mkPv .docx-wrapper>section.docx{box-shadow:0 2px 10px rgba(0,0,0,.18)!important;margin-bottom:12px!important;transform-origin:top left}
+.mkPvMsg{padding:40px 20px;text-align:center;color:var(--mute)}
+.mkBar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+body.pgx #apb .hback{display:none}
+@media(max-width:900px){.mkRow{grid-template-columns:24px minmax(0,1fr) auto}.mkRow>:nth-child(3){grid-column:2;grid-row:2}.mkRow .ac{grid-column:3;grid-row:1/3}.mkRow.h{display:none}.mkRow .c3{display:none}.mkDl{grid-template-columns:1fr}#mkPv{max-height:none;min-height:300px}.mkPj{grid-template-columns:1fr}}
+</style>`);
+document.querySelector('footer.foot').insertAdjacentHTML('beforebegin', `<div id="pgMuk" hidden>
+  <div class="bkTop"><div class="bkTopIn">
+    <div><h1>Buat MUK</h1><p class="bkSub" id="mkSub"></p></div>
+    <div class="acts"><button type="button" class="btn pri" id="mkNew">Kegiatan baru</button></div>
+  </div></div>
+  <div class="bkWrap">
+    <aside class="bkL" aria-label="Daftar kegiatan"><input type="search" id="mkFind" placeholder="Cari kegiatan atau batch" aria-label="Cari kegiatan"><div id="mkList"></div></aside>
+    <section class="bkR" id="mkDet" aria-live="polite"></section>
+  </div>
+  <input type="file" id="mkFile" accept=".xlsx,.xls,.csv" hidden>
+</div>`);
+document.body.insertAdjacentHTML('beforeend', `<dialog id="mMk" aria-labelledby="mkeT"><div class="mb">
+  <h3 id="mkeT">Kegiatan baru</h3><p id="mkeInfo"></p>
+  <label>Nama kegiatan<input type="text" id="mkeNama" list="kegList" autocomplete="off" placeholder="mis. Sertifikasi General Banking"></label>
+  <div class="two"><label>Batch<input type="text" id="mkeBatch" placeholder="mis. 7"></label><label>Tanggal pelaksanaan<input type="date" id="mkeTgl"></label></div>
+  <label>Tempat<input type="text" id="mkeTempat" placeholder="mis. Zoom Meeting"></label>
+  <label>Skema<select id="mkeSk"></select></label>
+  <label class="bkSw" id="mkeRemL" style="margin-top:14px"><input type="checkbox" id="mkeRem" checked> Tambahkan juga ke Reminder</label>
+  <div class="bkErr" id="mkeErr" aria-live="polite"></div>
+  <div class="mact"><button type="button" class="btn" id="mkeNo">Batal</button><button type="button" class="btn pri" id="mkeOk">Simpan</button></div>
+</div></dialog>
+<dialog id="mMkA" aria-labelledby="mkaT"><div class="mb">
+  <h3 id="mkaT">Tambah asesi</h3>
+  <label>Nama asesi<input type="text" id="mkaN" autocomplete="off"></label>
+  <label>Nama asesor<input type="text" id="mkaAs" list="mkAsList" autocomplete="off"><datalist id="mkAsList"></datalist></label>
+  <label>Metode<select id="mkaM"><option value="nbp">Belum berpengalaman</option><option value="bp">Berpengalaman</option></select></label>
+  <div class="bkErr" id="mkaErr" aria-live="polite"></div>
+  <div class="mact"><button type="button" class="btn" id="mkaNo">Batal</button><button type="button" class="btn pri" id="mkaOk">Simpan</button></div>
+</div></dialog>
+<dialog id="mMkP" class="wide" aria-labelledby="mkpT"><div class="mb">
+  <h3 id="mkpT">Pilih soal</h3><p id="mkpInfo"></p>
+  <input type="search" id="mkpQ" placeholder="Cari soal" aria-label="Cari soal" style="width:100%;min-height:42px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);font-size:15px">
+  <div id="mkpList" style="max-height:52vh;overflow:auto;margin-top:8px"></div>
+  <div class="mact"><button type="button" class="btn" id="mkpNo">Tutup</button></div>
+</div></dialog>`);
+
+function mkOpen() { mkOpenM = true; document.body.classList.add('pgx'); $('pgMuk').hidden = false; scrollTo({ top: 0 }); mkDraw(); }
+function mkClose() { if (!mkOpenM) return; mkOpenM = false; document.body.classList.remove('pgx', 'bkDet'); $('pgMuk').hidden = true; }
+function mkRemFree() { const used = new Set([...MK.values()].map(m => m.rem).filter(Boolean)), t = mkToday(); return [...RM.entries()].filter(([id, r]) => !used.has(id) && r.nama && (!r.tgl || r.tgl >= t)).sort((a, b) => String(a[1].tgl).localeCompare(String(b[1].tgl))); }
+function mkDraw() {
+  if (!mkOpenM) return;
+  const q = bkNorm($('mkFind').value), t = mkToday();
+  const all = [...MK.entries()].map(([id, m]) => ({ id, m, i: mkInfo(m) })).sort((a, b) => String(a.i.tgl || '9').localeCompare(String(b.i.tgl || '9')));
+  const fit = x => !q || bkNorm([x.i.nama, x.i.batch, mkSkName(x.m)].join(' ')).includes(q);
+  const next = all.filter(x => !x.i.tgl || x.i.tgl >= t), past = all.filter(x => x.i.tgl && x.i.tgl < t).reverse(), free = mkRemFree();
+  $('mkSub').textContent = `${next.length} kegiatan akan datang${free.length ? ` · ${free.length} event Reminder belum dibuatkan MUK` : ''}`;
+  if (!mkSel || !MK.has(mkSel)) mkSel = (next[0] || past[0] || {}).id || '';
+  const card = x => { const a = (x.m.asesi || []).length, pk = x.m.paket && (x.m.paket.pg || []).length;
+    return `<button type="button" class="bkS${x.id === mkSel ? ' on' : ''}" data-mk="${esc(x.id)}"><b>${esc(mkLabel(x.m))}</b><small>${esc(mkTgl(x.i.tgl))}${mkSkName(x.m) ? ' · ' + esc(mkSkName(x.m)) : ''}</small>
+      <span class="ct"><span class="bkC${a ? ' g' : ''}">${a} asesi</span><span class="bkC${pk ? ' g' : ''}">${x.m.kunci ? 'paket dikunci' : pk ? 'paket siap' : 'paket belum ada'}</span>${x.i.rem ? '<span class="bkC">Reminder</span>' : ''}</span></button>`; };
+  $('mkList').innerHTML = (next.filter(fit).length ? '<div class="mkSec">Akan datang</div>' + next.filter(fit).map(card).join('') : '')
+    + (free.length && !q ? '<div class="mkSec">Dari Reminder, belum ada MUK</div>' + free.map(([id, r]) => `<button type="button" class="bkS" data-rem="${esc(id)}"><b>${esc(r.nama)}${r.batch ? ' · Batch ' + esc(r.batch) : ''}</b><small>${esc(mkTgl(r.tgl))}</small><span class="ct"><span class="bkC w">+ Buat MUK</span></span></button>`).join('') : '')
+    + (past.filter(fit).length ? '<div class="mkSec">Sudah lewat</div>' + past.filter(fit).map(card).join('') : '')
+    || '<p class="muted" style="padding:8px">Belum ada kegiatan. Tekan "Kegiatan baru", atau buat event di Reminder dulu.</p>';
+  mkDrawDet();
+}
+function mkDrawDet() {
+  const m = mkCur(), el = $('mkDet');
+  if (!m) { el.innerHTML = '<div class="bkEmpty"><h3>Pilih atau buat kegiatan</h3><p>MUK dibuat per kegiatan: isi daftar asesi, rakit paket soal dari bank soal, lalu unduh.</p><div class="acts"><button type="button" class="btn pri" data-mk="new">Kegiatan baru</button></div></div>'; return; }
+  const i = mkInfo(m), d = mkBank(m), na = (m.asesi || []).length;
+  const back = '<button type="button" class="btn bkBack" data-mk="back">← Semua kegiatan</button>';
+  const warnA = (m.asesi || []).filter(a => !mkMet(a.as)).length;
+  el.innerHTML = `${back}<div class="bkDh"><div><h2>${esc(mkLabel(m))}</h2><p>${esc(mkTgl(i.tgl))}${i.tempat ? ' · ' + esc(i.tempat) : ''}<br>${mkSkName(m) ? esc(mkSkName(m)) : '<b class="bad">Skema belum dipilih</b>'}${i.rem ? ' · tersambung ke Reminder' : ''}</p></div>
+    <div class="acts"><button type="button" class="btn" data-mk="edit">Ubah kegiatan</button><button type="button" class="btn dng" data-mk="del">Hapus</button></div></div>
+    ${m.sk && !d ? '<div class="mkNote">Skema ini belum punya bank soal. Isi dulu di menu Skema &amp; bank soal.</div>' : ''}
+    <div class="seg bkTabs" role="tablist">${[['as', '1 · Asesi', warnA], ['pk', '2 · Paket soal', 0], ['dl', '3 · Pratinjau & unduh', 0]].map(([k, t, n]) => `<button type="button" role="tab" data-mt="${k}" class="${k === mkTab ? 'on' : ''}" aria-selected="${k === mkTab}">${esc(t)}${n ? `<em title="${n} asesor perlu dicek">${n}</em>` : ''}</button>`).join('')}</div>
+    <div id="mkBody"></div>`;
+  if (mkTab === 'as') mkDrawAs(m); else if (mkTab === 'pk') mkDrawPk(m); else mkDrawDl(m);
+}
+function mkDrawAs(m) {
+  const A0 = m.asesi || [], box = $('mkBody');
+  box.innerHTML = `<div class="mkBar"><button type="button" class="btn pri" data-mk="up">Unggah Excel asesi</button><button type="button" class="btn" data-mk="tpl">Unduh format Excel</button><button type="button" class="btn" data-mk="addA">+ Tambah asesi</button></div>
+    ${A0.length ? `<div class="mkRow h"><span></span><span>Asesi</span><span>Asesor · No. MET</span><span class="c3">Metode</span><span></span></div>` + A0.map((a, k) => { const met = mkMet(a.as), sim = met ? null : mkSimilar(a.as);
+      return `<div class="mkRow" data-a="${esc(a.id)}"><span class="no">${k + 1}</span><span>${esc(a.n)}<small class="muted c4">${esc(MET_L2[a.m] || '')}</small></span>
+        <span>${esc(a.as || '–')}${met ? `<small class="ok">${esc(met)}</small>` : sim && sim !== UP(a.as) ? `<small class="wa">Mirip ${esc(sim)}? <button type="button" class="mkUse" data-sim="${esc(sim)}">Pakai</button></small>` : `<small class="wa">${a.as ? 'MET belum ada di Data master' : 'Asesor belum diisi'}</small>`}</span>
+        <span class="c3"><select data-met aria-label="Metode">${Object.entries(MET_L2).map(([v, l]) => `<option value="${v}"${a.m === v ? ' selected' : ''}>${l}</option>`).join('')}</select></span>
+        <span class="ac"><button type="button" class="x" data-ea aria-label="Ubah asesi">✎</button><button type="button" class="x" data-da aria-label="Hapus asesi">✕</button></span></div>`; }).join('')
+      : '<div class="bkEmpty"><h3>Belum ada asesi</h3><p>Unggah Excel berisi kolom Nama Asesi, Nama Asesor dan Metode (Berpengalaman / Belum berpengalaman).</p></div>'}
+    ${A0.some(a => a.m === 'bp') ? '<div class="mkNote">Template MUK asesi berpengalaman belum tersedia, jadi asesi berpengalaman belum bisa diunduh. Kirimkan set formulirnya untuk ditambahkan.</div>' : ''}`;
+}
+function mkDrawPk(m) {
+  const box = $('mkBody'), d = mkBank(m);
+  if (!m.sk) { box.innerHTML = '<div class="bkEmpty"><h3>Skema belum dipilih</h3><p>Pilih skema lewat "Ubah kegiatan".</p></div>'; return; }
+  if (!d) { box.innerHTML = '<div class="bkEmpty"><h3>Bank soal skema ini masih kosong</h3><p>Isi bank soal dulu di menu Skema &amp; bank soal.</p></div>'; return; }
+  if (!m.paket) { box.innerHTML = `<div class="bkEmpty"><h3>Paket soal belum dirakit</h3><p>Aplikasi mengambil ${d.jml?.pg ?? BK_JML.pg} soal pilihan ganda (merata per unit), ${d.jml?.es ?? BK_JML.es} esai (per dimensi), ${d.jml?.li ?? BK_JML.li} pertanyaan lisan dan satu proyek per kelompok, mengutamakan soal yang paling jarang dipakai di kegiatan lain.</p><div class="acts"><button type="button" class="btn pri" data-mk="rakit">Rakit paket soal</button></div></div>`; return; }
+  const c = mkContent(m), use = mkUse(mkSel), lock = !!m.kunci, jml = c.jml || { ...BK_JML, ...(d.jml || {}) };
+  const it = (t, x, k) => `<div class="mkIt" data-t="${t}" data-id="${esc(x.id)}"><span class="no">${k + 1}</span><div><div class="q">${esc(x.q || x.t || '')}</div><div class="mt">${t === 'pg' ? `<span>Kunci <b>${esc(x.k)}</b></span>` : ''}${t === 'es' && x.d ? `<span>${esc(x.d)}</span>` : ''}${x.u ? `<span>Unit ${esc(x.u)}</span>` : ''}<span>dipakai ${use[x.id] || 0}× di kegiatan lain</span>${!lock && (d[t] || []).every(y => y.id !== x.id) ? '<span class="bad">sudah dihapus dari bank</span>' : ''}</div></div>
+    ${lock ? '' : `<div class="ac"><button type="button" class="btn" data-sw>Tukar</button><button type="button" class="x" data-rm aria-label="Keluarkan dari paket">✕</button></div>`}</div>`;
+  const sec = (t, title, list, want) => `<h4>${title} <span class="bkC${list.length < want ? ' w' : ' g'}">${list.length} dari ${want}</span>${lock ? '' : `<button type="button" class="lnk" data-add="${t}" style="min-height:0;padding:0;margin-left:auto">+ Tambah soal</button>`}</h4>${list.map((x, k) => it(t, x, k)).join('') || '<p class="muted">Tidak ada.</p>'}`;
+  const kels = mkKels(c);
+  box.innerHTML = `<div class="mkPk">${lock ? `<div class="mkLock">🔒 Paket dikunci ${m.kunciAt ? 'sejak ' + esc(bkTime(m.kunciAt)) : ''}. Isi soal dibekukan, jadi MUK yang dicetak ulang tetap sama walau bank soal diubah.</div>` : ''}
+    <div class="mkBar">${lock ? '<button type="button" class="btn" data-mk="unlock">Buka kunci</button>' : '<button type="button" class="btn" data-mk="rakit">Acak ulang semua</button><button type="button" class="btn pri" data-mk="lock">Kunci paket</button>'}</div>
+    <h4>IA.04 Proyek singkat</h4>${kels.map(k => { const cur = c.pj[k], opts = (lock ? [cur].filter(Boolean) : (d.pj || []).filter(x => bkOn(x) && String(x.kel) === k));
+      return `<div class="mkPj"><b>Kelompok ${esc(k)}</b><select data-pj="${esc(k)}"${lock ? ' disabled' : ''}><option value="">— tidak ada proyek —</option>${opts.map(x => `<option value="${esc(x.id)}"${cur && cur.id === x.id ? ' selected' : ''}>${esc((x.kode ? x.kode + ' · ' : '') + String(x.t || x.a || '').slice(0, 90))}${lock ? '' : ` (dipakai ${use[x.id] || 0}×)`}</option>`).join('')}</select></div>`; }).join('') || '<p class="muted">Unit kompetensi belum punya kelompok pekerjaan.</p>'}
+    ${sec('pg', 'IA.05 Pilihan ganda', c.pg, jml.pg)}${sec('es', 'IA.06 Esai', c.es, jml.es)}${sec('li', 'IA.07 Lisan', c.li, jml.li)}</div>`;
+}
+function mkDrawDl(m) {
+  const box = $('mkBody'), A0 = (m.asesi || []).filter(a => a.m !== 'bp'), c = mkContent(m);
+  const miss = ['mapa01', 'mapa02'].filter(f => !BKF.get(m.sk + '~' + f)).map(f => f === 'mapa01' ? 'MAPA.01' : 'MAPA.02');
+  if (!A0.length || !c) { box.innerHTML = `<div class="bkEmpty"><h3>${!c ? 'Rakit paket soal dulu' : 'Belum ada asesi belum berpengalaman'}</h3><p>${!c ? 'MUK disusun dari paket soal kegiatan ini.' : 'Isi daftar asesi di langkah 1.'}</p></div>`; return; }
+  for (const id of [...mkSelA]) if (!A0.some(a => a.id === id)) mkSelA.delete(id);
+  if (!mkPvId || !A0.some(a => a.id === mkPvId)) mkPvId = A0[0].id;
+  const n = mkSelA.size;
+  box.innerHTML = `${miss.length ? `<div class="mkNote">${miss.join(' dan ')} skema ini belum diunggah, jadi belum ikut di MUK. Unggah lewat Skema &amp; bank soal → Template Word skema.</div>` : ''}
+    ${m.kunci ? '' : '<div class="mkNote">Paket soal belum dikunci. MUK memakai isi bank soal terbaru; kunci paket di langkah 2 supaya isi soal tidak berubah lagi.</div>'}
+    <div class="mkDl"><div><div class="lst"><label class="mkAll"><input type="checkbox" id="mkAllC"${n && n === A0.length ? ' checked' : ''}> Pilih semua (${A0.length} asesi)</label>
+      ${A0.map(a => `<div class="mkA${a.id === mkPvId ? ' on' : ''}" data-pa="${esc(a.id)}"><input type="checkbox" data-ck aria-label="Pilih ${esc(a.n)}"${mkSelA.has(a.id) ? ' checked' : ''}><span><b>${esc(a.n)}</b><small>${esc(a.as || '')}</small></span><span style="display:flex;gap:4px"><button type="button" class="btn" data-dw title="Unduh Word">Word</button><button type="button" class="btn" data-dp title="Simpan sebagai PDF lewat jendela cetak">PDF</button></span></div>`).join('')}</div>
+      <div class="mkBar" style="margin-top:10px"><button type="button" class="btn pri" data-mk="zip"${n ? '' : ' disabled'}>Word terpilih (ZIP)</button><button type="button" class="btn" data-mk="gab"${n ? '' : ' disabled'}>Word gabungan</button><button type="button" class="btn" data-mk="pdfs"${n ? '' : ' disabled'}>PDF gabungan</button></div>
+      <p class="muted" style="font-size:13px;margin:0">Pratinjau hanya perkiraan tampilan (kotak teks di sampul dan beberapa garis bisa tidak tampil); file Word-nya tetap lengkap. PDF dibuat lewat jendela cetak browser: pilih "Simpan sebagai PDF". Untuk hasil paling rapi, buka file Word lalu simpan sebagai PDF dari Word.</p></div>
+      <div id="mkPv"><div class="mkPvMsg">Menyiapkan pratinjau…</div></div></div>`;
+  mkPreview(m);
+}
+let mkPvTok = 0;
+async function mkPreview(m) {
+  const tok = ++mkPvTok, el = $('mkPv'), a = (m.asesi || []).find(x => x.id === mkPvId); if (!el || !a) return;
+  el.innerHTML = '<div class="mkPvMsg">Menyiapkan pratinjau…</div>';
+  try {
+    const [{ blob }] = await Promise.all([mkDocx(m, [a]), mkLoadPreview()]);
+    if (tok !== mkPvTok || !$('mkPv')) return;
+    el.innerHTML = ''; await docx.renderAsync(blob, el, null, { inWrapper: true, ignoreLastRenderedPageBreak: true, experimental: true });
+    const fit = () => { const w = el.clientWidth - 24; el.querySelectorAll('section.docx').forEach(s => { const sw = s.offsetWidth; s.style.zoom = sw > w ? (w / sw).toFixed(3) : ''; }); }; fit();
+  } catch (e) { console.warn(e); if (tok === mkPvTok && $('mkPv')) el.innerHTML = `<div class="mkPvMsg">${esc(e.user ? e.message : 'Pratinjau gagal dibuat: ' + (e.message || e))}</div>`; }
+}
+
+/* ---------- interaksi ---------- */
+$('mkFind').addEventListener('input', mkDraw);
+$('mkNew').addEventListener('click', () => mkEdit(null));
+$('mkList').addEventListener('click', e => {
+  const b = e.target.closest('[data-mk],[data-rem]'); if (!b) return;
+  if (b.dataset.rem) { mkEdit(null, b.dataset.rem); return; }
+  mkSel = b.dataset.mk; mkTab = 'as'; mkPvId = ''; mkSelA = new Set(); document.body.classList.add('bkDet'); mkDraw(); if (matchMedia('(max-width:900px)').matches) scrollTo({ top: 0 });
+});
+let mkBusy = false;
+async function mkRun(label, fn) { if (mkBusy) return; mkBusy = true; toast(label); try { await fn(); } catch (e) { console.warn(e); toast(e.user ? e.message : 'Gagal membuat file: ' + (e.message || e)); } finally { mkBusy = false; } }
+$('mkDet').addEventListener('click', async e => {
+  const m = mkCur(); const b = e.target.closest('button,[data-pa],[data-mt]'); if (!b) return;
+  if (b.dataset.mt) { mkTab = b.dataset.mt; mkDrawDet(); return; }
+  if (b.dataset.mk === 'new') { mkEdit(null); return; }
+  if (!m) return; const id = mkSel;
+  const row = b.closest('[data-a]'), aid = row?.dataset.a;
+  if (b.dataset.sim) { const x = JSON.parse(JSON.stringify(m)); const a = x.asesi.find(y => y.id === aid); a.as = b.dataset.sim; mkPut(id, x); toast('Nama asesor diganti menjadi ' + b.dataset.sim + '.'); return; }
+  if (b.matches('[data-da]')) { if (!await ask('Hapus asesi?', `${m.asesi.find(a => a.id === aid)?.n || 'Asesi'} dihapus dari kegiatan ini.`, 'Hapus')) return; const x = JSON.parse(JSON.stringify(m)); x.asesi = x.asesi.filter(a => a.id !== aid); mkPut(id, x); return; }
+  if (b.matches('[data-ea]')) { mkEditA(aid); return; }
+  const it = b.closest('.mkIt');
+  if (it && (b.matches('[data-sw]') || b.matches('[data-rm]'))) {
+    const t = it.dataset.t, xid = it.dataset.id, x = JSON.parse(JSON.stringify(m)), d = mkBank(m), list = x.paket[t];
+    const i = list.indexOf(xid);
+    if (b.matches('[data-rm]')) list.splice(i, 1);
+    else { const cur = (d[t] || []).find(y => y.id === xid), key = t === 'es' ? (y => y.d) : (y => y.u);
+      const alt = mkPick((d[t] || []).filter(y => bkOn(y) && (!cur || key(y) === key(cur))), 1, () => '', mkUse(id), new Set(list))[0] || mkPick((d[t] || []).filter(bkOn), 1, () => '', mkUse(id), new Set(list))[0];
+      if (!alt) { toast('Tidak ada soal lain yang bisa dipakai.'); return; } list[i] = alt.id; }
+    mkPut(id, x); return;
+  }
+  if (b.dataset.add) { mkPickOpen(b.dataset.add); return; }
+  const pa = b.closest('[data-pa]');
+  if (pa) {
+    const a = m.asesi.find(y => y.id === pa.dataset.pa);
+    if (b.matches('[data-dw]')) { mkRun('Membuat file Word…', async () => { const r = await mkDocx(m, [a]); await mkSaveBlob(r.blob, mkFile(m, a) + '.docx'); toast('File Word diunduh.'); }); return; }
+    if (b.matches('[data-dp]')) { mkRun('Menyiapkan PDF…', async () => { const r = await mkDocx(m, [a], { unicodeSymbols: true }); await mkPrint(r.blob); }); return; }
+    if (e.target.matches('[data-ck]')) return;
+    mkPvId = a.id; $('mkBody').querySelectorAll('.mkA').forEach(x => x.classList.toggle('on', x === pa)); mkPreview(m); return;
+  }
+  const k = b.dataset.mk;
+  if (k === 'back') { document.body.classList.remove('bkDet'); mkDraw(); return; }
+  if (k === 'edit') { mkEdit(id); return; }
+  if (k === 'del') { if (!await ask('Hapus kegiatan ini?', `Daftar asesi dan paket soal "${mkLabel(m)}" dihapus dari Buat MUK. Event di Reminder tidak ikut terhapus.`, 'Hapus')) return; MK.delete(id); queue('muk/' + id, () => db.doc('muk/' + id).delete()); mkSel = ''; mkDraw(); toast('Kegiatan dihapus.'); return; }
+  if (k === 'up') { $('mkFile').value = ''; $('mkFile').click(); return; }
+  if (k === 'tpl') { const W = XLSX.utils.book_new(), ws = XLSX.utils.aoa_to_sheet([['No', 'Nama Asesi', 'Nama Asesor', 'Metode'], [1, 'Contoh Nama Asesi', 'Nama Asesor', 'Belum berpengalaman']]); ws['!cols'] = [{ wch: 5 }, { wch: 36 }, { wch: 32 }, { wch: 22 }]; XLSX.utils.book_append_sheet(W, ws, 'Asesi'); dl.save({ filename: 'Format daftar asesi MUK.xlsx', data: XLSX.write(W, { bookType: 'xlsx', type: 'array' }) }); return; }
+  if (k === 'addA') { mkEditA(''); return; }
+  if (k === 'rakit') { if (m.paket && !await ask('Acak ulang paket soal?', 'Semua soal di paket diganti dengan pilihan baru dari bank soal.', 'Acak ulang')) return; const p = mkAssemble(m); if (!p) return; mkPut(id, { ...JSON.parse(JSON.stringify(m)), paket: p }); toast('Paket soal dirakit.'); return; }
+  if (k === 'lock') { const c = mkContent(m); if (!c) return; if (!c.pg.length && !c.es.length) { toast('Paket masih kosong.'); return; }
+    if (!await ask('Kunci paket soal?', 'Isi soal dibekukan untuk kegiatan ini. Perubahan di bank soal sesudahnya tidak ikut ke MUK kegiatan ini.', 'Kunci')) return;
+    mkPut(id, { ...JSON.parse(JSON.stringify(m)), kunci: true, kunciAt: Date.now(), snap: JSON.parse(JSON.stringify(c)) }); toast('Paket dikunci.'); return; }
+  if (k === 'unlock') { if (!await ask('Buka kunci paket?', 'MUK akan kembali memakai isi bank soal terbaru, termasuk perubahan sejak paket dikunci.', 'Buka kunci')) return; const x = JSON.parse(JSON.stringify(m)); x.kunci = false; delete x.snap; delete x.kunciAt; mkPut(id, x); return; }
+  const sel = (m.asesi || []).filter(a => a.m !== 'bp' && mkSelA.has(a.id));
+  if (k === 'zip') { mkRun(`Membuat ${sel.length} file Word…`, async () => { const z = new JSZip(); for (const a of sel) { const r = await mkDocx(m, [a]); z.file(mkFile(m, a) + '.docx', r.blob); } await mkSaveBlob(await z.generateAsync({ type: 'blob' }), mkFile(m) + '.zip'); toast(`${sel.length} file Word diunduh dalam ZIP.`); }); return; }
+  if (k === 'gab') { mkRun('Menggabungkan MUK…', async () => { const r = await mkDocx(m, sel); await mkSaveBlob(r.blob, mkFile(m) + ' (' + sel.length + ' asesi).docx'); toast('File Word gabungan diunduh.'); }); return; }
+  if (k === 'pdfs') { mkRun('Menyiapkan PDF…', async () => { const r = await mkDocx(m, sel, { unicodeSymbols: true }); await mkPrint(r.blob); }); return; }
+});
+$('mkDet').addEventListener('change', e => {
+  const m = mkCur(); if (!m) return;
+  if (e.target.matches('[data-met]')) { const x = JSON.parse(JSON.stringify(m)); x.asesi.find(a => a.id === e.target.closest('[data-a]').dataset.a).m = e.target.value; mkPut(mkSel, x); return; }
+  if (e.target.matches('[data-pj]')) { const x = JSON.parse(JSON.stringify(m)); x.paket.pj = { ...(x.paket.pj || {}) }; if (e.target.value) x.paket.pj[e.target.dataset.pj] = e.target.value; else delete x.paket.pj[e.target.dataset.pj]; mkPut(mkSel, x); return; }
+  if (e.target.id === 'mkAllC') { const A0 = (m.asesi || []).filter(a => a.m !== 'bp'); mkSelA = e.target.checked ? new Set(A0.map(a => a.id)) : new Set(); mkDrawDl(m); return; }
+  if (e.target.matches('[data-ck]')) { const id = e.target.closest('[data-pa]').dataset.pa; if (e.target.checked) mkSelA.add(id); else mkSelA.delete(id); const n = mkSelA.size; $('mkBody').querySelectorAll('[data-mk=zip],[data-mk=gab],[data-mk=pdfs]').forEach(b => b.disabled = !n); $('mkAllC').checked = n === (m.asesi || []).filter(a => a.m !== 'bp').length; }
+});
+// unggah Excel asesi
+$('mkFile').addEventListener('change', async e => {
+  const f = e.target.files[0], m = mkCur(); if (!f || !m) return;
+  try {
+    const wb = XLSX.read(new Uint8Array(await f.arrayBuffer()), { type: 'array' }), rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '', raw: false, blankrows: false });
+    const h = rows.findIndex(r => r.some(c => /^(nama\s*)?(asesi|peserta)$/i.test(String(c).trim()))); if (h < 0) { toast('Kolom "Nama Asesi" tidak ditemukan di sheet pertama.'); return; }
+    const head = rows[h].map(c => bkNorm(c)), ix = re => head.findIndex(c => re.test(c));
+    const iN = ix(/^(nama\s*)?(asesi|peserta)$/), iA = ix(/asesor/), iM = ix(/metode|jenis|pengalaman/);
+    const x = JSON.parse(JSON.stringify(m)); x.asesi = x.asesi || []; let add = 0, dup = 0;
+    for (const r of rows.slice(h + 1)) { const n = String(r[iN] || '').trim().replace(/\s+/g, ' '); if (!n) continue;
+      if (x.asesi.some(a => UP(a.n) === UP(n))) { dup++; continue; }
+      const mt = iM >= 0 && /^berpengalaman|^bp$/i.test(String(r[iM]).trim()) ? 'bp' : 'nbp';
+      x.asesi.push({ id: bkUid(), n, as: iA >= 0 ? String(r[iA] || '').trim().replace(/\s+/g, ' ') : '', m: mt }); add++; }
+    mkPut(mkSel, x); toast(`${add} asesi ditambahkan${dup ? `, ${dup} nama yang sudah ada dilewati` : ''}.`);
+  } catch (x) { console.warn(x); toast('File tidak bisa dibaca. Pastikan berformat Excel.'); }
+});
+// tambah/ubah asesi
+let mkAid = '';
+function mkEditA(aid) {
+  const m = mkCur(), a = (m.asesi || []).find(x => x.id === aid); mkAid = aid || '';
+  $('mkaT').textContent = a ? 'Ubah asesi' : 'Tambah asesi'; $('mkaN').value = a?.n || ''; $('mkaAs').value = a?.as || ''; $('mkaM').value = a?.m || 'nbp'; $('mkaErr').textContent = '';
+  $('mkAsList').innerHTML = mkKnown().map(n => `<option value="${esc(n)}">`).join(''); $('mMkA').showModal(); $('mkaN').focus();
+}
+$('mkaNo').addEventListener('click', () => $('mMkA').close());
+['mkaN', 'mkaAs'].forEach(i => $(i).addEventListener('input', () => { $('mkaErr').textContent = ''; }));
+$('mkaOk').addEventListener('click', () => {
+  const m = mkCur(), n = $('mkaN').value.trim().replace(/\s+/g, ' '); if (!n) { $('mkaErr').textContent = 'Isi nama asesi.'; $('mkaN').focus(); return; }
+  const x = JSON.parse(JSON.stringify(m)); x.asesi = x.asesi || [];
+  if (x.asesi.some(a => a.id !== mkAid && UP(a.n) === UP(n))) { $('mkaErr').textContent = 'Nama asesi ini sudah ada di kegiatan.'; $('mkaN').focus(); return; }
+  const v = { n, as: $('mkaAs').value.trim().replace(/\s+/g, ' '), m: $('mkaM').value };
+  if (mkAid) Object.assign(x.asesi.find(a => a.id === mkAid), v); else x.asesi.push({ id: bkUid(), ...v });
+  mkPut(mkSel, x); $('mMkA').close();
+});
+// pilih soal tambahan
+let mkPickT = '';
+function mkPickOpen(t) { mkPickT = t; $('mkpT').textContent = 'Tambah ' + { pg: 'soal pilihan ganda', es: 'soal esai', li: 'pertanyaan lisan' }[t]; $('mkpInfo').textContent = 'Klik "Tambah" pada soal yang ingin dimasukkan ke paket.'; $('mkpQ').value = ''; mkPickDraw(); $('mMkP').showModal(); }
+function mkPickDraw() {
+  const m = mkCur(), d = mkBank(m), q = bkNorm($('mkpQ').value), use = mkUse(mkSel), inP = new Set(m.paket[mkPickT] || []);
+  const list = (d[mkPickT] || []).filter(x => bkOn(x) && !inP.has(x.id) && (!q || bkNorm(x.q).includes(q)));
+  $('mkpList').innerHTML = list.map(x => `<div class="mkIt" data-id="${esc(x.id)}"><span class="no">${(d[mkPickT] || []).indexOf(x) + 1}</span><div><div class="q">${esc(x.q)}</div><div class="mt">${x.u ? `<span>Unit ${esc(x.u)}</span>` : ''}${x.d ? `<span>${esc(x.d)}</span>` : ''}<span>dipakai ${use[x.id] || 0}×</span></div></div><div class="ac"><button type="button" class="btn" data-pk>Tambah</button></div></div>`).join('') || '<p class="muted">Tidak ada soal aktif lain.</p>';
+}
+$('mkpQ').addEventListener('input', mkPickDraw);
+$('mkpNo').addEventListener('click', () => { $('mMkP').close(); mkDraw(); });
+$('mkpList').addEventListener('click', e => { const b = e.target.closest('[data-pk]'); if (!b) return; const m = mkCur(), x = JSON.parse(JSON.stringify(m)); x.paket[mkPickT].push(b.closest('[data-id]').dataset.id); m.paket = x.paket; MK.set(mkSel, x); mkPut(mkSel, x); mkPickDraw(); });
+// kegiatan baru / ubah
+let mkEid = '', mkRid = '';
+function mkEdit(id, remId) {
+  const m = id ? MK.get(id) : null; mkEid = id || ''; mkRid = remId || m?.rem || '';
+  const r = mkRid ? RM.get(mkRid) : null, i = m ? mkInfo(m) : r ? { nama: r.nama, batch: r.batch, tgl: r.tgl, tempat: r.tempat } : {};
+  $('mkeT').textContent = m ? 'Ubah kegiatan' : 'Kegiatan baru';
+  $('mkeInfo').textContent = r ? 'Tersambung ke event Reminder. Perubahan nama, batch, tanggal dan tempat ikut tersimpan di Reminder.' : 'Data kegiatan untuk sampul dan nama file MUK.';
+  $('mkeNama').value = i.nama || ''; $('mkeBatch').value = i.batch || ''; $('mkeTgl').value = i.tgl || ''; $('mkeTempat').value = i.tempat || '';
+  const rows = bkRows(); let sk = m?.sk || '';
+  if (!sk && i.nama) { const g = skGuess?.(i.nama); const f = g && rows.find(x => bkNorm(x.sk.nama) === bkNorm(g.nama || g)); if (f) sk = f.id; }
+  $('mkeSk').innerHTML = '<option value="">— pilih skema —</option>' + rows.map(x => `<option value="${esc(x.id)}"${x.id === sk ? ' selected' : ''}>${esc(x.sk.nama)}${x.d ? '' : ' (bank soal kosong)'}</option>`).join('');
+  $('mkeRemL').hidden = !!r; $('mkeRem').checked = true; $('mkeErr').textContent = '';
+  if (m?.paket && m.sk) $('mkeSk').dataset.old = m.sk; else delete $('mkeSk').dataset.old;
+  $('mMk').showModal(); $('mkeNama').focus();
+}
+$('mkeNo').addEventListener('click', () => $('mMk').close());
+['mkeNama', 'mkeTgl', 'mkeSk'].forEach(i => $(i).addEventListener('input', () => { $('mkeErr').textContent = ''; }));
+$('mkeOk').addEventListener('click', async () => {
+  const v = { nama: $('mkeNama').value.trim().replace(/\s+/g, ' '), batch: $('mkeBatch').value.trim(), tgl: $('mkeTgl').value, tempat: $('mkeTempat').value.trim() }, sk = $('mkeSk').value;
+  if (!v.nama) { $('mkeErr').textContent = 'Isi nama kegiatan.'; $('mkeNama').focus(); return; }
+  if (!sk) { $('mkeErr').textContent = 'Pilih skema.'; $('mkeSk').focus(); return; }
+  const old = mkEid ? JSON.parse(JSON.stringify(MK.get(mkEid))) : null;
+  if (old && old.paket && old.sk && old.sk !== sk) { $('mMk').close(); if (!await ask('Ganti skema?', 'Paket soal yang sudah dirakit dihapus karena berasal dari skema lama.', 'Ganti skema')) { $('mMk').showModal(); return; } delete old.paket; delete old.snap; old.kunci = false; }
+  let rem = mkRid;
+  if (!rem && $('mkeRem').checked) { rem = 'm' + bkUid().slice(1); queue('reminder/' + rem, () => db.doc('reminder/' + rem).set({ ...v, jam: '', perlu: false, dok: '', link: '', batas: '', bjam: '', sent: {}, teks: {} })); RM.set(rem, { ...v }); }
+  else if (rem && RM.get(rem)) { const r = RM.get(rem); if (['nama', 'batch', 'tgl', 'tempat'].some(k => (r[k] || '') !== v[k])) { RM.set(rem, { ...r, ...v }); queue('reminder/' + rem, () => db.doc('reminder/' + rem).update(v)); } }
+  const id = mkEid || bkUid(), m = { ...(old || { asesi: [], dibuat: Date.now() }), ...v, sk, rem: rem || '' };
+  if ($('mMk').open) $('mMk').close();
+  mkSel = id; mkPut(id, m); document.body.classList.add('bkDet'); toast(mkEid ? 'Kegiatan diperbarui.' : 'Kegiatan dibuat.');
+});
+
+/* ---------- Skema & bank soal: template Word skema (MAPA) + riwayat pemakaian ---------- */
+{
+  const _dd = bkDrawDet;
+  bkDrawDet = function () {
+    _dd.apply(this, arguments);
+    const r = bkCur(); if (!r || !r.d) return; const cards = $('bkDet').querySelector('.bkCards'); if (!cards) return;
+    const f = k => BKF.get(r.id + '~' + k), row = (k, lab) => { const x = f(k);
+      return `<li style="align-items:center;flex-wrap:wrap"><span class="r">${lab}</span><span style="flex:1;min-width:0">${x ? `${esc(x.n)} <span class="muted">· ${Math.round((x.sz || 0) / 1024)} KB</span>` : '<span class="muted">belum diunggah</span>'}</span>
+        <span style="display:flex;gap:10px"><button type="button" class="lnk" data-bf="${k}" style="min-height:0;padding:0">${x ? 'Ganti' : 'Unggah'}</button>${x ? `<button type="button" class="lnk" data-bfd="${k}" style="min-height:0;padding:0">Unduh</button><button type="button" class="lnk" data-bfx="${k}" style="min-height:0;padding:0;color:var(--bad)">Hapus</button>` : ''}</span></li>`; };
+    cards.insertAdjacentHTML('beforeend', `<div class="bkCard"><h3>Template Word skema</h3><ul class="bkPv">${row('mapa01', 'MAPA.01')}${row('mapa02', 'MAPA.02')}</ul><p class="muted" style="font-size:12.5px;margin:6px 0 0">Ikut ke MUK apa adanya. Formulir lain memakai template bawaan.</p></div>`);
+    if (!$('bkMapaIn')) $('pgBank').insertAdjacentHTML('beforeend', '<input type="file" id="bkMapaIn" accept=".docx" hidden>');
+  };
+  const _di = bkDrawItems;
+  bkDrawItems = function () {
+    _di.apply(this, arguments);
+    if (bkTab === 'unit') return; const use = mkUse('');
+    $('bkItems')?.querySelectorAll('.bkIt[data-id]').forEach(el => { const n = use[el.dataset.id] || 0; if (n) el.querySelector('.mt')?.insertAdjacentHTML('beforeend', `<span>dipakai di ${n} kegiatan</span>`); });
+  };
+  let bfK = '';
+  $('bkDet').addEventListener('click', async e => {
+    const r = bkCur(); if (!r) return;
+    const up = e.target.closest('[data-bf]'), dn = e.target.closest('[data-bfd]'), rx = e.target.closest('[data-bfx]');
+    if (up) { bfK = up.dataset.bf; $('bkMapaIn').value = ''; $('bkMapaIn').click(); }
+    if (dn) { const x = BKF.get(r.id + '~' + dn.dataset.bfd); dl.save({ filename: x.n, data: b64ToU8(x.x) }); }
+    if (rx) { const k = rx.dataset.bfx; if (!await ask('Hapus template?', `${k === 'mapa01' ? 'MAPA.01' : 'MAPA.02'} skema ini tidak ikut lagi di MUK.`, 'Hapus')) return; BKF.delete(r.id + '~' + k); queue('bankf/' + r.id + '~' + k, () => db.doc('bankf/' + r.id + '~' + k).delete()); bkDraw(); }
+  });
+  document.addEventListener('change', async e => {
+    if (e.target.id !== 'bkMapaIn') return; const f = e.target.files[0], r = bkCur(); if (!f || !r) return;
+    if (!/\.docx$/i.test(f.name)) { toast('Pilih file Word (.docx).'); return; }
+    const u8 = new Uint8Array(await f.arrayBuffer());
+    try { const z = await JSZip.loadAsync(u8); if (!z.file('word/document.xml')) throw 0; } catch (x) { toast('File Word tidak bisa dibaca.'); return; }
+    let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+    const b64 = btoa(s); if (b64.length > 440000) { toast(`File terlalu besar (${Math.round(f.size / 1024)} KB). Batasnya sekitar 320 KB; kecilkan gambar di dalamnya dulu.`); return; }
+    const id = r.id + '~' + bfK, d = { n: f.name, x: b64, sz: f.size, upd: Date.now(), by: myName || '' };
+    BKF.set(id, d); queue('bankf/' + id, () => db.doc('bankf/' + id).set(d)); bkDraw(); toast((bfK === 'mapa01' ? 'MAPA.01' : 'MAPA.02') + ' tersimpan.');
+  });
+}
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input:not([data-live]),select:not([data-live]),textarea:not([data-live])').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
