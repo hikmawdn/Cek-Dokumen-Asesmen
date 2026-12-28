@@ -468,7 +468,7 @@ dialog .mb>.mact:last-child{position:sticky;bottom:0;z-index:3;background:var(--
 .foot{max-width:1240px;margin:8px auto 0;padding:18px clamp(16px,4vw,40px) 28px;border-top:1px solid var(--line);color:var(--mute);font-size:13px;line-height:1.6;text-align:center}
 .foot b{color:var(--ink);font-weight:600}
 </style>
-<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Buat MUK · Versi 20261228.1524</span></footer>
+<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Buat MUK · Versi 20261228.1619</span></footer>
 <script>document.getElementById('fYear').textContent = new Date().getFullYear();</script>
 
 <dialog id="mUp"><div class="mb">
@@ -3473,6 +3473,9 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 body:not(.r-admin) #maUsTab{display:none}
 </style>`);
 const _applyRole0 = applyRole; applyRole = function () { _applyRole0(); document.body.classList.toggle('r-admin', isAdmin()); };
+// cadangan data lengkap (ada NIP & link scan) dan unduh data asesor (ada NIP): khusus admin
+document.head.insertAdjacentHTML('beforeend', '<style>body:not(.r-admin) #bBak,body:not(.r-admin) #maXl,body:not(.r-admin) .menu:has(>[data-menu=popMa]){display:none!important}</style>');
+for (const id of ['bBak', 'bakXlsx', 'bakSave', 'maXl']) $(id)?.addEventListener('click', e => { if (!isAdmin()) { e.stopImmediatePropagation(); e.preventDefault(); toast(ADMIN_MSG); } }, true);
 let usList = [], usMe = '', usEd = null;
 const tmpPass = () => { const c = 'abcdefghjkmnpqrstuvwxyz23456789', r = crypto.getRandomValues(new Uint32Array(12)); let s = ''; for (let i = 0; i < 12; i++) s += c[r[i] % c.length]; return s.slice(0, 4) + '-' + s.slice(4, 8) + '-' + s.slice(8); };
 const dYmd = ms => { if (!ms) return ''; const d = new Date(ms); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };

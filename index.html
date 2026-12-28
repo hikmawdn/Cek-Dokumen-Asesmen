@@ -467,7 +467,7 @@ dialog .mb>.mact:last-child{position:sticky;bottom:0;z-index:3;background:var(--
 .foot{max-width:1240px;margin:8px auto 0;padding:18px clamp(16px,4vw,40px) 28px;border-top:1px solid var(--line);color:var(--mute);font-size:13px;line-height:1.6;text-align:center}
 .foot b{color:var(--ink);font-weight:600}
 </style>
-<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Versi 20261228.1513</span></footer>
+<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Versi 20261228.1619</span></footer>
 <script>document.getElementById('fYear').textContent = new Date().getFullYear();</script>
 
 <dialog id="mUp"><div class="mb">
@@ -3472,6 +3472,9 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 body:not(.r-admin) #maUsTab{display:none}
 </style>`);
 const _applyRole0 = applyRole; applyRole = function () { _applyRole0(); document.body.classList.toggle('r-admin', isAdmin()); };
+// cadangan data lengkap (ada NIP & link scan) dan unduh data asesor (ada NIP): khusus admin
+document.head.insertAdjacentHTML('beforeend', '<style>body:not(.r-admin) #bBak,body:not(.r-admin) #maXl,body:not(.r-admin) .menu:has(>[data-menu=popMa]){display:none!important}</style>');
+for (const id of ['bBak', 'bakXlsx', 'bakSave', 'maXl']) $(id)?.addEventListener('click', e => { if (!isAdmin()) { e.stopImmediatePropagation(); e.preventDefault(); toast(ADMIN_MSG); } }, true);
 let usList = [], usMe = '', usEd = null;
 const tmpPass = () => { const c = 'abcdefghjkmnpqrstuvwxyz23456789', r = crypto.getRandomValues(new Uint32Array(12)); let s = ''; for (let i = 0; i < 12; i++) s += c[r[i] % c.length]; return s.slice(0, 4) + '-' + s.slice(4, 8) + '-' + s.slice(8); };
 const dYmd = ms => { if (!ms) return ''; const d = new Date(ms); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
@@ -4222,6 +4225,245 @@ body.home #popMore #bSet,#popMore #bMaster{display:none}
     if (H === 'as' || H === 'set') { const h0 = H; H = 'buat'; const t2 = setInterval(() => { if (live && myUser && mkOpenM) { clearInterval(t2); go(h0); } }, 300); setTimeout(() => clearInterval(t2), 30000); }
   }
   if (H) { history.replaceState(null, '', location.pathname); const t = setInterval(() => { if (live && myUser) { clearInterval(t); go(H); } }, 300); setTimeout(() => clearInterval(t), 30000); }
+})();
+/* ---------- Dashboard Home: filter tahun/skema/status/asesor, tren, per skema, tindak lanjut ---------- */
+(() => {
+  document.head.insertAdjacentHTML('beforeend', `<style>
+#hSum{--dsNv:var(--blue-tx);--dsNvB:var(--blue-bg);--dsInf:light-dark(#1d5fd1,#8fb3ff);--dsInfB:light-dark(#e8f0fe,#14233b);--dsPu:light-dark(#5b4bc4,#b7acff);--dsPuB:light-dark(#eeebfb,#25203f);--dsG1:light-dark(#2f6fe0,#5b8ff0);--dsG2:light-dark(#0f2f6b,#2a54b0);--dsRed:light-dark(#e5675f,#ff8a80);--dsSoft:light-dark(#eef0f4,#232a33);--dsSh:light-dark(0 1px 3px #0000000d,none)}
+.dsF{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px;position:sticky;top:64px;z-index:6;background:var(--bg);padding:6px 0}
+.dsC{position:relative;display:inline-flex;align-items:center;gap:7px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 30px 8px 11px;font-size:13.5px;color:var(--mute);box-shadow:var(--dsSh);white-space:nowrap;max-width:100%}
+.dsC b{color:var(--ink);overflow:hidden;text-overflow:ellipsis;max-width:220px}.dsC svg{width:16px;height:16px;color:var(--dsNv);flex:none}
+.dsC select{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;font-size:16px}
+.dsC:after{content:"";position:absolute;right:12px;top:50%;width:6px;height:6px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:translateY(-70%) rotate(45deg)}
+.dsC:focus-within{outline:2px solid var(--dsInf);outline-offset:1px}
+.dsF .sp{flex:1}.dsF .lnk{font-size:13.5px}
+.dsBt{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:9px;padding:7px 12px;font:inherit;font-weight:600;font-size:13px;cursor:pointer;display:inline-flex;gap:6px;align-items:center;white-space:nowrap}
+.dsBt:hover{border-color:var(--ink)}.dsBt svg{width:15px;height:15px}.dsBt.go{background:#e8772e;border-color:#e8772e;color:#fff}
+.dsK{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.dsK>button{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:13px 14px 12px;cursor:pointer;box-shadow:var(--dsSh);min-width:0;font:inherit;color:inherit;text-align:left;transition:.15s;display:flex;flex-direction:column}
+.dsK>button:hover:not(:disabled){box-shadow:0 6px 18px #0f2f6b1f;transform:translateY(-1px);border-color:light-dark(#c4cee2,#3a4656)}.dsK>button:disabled{cursor:default}
+.dsK .h{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px;line-height:1.25}.dsK .h .ar{margin-left:auto;color:var(--mute);display:flex}.dsK .h .ar svg{width:14px;height:14px}
+.dsI{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none}.dsI svg{width:17px;height:17px}
+.dsK .m{display:flex;align-items:flex-end;justify-content:space-between;gap:6px;margin:8px 0 6px}
+.dsK .v{font-size:30px;font-weight:800;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.dsK .sl{width:84px;height:34px;flex:none}
+.dsK .f{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:11.5px;color:var(--mute);margin-top:auto}
+.dsTg{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:700;border-radius:6px;padding:2px 7px;white-space:nowrap}
+.c-nv{color:var(--dsNv)}.b-nv{background:var(--dsNvB);color:var(--dsNv)}.c-ok{color:var(--ok)}.b-ok{background:var(--okbg);color:var(--ok)}
+.c-bad{color:var(--bad)}.b-bad{background:var(--badbg);color:var(--bad)}.c-wr{color:var(--warn)}.b-wr{background:var(--warnbg);color:var(--warn)}
+.c-inf{color:var(--dsInf)}.b-inf{background:var(--dsInfB);color:var(--dsInf)}.c-pu{color:var(--dsPu)}.b-pu{background:var(--dsPuB);color:var(--dsPu)}.b-mu{background:var(--dsSoft);color:var(--mute)}
+.dsCard{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:15px 16px;box-shadow:var(--dsSh);min-width:0;margin-bottom:14px}
+.dsCard h3{margin:0;font-size:15px}.dsCard .sub{margin:2px 0 10px;color:var(--mute);font-size:12.5px}
+.dsCh{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap}.dsCh .sp{flex:1}
+.dsPill{font-size:11px;font-weight:700;border-radius:6px;padding:1px 7px;background:var(--warnbg);color:var(--warn);margin-left:6px;vertical-align:2px}
+.dsEv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.dsE{display:flex;gap:11px;align-items:center;border:1px solid var(--line);border-radius:11px;padding:9px 11px;cursor:pointer;background:none;font:inherit;color:inherit;text-align:left;min-width:0}
+.dsE:hover{border-color:var(--ink)}.dsE .dt{width:46px;flex:none;border-radius:9px;background:var(--blue);color:#fff;text-align:center;padding:4px 0;line-height:1.1}
+.dsE .dt b{display:block;font-size:18px}.dsE .dt span{font-size:10.5px;text-transform:uppercase;opacity:.85}
+.dsE .x{min-width:0}.dsE .x b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dsE .x span{font-size:12.5px;color:var(--mute)}
+.dsR2{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:14px;align-items:start}.dsR3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.dsR2>.dsCard,.dsR3>.dsCard{margin-bottom:14px}
+.dsLg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mute);align-items:center}.dsLg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.dsLg .dsh{width:16px;height:0;border-top:2px dashed var(--mute);border-radius:0}
+.dsTr svg{width:100%;height:auto;display:block}.dsTr text{font-family:inherit}.dsTr .sc{overflow-x:auto}
+.dsTr .bar{cursor:pointer}.dsTr .bar:hover rect.v{filter:brightness(1.15)}.dsTr .bar:focus{outline:none}.dsTr .bar:focus rect.hit{stroke:var(--dsInf);stroke-width:2}
+.dsTd{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:10px 0;border-top:1px solid var(--line)}.dsTd:first-of-type{border-top:0}
+.dsTd .x{flex:1 1 100%;min-width:0}.dsTd .x b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dsTd .x span{font-size:12px;color:var(--mute)}
+.dsMini{flex:1;min-width:60px}.dsMini small{display:block;font-size:11px;color:var(--mute)}
+.dsTd .bts{display:flex;gap:6px;margin-left:auto}
+.dsPb{height:7px;border-radius:5px;background:var(--dsSoft);overflow:hidden;display:flex;gap:2px}.dsPb i{display:block;height:100%;border-radius:5px}
+.dsPw{display:flex;align-items:center;gap:8px}.dsPw .dsPb{flex:1;min-width:46px}.dsPw small{width:36px;text-align:right;font-weight:700;font-size:12px}
+.dsT{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}
+.dsT th{font-size:11.5px;color:var(--mute);text-align:left;font-weight:600;padding:6px;background:var(--card)}
+.dsT td{padding:8px 6px;border-top:1px solid var(--line);vertical-align:middle}
+.dsT tr[data-dss],.dsT tr[data-dsa]{cursor:pointer}.dsT tr[data-dss]:hover td,.dsT tr[data-dsa]:hover td{background:var(--card)}
+.dsT .n{text-align:right;font-variant-numeric:tabular-nums}.dsT .nm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;line-height:1.3}.dsT small.s{display:block;color:var(--mute);font-size:11.5px}
+.dsDk{display:grid;grid-template-columns:auto minmax(0,1fr) 30px;gap:8px 10px;align-items:center;font-size:13px}
+.dsDk .c{display:flex;gap:7px;align-items:center;font-weight:600;white-space:nowrap;background:none;border:0;padding:0;font:inherit;font-weight:600;color:inherit;cursor:pointer}.dsDk .c svg{width:15px;height:15px;color:var(--mute)}
+.dsDk .g{height:20px;border-radius:6px;background:var(--dsSoft);position:relative;overflow:hidden}
+.dsDk .g i{position:absolute;inset:0 auto 0 0;border-radius:6px;background:linear-gradient(90deg,#c2372f,#e8772e)}
+.dsDk .g span{position:absolute;right:7px;top:1px;font-size:11.5px;font-weight:700;color:var(--bad)}.dsDk .g i span{color:#fff;right:6px}
+.dsDk .n{text-align:right;font-weight:700}
+.dsNote{font-size:12px;color:var(--mute);margin:8px 0 0}
+.dsHpo{display:none}
+@media(max-width:1250px){.dsK{grid-template-columns:repeat(3,minmax(0,1fr))}.dsR3{grid-template-columns:1fr 1fr}.dsR3>.dsCard:last-child{grid-column:span 2}}
+@media(max-width:980px){.dsR2{grid-template-columns:minmax(0,1fr)}.dsEv{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){
+ .dsF{position:static;flex-wrap:nowrap;overflow-x:auto;margin:0 -14px 12px;padding:6px 14px}.dsC{flex:none}.dsF .sp{display:none}.dsF .dsBt span{display:none}
+ .dsK{grid-template-columns:1fr 1fr;gap:9px}.dsK>button{padding:11px}.dsK .v{font-size:25px}.dsK .sl{width:56px;height:28px}
+ .dsTr .sc svg{min-width:560px}.dsHpo{display:inline}
+ .dsR3{grid-template-columns:minmax(0,1fr)}.dsR3>.dsCard:last-child{grid-column:auto}
+}
+</style>`);
+  const IC = {
+    doc: '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>', ok: '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+    warn: '<path d="M12 3 2 21h20z"/><path d="M12 10v5M12 18h.01"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    scan: '<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/>',
+    award: '<circle cx="12" cy="9" r="6"/><path d="m8.5 14-1.5 7 5-3 5 3-1.5-7"/>', cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    tag: '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>', lay: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>', file: '<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/>',
+    chev: '<path d="m9 6 6 6-6 6"/>', dl: '<path d="M12 3v12m0 0-4-4m4 4 4-4M4 21h16"/>'
+  };
+  const svI = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
+  let gid = 0;
+  const spark = (d, col) => {
+    if (d.length < 2 || !d.some(v => v)) return '';
+    const w = 84, h = 34, mx = Math.max(...d), mn = Math.min(...d), p = d.map((v, i) => [i * (w - 6) / (d.length - 1) + 3, h - 4 - (v - mn) / ((mx - mn) || 1) * (h - 10)]);
+    const ln = p.map((q, i) => (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join(' '), id = 'dsg' + (++gid), L = p[p.length - 1];
+    return `<svg class="sl" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" style="stop-color:${col};stop-opacity:.25"/><stop offset="1" style="stop-color:${col};stop-opacity:0"/></linearGradient></defs><path d="${ln} L${L[0]} ${h} L3 ${h}Z" fill="url(#${id})"/><path d="${ln}" fill="none" style="stroke:${col}" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><circle cx="${L[0]}" cy="${L[1]}" r="3" style="fill:${col}"/></svg>`;
+  };
+  const BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+  const BLF = ['januari', 'februari', 'maret', 'april', 'mei', 'juni', 'juli', 'agustus', 'september', 'oktober', 'november', 'desember'];
+  const bMonth = b => {   // bulan pelaksanaan: dari tanggal batch, bila tidak terbaca dari waktu upload
+    const t = String(b?.tanggal || '').toLowerCase();
+    let m = t.match(/(\d{4})-(\d{1,2})-\d{1,2}/); if (m) return +m[2] - 1;
+    m = t.match(/\d{1,2}[\/.-](\d{1,2})[\/.-]\d{2,4}/); if (m && +m[1] >= 1 && +m[1] <= 12) return +m[1] - 1;
+    const i = BLF.findIndex(x => t.includes(x) || t.includes(x.slice(0, 3) + ' ')); if (i >= 0) return i;
+    return b?.created ? new Date(b.created).getMonth() : -1;
+  };
+  const shortSk = s => String(s || '').replace(/^Jenjang\s+Kualifikasi\s+(\S+)\s+Bidang\s+(.+)$/i, '$2 · KKNI $1');
+  const skOf = b => (b?.skema || shortKeg(b || {}) || 'Tanpa skema').trim();
+  let F = { t: null, s: '', st: '', as: '' };
+  try { Object.assign(F, JSON.parse(sessionStorage.getItem('muk-dash') || '{}')); } catch (e) {}
+  const keep = () => { try { sessionStorage.setItem('muk-dash', JSON.stringify(F)); } catch (e) {} };
+  // kegiatan mendatang (admin): dari Reminder dan Buat MUK
+  const RMv = new Map(), MKv = new Map(); let subd = false;
+  const subscribe = () => {
+    if (subd || myRole !== 'admin' || !window.SheetDB) return; subd = true;
+    try {
+      SheetDB.collection('reminder').onSnapshot(s => { for (const ch of s.docChanges()) { if (ch.type === 'removed') RMv.delete(ch.doc.id); else RMv.set(ch.doc.id, ch.doc.data()); } if (homeV && hTab === 'sum') renderSum(); });
+      SheetDB.collection('muk').onSnapshot(s => { for (const ch of s.docChanges()) { if (ch.type === 'removed') MKv.delete(ch.doc.id); else MKv.set(ch.doc.id, ch.doc.data()); } if (homeV && hTab === 'sum') renderSum(); });
+    } catch (e) {}
+  };
+  const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  function events() {
+    const today = ymd(new Date()), out = [];
+    for (const [id, r] of RMv) if (r.nama && r.tgl && r.tgl >= today) { const mk = [...MKv.entries()].find(([, x]) => x.rem === id); out.push({ tgl: r.tgl, nm: r.nama + (r.batch ? ' · ' + r.batch : ''), n: mk ? (mk[1].asesi || []).length : -1, mk: mk && mk[0] }); }
+    for (const [id, x] of MKv) if (!x.rem && x.tgl && x.tgl >= today) out.push({ tgl: x.tgl, nm: (x.nama || '') + (x.batch ? ' · ' + x.batch : ''), n: (x.asesi || []).length, mk: id });
+    return out.sort((a, b) => a.tgl.localeCompare(b.tgl)).slice(0, 3);
+  }
+  function scope(t) {   // batch & asesi sesuai filter (t = tahun yang dipakai)
+    const bs = new Map([...B.entries()].filter(([, b]) => (!t || bYear(b) === t) && (!F.s || skOf(b) === F.s) && (!F.st || (F.st === 'a' ? !b.arsip : !!b.arsip))));
+    const xs = [...A.values()].filter(a => bs.has(a.b) && (!F.as || (a.asesor || 'Tanpa asesor').trim() === F.as));
+    return { bs, xs };
+  }
+  function rows(t) { const { bs, xs } = scope(t), cs = new Map(xs.map(a => [a.id, calc(a)])); return { bs, xs, cs, st: a => cs.get(a.id).s }; }
+  let R = null;
+  const BLF2 = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+  renderSum = function () {
+    subscribe(); gid = 0;
+    const yrs = [...new Set([...B.values()].map(bYear).filter(Boolean))].sort().reverse();
+    if (F.t === null && yrs.length) { const now = String(new Date().getFullYear()); F.t = yrs.includes(now) ? now : yrs[0]; }
+    if (F.t && yrs.length && !yrs.includes(F.t)) F.t = yrs[0];
+    const FT = F.t || '';
+    const sks = [...new Set([...B.values()].map(skOf))].sort((a, b) => a.localeCompare(b, 'id'));
+    const ass = [...new Set([...A.values()].map(a => (a.asesor || 'Tanpa asesor').trim()))].sort((a, b) => a.localeCompare(b, 'id'));
+    if (F.s && !sks.includes(F.s)) F.s = ''; if (F.as && !ass.includes(F.as)) F.as = '';
+    if (!B.size) { $('hSum').innerHTML = `<div class="empty"><b>Belum ada data</b>Klik Upload Excel untuk memasukkan batch pertama.</div>`; R = null; return; }
+    const D = rows(FT), { xs, bs } = D, n = xs.length, cnt = s => xs.filter(a => D.st(a) === s).length;
+    const L = cnt('lengkap'), T = cnt('tidak'), P = cnt('proses'), SC = xs.filter(a => a.scan).length, K = xs.filter(a => a.hasil === 'K').length, BK = xs.filter(a => a.hasil === 'BK').length;
+    const pc = (v, of = n) => of ? Math.round(v / of * 100) : 0, nsk = new Set([...bs.values()].map(skOf)).size;
+    // filter
+    const chip = (id, ic, lab, opts, v) => { const cur = opts.find(o => o[0] === v) || opts[0]; return `<label class="dsC">${svI(ic)}${lab}: <b>${esc(cur[1])}</b><select id="${id}" aria-label="${lab}">${opts.map(([k, l]) => `<option value="${esc(k)}"${k === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`; };
+    const filt = `<div class="dsF">${chip('dsT', 'cal', 'Tahun', [...yrs.map(y => [y, y]), ['', 'Semua tahun']], FT)}${chip('dsS', 'tag', 'Skema', [['', 'Semua'], ...sks.map(x => [x, x])], F.s)}${chip('dsB', 'lay', 'Status batch', [['', 'Semua'], ['a', 'Aktif'], ['s', 'Selesai']], F.st)}${chip('dsA', 'user', 'Asesor', [['', 'Semua'], ...ass.map(x => [x, x])], F.as)}
+      <button type="button" class="lnk" id="dsRs">Atur ulang</button><span class="sp"></span>${isGuest() ? '' : `<button type="button" class="dsBt" id="dsX" title="Unduh ringkasan (Excel), tanpa NIP dan link scan">${svI('dl')}<span>Unduh ringkasan</span></button>`}</div>`;
+    // deret waktu: per bulan (tahun dipilih) atau per tahun
+    const keys = FT ? BLN.map((_, i) => i) : [...new Set([...bs.values()].map(bYear).filter(Boolean))].sort();
+    const kOf = a => FT ? bMonth(bs.get(a.b)) : bYear(bs.get(a.b));
+    const ser = f => { const m = new Map(); for (const a of xs) if (f(a)) { const k = kOf(a); m.set(k, (m.get(k) || 0) + 1); } return keys.map(k => m.get(k) || 0); };
+    const sAll = ser(() => true), sT = ser(a => D.st(a) === 'tidak');
+    // perbandingan tahun lalu
+    const py = FT ? String(+FT - 1) : '', PD = py ? rows(py) : null, pn = PD ? PD.xs.length : 0;
+    const dTag = () => { if (!PD) return `${bs.size} batch · ${nsk} skema`; if (!pn) return `<span class="dsTg b-mu">belum ada data ${py}</span>`; const d = Math.round((n - pn) / pn * 100); return d ? `<span class="dsTg ${d > 0 ? 'b-ok' : 'b-bad'}">${d > 0 ? '▲' : '▼'} ${Math.abs(d)}%</span> dari ${py}` : `<span class="dsTg b-mu">= ${py}</span>`; };
+    const dPt = () => { if (!PD || !pn) return ''; const d = pc(L) - pc(PD.xs.filter(a => PD.st(a) === 'lengkap').length, pn); return d ? ` · <span class="${d > 0 ? 'c-ok' : 'c-bad'}">${d > 0 ? '▲' : '▼'}${Math.abs(d)} poin</span>` : ''; };
+    const kp = (k, ic, c, col, l, v, sr, f) => `<button type="button" data-dsk="${k}"${v ? '' : ' disabled'} title="${esc(l)}: buka di Cek MUK"><span class="h"><span class="dsI b-${c}">${svI(ic)}</span>${l}<span class="ar">${svI('chev')}</span></span><span class="m"><span class="v c-${c}">${v}</span>${spark(sr, col)}</span><span class="f">${f}</span></button>`;
+    const kpi = `<div class="dsK">
+      ${kp('semua', 'doc', 'nv', 'var(--dsNv)', 'Asesi', n, sAll, dTag())}
+      ${kp('lengkap', 'ok', 'ok', 'var(--ok)', 'Dokumen lengkap', L, ser(a => D.st(a) === 'lengkap'), `<span class="dsTg b-ok">${pc(L)}%</span> dari asesi${dPt()}`)}
+      ${kp('tidak', 'warn', 'bad', 'var(--bad)', 'Tidak lengkap', T, sT, T ? '<span class="dsTg b-bad">⚠ Perlu tindakan</span>' : '<span class="dsTg b-ok">Tidak ada</span>')}
+      ${kp('proses', 'clock', 'wr', 'var(--warn)', 'Belum selesai dicek', P, ser(a => D.st(a) === 'proses'), P ? `<span class="dsTg b-wr">● Sedang dicek</span> ${pc(P)}%` : '<span class="dsTg b-ok">Selesai semua</span>')}
+      ${kp('noscan', 'scan', 'inf', 'var(--dsInf)', 'Sudah discan', SC, ser(a => a.scan), `<span class="dsTg b-inf">${pc(SC)}%</span> · ${n - SC} belum`)}
+      ${kp('hasil', 'award', 'pu', 'var(--dsPu)', 'Hasil asesmen', K + BK, ser(a => a.hasil === 'K' || a.hasil === 'BK'), `<span class="dsTg b-pu">K ${K}</span><span class="dsTg b-bad">BK ${BK}</span> ${n - K - BK} belum`)}</div>`;
+    // kegiatan mendatang (admin)
+    let ev = '';
+    if (myRole === 'admin') {
+      const E = events();
+      ev = `<div class="dsCard"><div class="dsCh"><div><h3>Kegiatan mendatang<span class="dsPill">khusus admin</span></h3><p class="sub">Dari Reminder dan Buat MUK · klik untuk membuka di Buat MUK</p></div><span class="sp"></span><button type="button" class="dsBt" data-dse="">Lihat semua</button></div>${E.length ? `<div class="dsEv">${E.map(e => { const d = new Date(e.tgl + 'T00:00:00'); return `<button type="button" class="dsE" data-dse="${esc(e.mk || '')}"><span class="dt"><b>${String(d.getDate()).padStart(2, '0')}</b><span>${BLN[d.getMonth()]}</span></span><span class="x"><b title="${esc(e.nm)}">${esc(shortSk(e.nm))}</b><span>${e.n >= 0 ? e.n + ' asesi di Buat MUK' : 'Belum ada di Buat MUK'}</span></span></button>`; }).join('')}</div>` : '<p class="dsNote" style="margin:0">Belum ada kegiatan terjadwal.</p>'}</div>`;
+    }
+    // tren
+    const lab = k => FT ? BLN[k] : k, nb = k => [...bs.values()].filter(b => (FT ? bMonth(b) : bYear(b)) === k).length;
+    const W = 640, H = 300, pl = 34, pb = 28, ptp = 24, pr = 10, pw = W - pl - pr, ph = H - ptp - pb, mx = Math.max(1, ...sAll);
+    const p10 = 10 ** Math.floor(Math.log10(mx)), step = Math.max(1, [.1, .2, .5, 1, 2, 5, 10].map(m => m * p10).find(x => mx / x <= 5)), top = Math.ceil(mx / step) * step || step;
+    const y = v => ptp + ph - v / top * ph, cw = pw / Math.max(1, keys.length), bw = Math.min(46, cw * .56);
+    let g = ''; for (let t = 0; t <= Math.round(top / step); t++) { const v = step * t; g += `<line x1="${pl}" x2="${W - pr}" y1="${y(v)}" y2="${y(v)}" style="stroke:var(--line)"/><text x="${pl - 8}" y="${y(v) + 4}" text-anchor="end" font-size="11" style="fill:var(--mute)">${Math.round(v)}</text>`; }
+    keys.forEach((k, i) => { const v = sAll[i], tb = sT[i], ok = v - tb, x = pl + cw * i + (cw - bw) / 2;
+      g += `<g class="bar" data-dsm="${k}" tabindex="0" role="button" aria-label="${lab(k)}: ${v} asesi"><title>${FT ? BLF2[k] + ' ' + FT : k}: ${v} asesi · ${nb(k)} batch${tb ? ` · ${tb} tidak lengkap` : ''}</title><rect class="hit" x="${pl + cw * i}" y="${ptp - 18}" width="${cw}" height="${ph + 18}" fill="transparent" rx="6"/>`;
+      if (ok) g += `<rect class="v" x="${x}" y="${y(ok)}" width="${bw}" height="${y(0) - y(ok)}" rx="4" fill="url(#dsBg)"/>`;
+      if (tb) g += `<rect class="v" x="${x}" y="${y(v)}" width="${bw}" height="${Math.max(2, y(ok) - y(v) - (ok ? 2 : 0))}" rx="3" style="fill:var(--dsRed)"/>`;
+      g += `<text x="${x + bw / 2}" y="${y(v) - 6}" text-anchor="middle" font-size="12" font-weight="700" style="fill:${v ? 'var(--ink)' : 'var(--mute)'}">${v}</text><text x="${x + bw / 2}" y="${H - 8}" text-anchor="middle" font-size="11.5" style="fill:var(--mute)">${lab(k)}</text></g>`; });
+    const act = sAll.filter(v => v).length, avg = act ? sAll.reduce((a, c) => a + c, 0) / (FT ? 12 : act) : 0;
+    if (avg && keys.length > 1) g += `<line x1="${pl}" x2="${W - pr}" y1="${y(avg)}" y2="${y(avg)}" style="stroke:var(--mute)" stroke-dasharray="5 4" stroke-width="1.5" pointer-events="none"/><text x="${pl + 4}" y="${y(avg) - 6}" font-size="11" style="fill:var(--mute)" pointer-events="none">Rata-rata ${Math.round(avg)}/${FT ? 'bulan' : 'tahun'}</text>`;
+    const unk = FT ? xs.filter(a => bMonth(bs.get(a.b)) < 0).length : 0;
+    const tren = `<div class="dsCard dsTr"><div class="dsCh"><div><h3>Tren asesi ${FT ? 'per bulan · ' + FT : 'per tahun'}</h3><p class="sub">Klik batang untuk membuka batch ${FT ? 'pada bulan' : 'pada tahun'} itu${unk ? ` · ${unk} asesi tanpa tanggal tidak tampil` : ''}<span class="dsHpo"> · geser grafik ke samping</span></p></div><span class="sp"></span><div class="dsLg"><span><i style="background:var(--dsG2)"></i>Lengkap/proses</span><span><i style="background:var(--dsRed)"></i>Tidak lengkap</span>${avg && keys.length > 1 ? '<span><i class="dsh"></i>Rata-rata</span>' : ''}</div></div><div class="sc"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Asesi per ${FT ? 'bulan' : 'tahun'}"><defs><linearGradient id="dsBg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" style="stop-color:var(--dsG1)"/><stop offset="1" style="stop-color:var(--dsG2)"/></linearGradient></defs>${g}</svg></div></div>`;
+    // tindak lanjut
+    const tl = [...bs.entries()].map(([id, b]) => { const ys = xs.filter(a => a.b === id); return { id, b, n: ys.length, l: ys.filter(a => D.st(a) === 'lengkap').length, t: ys.filter(a => D.st(a) === 'tidak').length, p: ys.filter(a => D.st(a) === 'proses').length, ns: ys.filter(a => !a.scan).length, as: [...new Set(ys.map(a => (a.asesor || '').trim()).filter(Boolean))] }; })
+      .filter(x => x.n && (x.t || x.p || x.ns)).sort((a, b) => b.t / b.n - a.t / a.n || b.p - a.p || b.ns - a.ns).slice(0, 5);
+    const tlRow = x => { const r = x.t / x.n, m = bMonth(x.b), when = (m >= 0 ? BLN[m] + ' ' : '') + (bYear(x.b) || '');
+      const lb = x.t ? (r >= .2 ? '<span class="dsTg b-bad">Tinggi</span>' : '<span class="dsTg b-wr">Sedang</span>') : x.p ? '<span class="dsTg b-inf">Belum dicek</span>' : '<span class="dsTg b-mu">Belum discan</span>';
+      const why = x.t ? `${x.t} dari ${x.n} asesi tidak lengkap` : x.p ? `${x.p} dari ${x.n} asesi belum dicek` : `${x.ns} dari ${x.n} asesi belum discan`;
+      return `<div class="dsTd"><div class="x"><b title="${esc(bl(x.b))}">${esc(shortSk(bl(x.b)))}</b><span>${esc([when.trim(), x.b.arsip ? 'Selesai' : 'Aktif', x.as.length ? x.as[0] + (x.as.length > 1 ? ' +' + (x.as.length - 1) : '') : ''].filter(Boolean).join(' · '))} · ${why}</span></div>${lb}<div class="dsMini" title="Lengkap ${pc(x.l, x.n)}% · tidak lengkap ${pc(x.t, x.n)}%"><div class="dsPb"><i style="width:${pc(x.l, x.n)}%;background:var(--ok)"></i>${x.t ? `<i style="width:${pc(x.t, x.n)}%;background:var(--bad)"></i>` : ''}</div><small>${pc(x.l, x.n)}% lengkap</small></div><span class="bts"><button type="button" class="dsBt${x.t && r >= .2 ? ' go' : ''}" data-dsb="${esc(x.id)}" data-f="${x.t ? 'tidak' : x.p ? 'proses' : 'noscan'}">Tinjau</button><button type="button" class="dsBt" data-dsb="${esc(x.id)}" data-f="">Detail</button></span></div>`; };
+    const tlH = `<div class="dsCard"><h3>Batch perlu tindak lanjut</h3><p class="sub">Urut dari persentase tidak lengkap terbesar · Tinggi = 20% atau lebih asesi tidak lengkap</p>${tl.length ? tl.map(tlRow).join('') : '<p class="dsNote">Semua batch sudah lengkap dan discan.</p>'}</div>`;
+    // per skema
+    const sm = new Map(); for (const a of xs) { const s = skOf(bs.get(a.b)); const o = sm.get(s) || { s, n: 0, lengkap: 0, tidak: 0, proses: 0, sc: 0, K: 0, BK: 0, bs: new Set() }; o.n++; const st = D.st(a); if (o[st] !== undefined) o[st]++; if (a.scan) o.sc++; if (a.hasil === 'K') o.K++; if (a.hasil === 'BK') o.BK++; o.bs.add(a.b); sm.set(s, o); }
+    const ss = [...sm.values()].sort((a, b) => b.n - a.n);
+    const skSt = o => { const p = pc(o.lengkap, o.n); return p >= 85 ? '<span class="dsTg b-ok">Baik</span>' : o.tidak ? '<span class="dsTg b-wr">Perhatian</span>' : '<span class="dsTg b-inf">Proses</span>'; };
+    const skH = `<div class="dsCard"><h3>Ringkasan per skema</h3><p class="sub">Klik baris untuk menyaring dashboard</p><table class="dsT"><colgroup><col><col style="width:36%"><col style="width:46px"><col style="width:78px"></colgroup><tr><th>Skema</th><th>Lengkap</th><th class="n">Asesi</th><th>Status</th></tr>${ss.map(o => { const p = pc(o.lengkap, o.n); return `<tr data-dss="${esc(o.s)}" title="${esc(o.s)} · ${o.bs.size} batch · ${o.tidak} tidak lengkap · ${o.proses} belum dicek · discan ${pc(o.sc, o.n)}% · K ${o.K} · BK ${o.BK}"><td><div class="nm">${esc(shortSk(o.s))}</div><small class="s">${o.bs.size} batch</small></td><td><div class="dsPw"><div class="dsPb"><i style="width:${p}%;background:${p >= 85 ? 'var(--ok)' : 'var(--warn)'}"></i></div><small>${p}%</small></div></td><td class="n">${o.n}</td><td>${skSt(o)}</td></tr>`; }).join('')}</table></div>`;
+    // per asesor
+    const am = new Map(); for (const a of xs) { const nm = (a.asesor || 'Tanpa asesor').trim(); const o = am.get(nm) || { nm, n: 0, lengkap: 0, tidak: 0, proses: 0, ks: new Set() }; o.n++; const st = D.st(a); if (o[st] !== undefined) o[st]++; o.ks.add(skOf(bs.get(a.b))); am.set(nm, o); }
+    const as = [...am.values()].sort((a, b) => b.tidak - a.tidak || b.proses - a.proses || a.nm.localeCompare(b.nm)), shown = dAsAll ? as : as.slice(0, 6);
+    const asH = `<div class="dsCard"><h3>Progres per asesor</h3><p class="sub">Urut dari yang paling banyak tidak lengkap · klik untuk membuka</p><table class="dsT"><colgroup><col><col style="width:40%"><col style="width:58px"></colgroup><tr><th>Asesor</th><th>Lengkap</th><th class="n">Tdk lkp</th></tr>${shown.map(o => { const p = pc(o.lengkap, o.n); return `<tr data-dsa="${esc(o.nm)}" title="${esc(o.nm)} · ${esc([...o.ks].join(', '))}"><td><div class="nm">${esc(o.nm)}</div><small class="s">${o.lengkap} lengkap dari ${o.n} asesi${o.proses ? ` · ${o.proses} belum dicek` : ''}</small></td><td><div class="dsPw"><div class="dsPb"><i style="width:${p}%;background:var(--ok)"></i>${o.tidak ? `<i style="width:${pc(o.tidak, o.n)}%;background:var(--bad)"></i>` : ''}</div><small>${p}%</small></div></td><td class="n"><span class="dsTg ${o.tidak ? 'b-bad' : 'b-ok'}">${o.tidak}</span></td></tr>`; }).join('')}</table>
+      ${as.length > 6 ? `<button type="button" class="lnk" data-dmore style="margin-top:8px">${dAsAll ? 'Tampilkan 6 teratas' : `Lihat semua asesor (${as.length})`}</button>` : ''}</div>`;
+    // dokumen sering tidak lengkap
+    const dc = new Map(); for (const a of xs) for (const f of reqAll(a)) if (a.st?.[f.id] === 'T') dc.set(f.code, (dc.get(f.code) || 0) + 1);
+    const tp = [...dc.entries()].sort((x, y) => y[1] - x[1]).slice(0, 6), dm = tp[0]?.[1] || 1;
+    const dkH = `<div class="dsCard"><h3>Dokumen paling sering tidak lengkap</h3><p class="sub">${T ? `Dari ${T} asesi yang tidak lengkap` : 'Jumlah asesi yang dokumennya ditandai tidak lengkap'}</p>${tp.length ? `<div class="dsDk">${tp.map(([c, v]) => { const p = pc(v, T || v); return `<button type="button" class="c" data-dsd="${esc(c)}" title="Buka asesi yang ${esc(c)}-nya tidak lengkap">${svI('file')}${esc(c)}</button><div class="g"><i style="width:${v / dm * 100}%">${v / dm >= .45 ? `<span>${p}%</span>` : ''}</i>${v / dm < .45 ? `<span>${p}%</span>` : ''}</div><div class="n">${v}</div>`; }).join('')}</div><p class="dsNote">Klik dokumen untuk membuka asesi yang kurang dokumen itu.</p>` : '<p class="dsNote">Belum ada dokumen yang ditandai tidak lengkap.</p>'}</div>`;
+    $('hSum').innerHTML = filt + (n ? kpi + ev + `<div class="dsR2">${tren}${tlH}</div><div class="dsR3">${skH}${asH}${dkH}</div>` : ev + '<div class="empty"><b>Tidak ada data untuk filter ini</b>Ubah filter atau klik Atur ulang.</div>');
+    R = { D, ss, as, tl, K, BK, L, T, P, SC, n, FT, kOf };
+  };
+  // buka Cek MUK dari dashboard
+  const openSet = (hit, title, f) => { const cnt = new Map(); for (const a of R.D.xs) if (hit(a)) cnt.set(a.b, (cnt.get(a.b) || 0) + 1); if (!cnt.size) return; pickBatch(cnt, title, bid => openFiltered(bid, f || {})); };
+  $('hSum').addEventListener('change', e => {
+    const id = e.target.id; if (!['dsT', 'dsS', 'dsB', 'dsA'].includes(id)) return;
+    F[{ dsT: 't', dsS: 's', dsB: 'st', dsA: 'as' }[id]] = e.target.value; keep(); renderSum();
+  });
+  const barGo = el => { const k = el.dataset.dsm, key = R.FT ? +k : k; openSet(a => R.kOf(a) === key, R.FT ? BLF2[key] + ' ' + R.FT : 'Tahun ' + key, {}); };
+  $('hSum').addEventListener('keydown', e => { const g = e.target.closest?.('[data-dsm]'); if (g && R && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); barGo(g); } });
+  $('hSum').addEventListener('click', e => {
+    if (e.target.closest('#dsRs')) { const yrs = [...new Set([...B.values()].map(bYear).filter(Boolean))].sort().reverse(), now = String(new Date().getFullYear()); F = { t: yrs.includes(now) ? now : (yrs[0] || ''), s: '', st: '', as: '' }; keep(); renderSum(); return; }
+    if (e.target.closest('#dsX')) { dsXlsx(); return; }
+    if (e.target.closest('[data-dse]')) { location.href = 'muk.html#buat'; return; }
+    if (!R) return;
+    const k = e.target.closest('[data-dsk]'); if (k) { const st = k.dataset.dsk; const T = { semua: 'Asesi', lengkap: 'Dokumen lengkap', tidak: 'Tidak lengkap', proses: 'Belum selesai dicek', noscan: 'Sudah discan', hasil: 'Hasil asesmen' }[st];
+      if (st === 'noscan') return openSet(a => !!a.scan, T, { st: 'scan' });
+      if (st === 'hasil') return openSet(a => a.hasil === 'K' || a.hasil === 'BK', T, {});
+      openSet(a => st === 'semua' ? true : R.D.st(a) === st, T, st === 'semua' ? {} : { st }); return; }
+    const g = e.target.closest('[data-dsm]'); if (g) { barGo(g); return; }
+    const b = e.target.closest('[data-dsb]'); if (b) { openFiltered(b.dataset.dsb, b.dataset.f ? { st: b.dataset.f } : {}); return; }
+    const s = e.target.closest('[data-dss]'); if (s) { F.s = s.dataset.dss; keep(); renderSum(); scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    const a = e.target.closest('[data-dsa]'); if (a) { const nm = a.dataset.dsa; openSet(x => (x.asesor || 'Tanpa asesor').trim() === nm, 'Asesor ' + nm, { as: nm === 'Tanpa asesor' ? '' : nm }); return; }
+    const d = e.target.closest('[data-dsd]'); if (d) { const c = d.dataset.dsd; openSet(x => reqAll(x).some(f => f.code === c && x.st?.[f.id] === 'T'), c + ' tidak lengkap', { st: 'tidak' }); return; }
+  }, true);
+  // ringkasan Excel sesuai filter, tanpa NIP dan link scan
+  function dsXlsx() {
+    if (!window.XLSX || !R) { toast('Pembuat Excel belum termuat.'); return; }
+    const d = new Date(), p = n => String(n).padStart(2, '0'), fl = [F.t || 'Semua tahun', F.s || 'Semua skema', F.st === 'a' ? 'Batch aktif' : F.st === 's' ? 'Batch selesai' : 'Semua batch', F.as || 'Semua asesor'];
+    const wb = XLSX.utils.book_new(), add = (aoa, nm, w) => { const ws = XLSX.utils.aoa_to_sheet(aoa); ws['!cols'] = w.map(x => ({ wch: x })); XLSX.utils.book_append_sheet(wb, ws, nm); };
+    add([['Ringkasan dashboard Materi Uji Kompetensi'], ['Lembaga Sertifikasi Profesi (LSP) Bank Mandiri'], [], ['Dibuat', d.toLocaleString('id-ID')], ['Oleh', myName || ''], ['Tahun', fl[0]], ['Skema', fl[1]], ['Status batch', fl[2]], ['Asesor', fl[3]], [],
+      ['Batch', R.D.bs.size], ['Asesi', R.n], ['Dokumen lengkap', R.L], ['Tidak lengkap', R.T], ['Belum selesai dicek', R.P], ['Sudah discan', R.SC], ['Belum discan', R.n - R.SC], ['Kompeten (K)', R.K], ['Belum Kompeten (BK)', R.BK], ['Belum ada hasil', R.n - R.K - R.BK], [], ['Catatan', 'Tanpa NIP dan link scan.']], 'Ringkasan', [22, 50]);
+    add([['Skema', 'Batch', 'Asesi', 'Lengkap', 'Tidak lengkap', 'Belum selesai dicek', '% lengkap', 'Sudah discan', '% discan', 'K', 'BK'], ...R.ss.map(o => [o.s, o.bs.size, o.n, o.lengkap, o.tidak, o.proses, Math.round(o.lengkap / o.n * 100) / 100, o.sc, Math.round(o.sc / o.n * 100) / 100, o.K, o.BK])], 'Per skema', [44, 7, 7, 9, 13, 18, 10, 12, 10, 6, 6]);
+    add([['Asesor', 'Skema', 'Asesi', 'Lengkap', 'Tidak lengkap', 'Belum selesai dicek'], ...R.as.map(o => [o.nm, [...o.ks].join('; '), o.n, o.lengkap, o.tidak, o.proses])], 'Per asesor', [32, 50, 7, 9, 13, 18]);
+    add([['Batch', 'Skema', 'Status batch', 'Asesi', 'Tidak lengkap', 'Belum selesai dicek', 'Belum discan'], ...R.tl.map(x => [bl(x.b), skOf(x.b), x.b.arsip ? 'Selesai' : 'Aktif', x.n, x.t, x.p, x.ns])], 'Batch tindak lanjut', [40, 40, 12, 7, 13, 18, 12]);
+    save(`Ringkasan dashboard ${fl[0]} ${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`, wb).then(() => toast('Ringkasan Excel diunduh.'));
+  }
 })();
 }
 </script>
