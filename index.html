@@ -467,7 +467,7 @@ dialog .mb>.mact:last-child{position:sticky;bottom:0;z-index:3;background:var(--
 .foot{max-width:1240px;margin:8px auto 0;padding:18px clamp(16px,4vw,40px) 28px;border-top:1px solid var(--line);color:var(--mute);font-size:13px;line-height:1.6;text-align:center}
 .foot b{color:var(--ink);font-weight:600}
 </style>
-<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Versi 20261223.2342</span></footer>
+<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Versi 20261228.0859</span></footer>
 <script>document.getElementById('fYear').textContent = new Date().getFullYear();</script>
 
 <dialog id="mUp"><div class="mb">
@@ -4355,7 +4355,7 @@ function sktDrawDet() {
   if (!r) { el.innerHTML = '<div class="bkEmpty"><h3>Belum ada skema</h3><p>Tambahkan skema di daftar skema dulu.</p></div>'; return; }
   el.innerHTML = `<button type="button" class="btn bkBack" data-bk="back">← Semua skema</button><div class="bkDh"><div><h2>${esc(r.sk.nama)}</h2><p>${esc(r.sk.nomor)}${r.d?.upd ? ` · diperbarui ${esc(bkTime(r.d.upd))}${r.d.by ? ' oleh ' + esc(r.d.by) : ''}` : ''}</p></div></div>
     <div class="stGrid"><div class="bkCards stCol" style="margin:0">${sktCard(r, 'nbp')}${sktCard(r, 'bp')}</div>
-    <div class="stPv"><div class="stPvH"><b>Pratinjau MUK gabungan</b><div class="seg" role="tablist">${['nbp', 'bp'].map(k => `<button type="button" data-pm="${k}" class="${k === sktPm ? 'on' : ''}" aria-selected="${k === sktPm}">${SKT_M[k]}</button>`).join('')}</div></div><div id="stPv"></div></div></div>
+    <div class="stPv"><div class="stPvH"><b>Pratinjau MUK gabungan</b><div class="seg" role="tablist">${['nbp', 'bp'].map(k => `<button type="button" data-pm="${k}" class="${k === sktPm ? 'on' : ''}" aria-selected="${k === sktPm}">${SKT_M[k]}</button>`).join('')}</div></div><div id="stPv"></div><p class="muted" style="font-size:12.5px;margin:6px 2px 0">Pratinjau hanya perkiraan tampilan di browser. File Word hasil unduhan sama seperti aslinya.</p></div></div>
     <p class="muted" style="font-size:13.5px;margin-top:14px">Saat membuat MUK, semua form yang dicentang digabung apa adanya sesuai urutan di atas. Aplikasi hanya mengisi nama asesi, nama asesor, No. MET asesor, nama admin, dan batch di sampul; tanggal lama di form dikosongkan, dan FR.AK.04 dibiarkan kosong. Form APL otomatis tidak dicentang. Pratinjau hanya perkiraan tampilan; file Word-nya tetap lengkap.</p>`;
   if (!r.d?.[sktPm]?.files?.length && r.d?.[sktPm === 'nbp' ? 'bp' : 'nbp']?.files?.length) sktPm = sktPm === 'nbp' ? 'bp' : 'nbp', el.querySelectorAll('[data-pm]').forEach(b => { b.classList.toggle('on', b.dataset.pm === sktPm); b.setAttribute('aria-selected', b.dataset.pm === sktPm); });
   sktPreview(r);
@@ -4441,12 +4441,52 @@ $('bkDet').addEventListener('change', e => {
   }
   function headingRole(rows, ri, g, idx) {   // judul "Asesi :" / "Asesor :" / "Admin LSP :" di baris atas, kolom terdekat
     for (let k = ri - 1; k >= Math.max(0, ri - 4); k--) {
-      const hs = rows[k].filter(c => /^(asesi|asesor|admin lsp)\s*:?$/i.test(c.t));
+      const hs = rows[k].filter(c => /^(ditinjau oleh\s+)?(asesi|asesor|admin lsp)\s*:?$/i.test(c.t));
       const rowTxt = rows[k].map(c => c.t).join(' ');
       if (/^nama (penyusun|validator)/i.test(rowTxt)) return 'skip';
-      if (hs.length) { const cur = rows[ri]; const h = (rows[k].length === cur.length && /^(asesi|asesor|admin lsp)\s*:?$/i.test(rows[k][idx] ? rows[k][idx].t : '')) ? rows[k][idx] : hs.filter(x => x.g <= g).sort((a, b) => b.g - a.g)[0] || hs[0]; const t = h.t.toLowerCase(); return t.startsWith('admin') ? 'admin' : t.startsWith('asesor') ? 'asesor' : 'asesi'; }
+      if (hs.length) { const cur = rows[ri]; const h = (rows[k].length === cur.length && /^(ditinjau oleh\s+)?(asesi|asesor|admin lsp)\s*:?$/i.test(rows[k][idx] ? rows[k][idx].t : '')) ? rows[k][idx] : hs.filter(x => x.g <= g).sort((a, b) => b.g - a.g)[0] || hs[0]; const t = h.t.toLowerCase().replace(/^ditinjau oleh\s+/, ''); return t.startsWith('admin') ? 'admin' : t.startsWith('asesor') ? 'asesor' : 'asesi'; }
     }
     return null;
+  }
+  // ---------- lepas mail merge: MERGEFIELD jadi teks biasa ----------
+  function mfVal(name, data) {
+    const n = String(name || '').toUpperCase().replace(/[^A-Z]/g, '');
+    if (!data) return '';
+    if (/MET|NOREG|REG/.test(n)) return data.noreg || '';
+    if (/ASESOR/.test(n)) return data.asesor || '';
+    if (/ASESI|PESERTA/.test(n)) return data.asesi || '';
+    return null;   // tidak dikenal: pakai teks yang tampil, tanpa tautan
+  }
+  function setRunText(doc, r, val) { kids(r).filter(c => c.nodeName !== 'w:rPr').forEach(c => r.removeChild(c)); const t = mk(doc, 'w:t'); t.setAttribute('xml:space', 'preserve'); t.textContent = val; r.appendChild(t); }
+  function unfield(doc, data) {
+    let n = 0;
+    for (const fs of all(doc, 'w:fldSimple')) {
+      const m = /MERGEFIELD\s+"?([^"\\]+?)"?\s*(\\|$)/i.exec(fs.getAttribute('w:instr') || ''); if (!m) continue;
+      const v = mfVal(m[1].trim(), data), runs = kids(fs, 'w:r'), par = fs.parentNode;
+      if (v != null) { runs.slice(1).forEach(r => fs.removeChild(r)); if (runs[0]) setRunText(doc, runs[0], v); else if (v) { const r = mk(doc, 'w:r'); setRunText(doc, r, v); fs.appendChild(r); } }
+      kids(fs).filter(c => c.nodeName === 'w:r').forEach(r => par.insertBefore(r, fs)); par.removeChild(fs); n++;
+    }
+    const st = []; const kill = [];
+    for (const r of all(doc, 'w:r')) {
+      const fc = kid(r, 'w:fldChar'), it = kid(r, 'w:instrText'), typ = fc && fc.getAttribute('w:fldCharType');
+      if (typ === 'begin') { st.push({ b: r, ins: '', meta: [r], res: [], sep: false }); continue; }
+      const f = st[st.length - 1]; if (!f) continue;
+      if (it && !f.sep) { f.ins += it.textContent; f.meta.push(r); continue; }
+      if (typ === 'separate') { f.sep = true; f.meta.push(r); continue; }
+      if (typ === 'end') {
+        st.pop(); f.meta.push(r);
+        const m = /^\s*MERGEFIELD\s+"?([^"\\]+?)"?\s*(\\|$)/i.exec(f.ins);
+        if (m && !st.length) {
+          const v = mfVal(m[1].trim(), data);
+          if (v != null) { const rs = f.res.filter(x => kid(x, 'w:t')); if (rs.length) { setRunText(doc, rs[0], v); rs.slice(1).forEach(x => kill.push(x)); } else if (v) { const nr = r.cloneNode(true); setRunText(doc, nr, v); r.parentNode.insertBefore(nr, r); } }
+          f.meta.forEach(x => kill.push(x)); n++;
+        }
+        continue;
+      }
+      if (f.sep) f.res.push(r);
+    }
+    kill.forEach(x => x.parentNode && x.parentNode.removeChild(x));
+    return n;
   }
   function fill(doc, data, log) {
     for (const tbl of all(doc, 'w:tbl')) {
@@ -4562,7 +4602,7 @@ $('bkDet').addEventListener('change', e => {
         out.file(name.replace(/([^/]+)$/, '_rels/$1.rels'), ser(rd));
       }
       if (/^word\/(header|footer)\d*\.xml$/.test(part)) {
-        const hd = parse(await f.async('string')); fixXml(hd, s.map); if (opts && opts.unicodeSymbols) symToUnicode(hd); out.file(name, ser(hd));
+        const hd = parse(await f.async('string')); unfield(hd, s.f.data); fixXml(hd, s.map); if (opts && opts.unicodeSymbols) symToUnicode(hd); out.file(name, ser(hd));
       } else out.file(name, await f.async('uint8array'));
       const type = ctOf(s, part);
       if (type) { if (/\.(png|jpe?g|gif|emf|wmf|bmp|tiff?|svg)$/i.test(part)) { if (!hasDefault(ext)) { const d = bct.createElementNS(CT, 'Default'); d.setAttribute('Extension', ext); d.setAttribute('ContentType', type); ctRoot.insertBefore(d, ctRoot.firstChild); } } else addOverride('/' + name, type); }
@@ -4580,7 +4620,7 @@ $('bkDet').addEventListener('change', e => {
       s.map = { sty: {}, num: {}, rel: {} };
       // 1) isi nama
       if (s.f.render) s.f.render(s.doc);
-      s.log = data ? fill(s.doc, data, []) : [];
+      { const nf = unfield(s.doc, data); s.log = data ? fill(s.doc, data, []) : []; if (nf) s.log.push('mail merge ' + nf); }
       if (opts && opts.symbolFont) SYMFONT = opts.symbolFont;
       if (opts && opts.unicodeSymbols) { const n = symToUnicode(s.doc); if (n) s.log.push('simbol ' + n); }
       // 2) gaya: sama → pakai gaya dasar; beda → ganti nama. Bila docDefaults beda, "Normal" formulir ini dibuat tersendiri
@@ -4666,6 +4706,9 @@ $('bkDet').addEventListener('change', e => {
     out.file('word/numbering.xml', ser(nd));
     if (!B.num && numList.length) { addRel('http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering', 'numbering.xml'); addOverride('/word/numbering.xml', 'application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml'); }
     out.file('word/styles.xml', ser(bsty));
+    // dokumen hasil tidak lagi terhubung ke sumber mail merge / Excel
+    if (out.file('word/settings.xml')) { const sx = await out.file('word/settings.xml').async('string'); out.file('word/settings.xml', sx.replace(/<w:mailMerge>[\s\S]*?<\/w:mailMerge>|<w:mailMerge\/>/g, '').replace(/<w:attachedTemplate [^>]*\/>/g, '')); }
+    if (out.file('word/_rels/settings.xml.rels')) { const rx = parse(await out.file('word/_rels/settings.xml.rels').async('string')); kids(rx.documentElement, 'Relationship').forEach(r => { if (/mailMergeSource|recipientData|mailMergeHeaderSource|attachedTemplate/.test(r.getAttribute('Type'))) rx.documentElement.removeChild(r); }); out.file('word/_rels/settings.xml.rels', ser(rx)); }
     out.file('word/document.xml', ser(bdoc));
     out.file('word/_rels/document.xml.rels', ser(brels));
     out.file('[Content_Types].xml', ser(bct));
@@ -4863,9 +4906,9 @@ function mkDrawDl(m) {
   const n = mkSelA.size;
   box.innerHTML = `${A0.length < (m.asesi || []).length ? `<div class="mkNote">${(m.asesi || []).length - A0.length} asesi tidak tampil karena template metodenya belum diatur.</div>` : ''}
     <div class="mkDl"><div><div class="lst"><label class="mkAll"><input type="checkbox" id="mkAllC"${n && n === A0.length ? ' checked' : ''}> Pilih semua (${A0.length} asesi)</label>
-      ${A0.map(a => `<div class="mkA${a.id === mkPvId ? ' on' : ''}" data-pa="${esc(a.id)}"><input type="checkbox" data-ck aria-label="Pilih ${esc(a.n)}"${mkSelA.has(a.id) ? ' checked' : ''}><span><b>${esc(a.n)}</b><small>${esc(a.as || '')} · ${esc(MET_L2[a.m] || '')}</small></span><span style="display:flex;gap:4px"><button type="button" class="btn" data-dw title="Unduh Word">Word</button><button type="button" class="btn" data-dp title="Simpan sebagai PDF lewat jendela cetak">PDF</button></span></div>`).join('')}</div>
-      <div class="mkBar" style="margin-top:10px"><button type="button" class="btn pri" data-mk="zip"${n ? '' : ' disabled'}>Word terpilih (ZIP)</button><button type="button" class="btn" data-mk="gab"${n ? '' : ' disabled'}>Word gabungan</button><button type="button" class="btn" data-mk="pdfs"${n ? '' : ' disabled'}>PDF gabungan</button></div>
-      <p class="muted" style="font-size:13px;margin:0">Pratinjau hanya perkiraan tampilan (kotak teks di sampul dan beberapa garis bisa tidak tampil); file Word-nya tetap lengkap. PDF dibuat lewat jendela cetak browser: pilih "Simpan sebagai PDF". Untuk hasil paling rapi, buka file Word lalu simpan sebagai PDF dari Word.</p></div>
+      ${A0.map(a => `<div class="mkA${a.id === mkPvId ? ' on' : ''}" data-pa="${esc(a.id)}"><input type="checkbox" data-ck aria-label="Pilih ${esc(a.n)}"${mkSelA.has(a.id) ? ' checked' : ''}><span><b>${esc(a.n)}</b><small>${esc(a.as || '')} · ${esc(MET_L2[a.m] || '')}</small></span><span style="display:flex;gap:4px"><button type="button" class="btn" data-dw title="Unduh Word">Word</button></span></div>`).join('')}</div>
+      <div class="mkBar" style="margin-top:10px"><button type="button" class="btn pri" data-mk="zip"${n ? '' : ' disabled'}>Word terpilih (ZIP)</button><button type="button" class="btn" data-mk="gab"${n ? '' : ' disabled'}>Word gabungan</button></div>
+      <p class="muted" style="font-size:13px;margin:0">Pratinjau hanya perkiraan tampilan di browser (kotak teks di sampul, font dan beberapa garis bisa bergeser). File Word-nya sama seperti aslinya. Untuk PDF: buka file Word, lalu <b>File → Simpan sebagai → PDF</b>.</p></div>
       <div id="mkPv"><div class="mkPvMsg">Menyiapkan pratinjau…</div></div></div>`;
   mkPreview(m);
 }
