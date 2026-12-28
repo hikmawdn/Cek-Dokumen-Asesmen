@@ -467,7 +467,7 @@ dialog .mb>.mact:last-child{position:sticky;bottom:0;z-index:3;background:var(--
 .foot{max-width:1240px;margin:8px auto 0;padding:18px clamp(16px,4vw,40px) 28px;border-top:1px solid var(--line);color:var(--mute);font-size:13px;line-height:1.6;text-align:center}
 .foot b{color:var(--ink);font-weight:600}
 </style>
-<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Versi 20261228.0936</span></footer>
+<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Versi 20261228.1042</span></footer>
 <script>document.getElementById('fYear').textContent = new Date().getFullYear();</script>
 
 <dialog id="mUp"><div class="mb">
@@ -4236,6 +4236,48 @@ function sktKey(n) {
 function sktSort(files) { return files.slice().sort((a, b) => { const x = sktKey(a.n), y = sktKey(b.n); return x.lead - y.lead || x.let - y.let || x.s.localeCompare(y.s, 'id', { numeric: true, sensitivity: 'base' }); }); }
 const sktUse = n => !/\bAPL\b|APL[\s._-]*0?[12]/i.test(n);   // APL 01/02 tidak ikut MUK
 const sktOnFiles = (d, m) => (d && d[m] && d[m].files || []).filter(f => f.on !== false);
+// form ganda: nama sama setelah tanda versi dibuang ([UPDATE], _v2, v1, (1), Rev-…, tahun)
+const sktDupKey = n => String(n).replace(/\.docx$/i, '').replace(/\[[^\]]*\]/g, ' ').replace(/\(\s*\d+\s*\)/g, ' ').replace(/(^|[\s._-])v\s*\d+(\.\d+)?(?=$|[\s._)-])/gi, ' ').replace(/\(?\brev\b[\s.-]*[\w-]*\)?/gi, ' ').replace(/\b(19|20)\d{2}\b/g, ' ').replace(/[^\p{L}\p{N}]+/gu, ' ').trim().toLowerCase();
+function sktGanda(files) {   // tandai f.g = kunci grup untuk file yang ganda
+  const by = {}; files.forEach(f => { const k = sktDupKey(f.n); (by[k] = by[k] || []).push(f); });
+  files.forEach(f => { const k = sktDupKey(f.n); if (by[k].length > 1) f.g = k; else delete f.g; });
+  return Object.values(by).filter(x => x.length > 1);
+}
+// bandingkan isi folder lama dan baru: [{j:'Diubah'|'Baru'|'Dihapus', n}]
+function sktDiff(oldF, newF) {
+  const o = new Map((oldF || []).map(f => [f.id, f])), nw = new Map((newF || []).map(f => [f.id, f])), out = [];
+  for (const f of newF) { const x = o.get(f.id); if (!x) out.push({ j: 'Baru', n: f.n }); else if (x.t !== f.t || x.n !== f.n) out.push({ j: 'Diubah', n: f.n }); }
+  for (const f of oldF || []) if (!nw.has(f.id)) out.push({ j: 'Dihapus', n: f.n });
+  return out;
+}
+const SKT_LOG = new Map();   // riwayat per skema (dari tab Riwayat Template)
+async function sktLogLoad(id, force) {
+  if (!force && SKT_LOG.has(id)) return SKT_LOG.get(id);
+  let j; try { j = await SheetDB.act({ act: 'tplLogGet', token: sheetCfg.kode, sk: id }); } catch (e) { j = null; }
+  const rows = j && j.ok ? j.rows : null; if (rows) SKT_LOG.set(id, rows); return rows;
+}
+// baca folder Drive satu metode, simpan daftar form, catat perubahan ke riwayat
+async function sktRead(id, m, dir) {
+  const r = sktRows().find(x => x.id === id); if (!r) return { ok: false, msg: 'Skema tidak ditemukan.' };
+  let j; try { j = await SheetDB.act({ act: 'driveDocx', token: sheetCfg.kode, folder: dir }); } catch (x) { j = { ok: false, error: 'net' }; }
+  if (!j || !j.ok) return { ok: false, msg: SKT_ERR[j && j.error] || 'Folder gagal dibaca (' + (j && j.error || 'tidak diketahui') + ').' };
+  const prev = r.d && r.d[m], old = (prev && prev.files) || [], sameDir = prev && prev.dir === dir && old.length;
+  const files = sktSort(j.files).map(f => { const o = old.find(x => x.id === f.id); return { ...f, on: o ? o.on !== false : sktUse(f.n) }; });
+  // form ganda: bila anggota grup berubah, pakai yang terakhir diubah; bila sama, pilihan lama dipertahankan
+  const oldG = {}; old.forEach(f => { if (f.g) (oldG[f.g] = oldG[f.g] || []).push(f.id); });
+  for (const g of sktGanda(files)) {
+    const k = sktDupKey(g[0].n), same = oldG[k] && oldG[k].length === g.length && g.every(f => oldG[k].includes(f.id)) && g.filter(f => f.on).length === 1;
+    if (same) continue;
+    const newest = g.reduce((a, b) => (b.t || 0) > (a.t || 0) ? b : a);
+    g.forEach(f => { f.on = f === newest && sktUse(f.n); });
+  }
+  const rows = sameDir ? sktDiff(old, files) : [{ j: prev && prev.dir && prev.dir !== dir ? 'Folder diganti' : 'Pertama dibaca', n: `${j.nama || 'folder'} · ${files.length} form` }];
+  const d = JSON.parse(JSON.stringify(r.d || { sk: r.sk.nama, no: r.sk.nomor }));
+  d.sk = r.sk.nama; d.no = r.sk.nomor; d[m] = { dir, nama: j.nama, files, lain: j.lain || [], sub: j.sub || [], at: Date.now(), by: myName || '' };
+  sktPut(id, d);
+  if (rows.length) { try { await SheetDB.act({ act: 'tplLog', token: sheetCfg.kode, sk: id, skn: r.sk.nama + (r.sk.nomor ? ' (' + r.sk.nomor + ')' : ''), m: SKT_M[m], rows }); } catch (e) {} SKT_LOG.delete(id); }
+  return { ok: true, n: files.length, rows, empty: !j.files.length };
+}
 SheetDB.collection('skt').onSnapshot(s => { for (const ch of s.docChanges()) { if (ch.type === 'removed') SKT.delete(ch.doc.id); else SKT.set(ch.doc.id, ch.doc.data()); } if (sktOpenM && !document.querySelector('dialog[open]')) sktDraw(); });
 function sktPut(id, d) { d.upd = Date.now(); d.by = myName || ''; SKT.set(id, d); queue('skt/' + id, () => db.doc('skt/' + id).set(d)); sktDraw(); }
 
@@ -4284,6 +4326,21 @@ body.pgx>header.top,body.pgx #home,body.pgx .stats,body.pgx main.work,body.pgx .
 .stIn{display:flex;gap:8px;flex-wrap:wrap}.stIn input{flex:1;min-width:200px;min-height:42px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);font-size:15px}
 .stIn .btn{min-height:42px}
 .stMeta{font-size:13px;color:var(--mute);margin:8px 0 0}
+.stInfo{border-radius:10px;padding:8px 12px;margin:8px 0 0;font-size:13px;background:light-dark(#f2f4f8,#1f2733);color:var(--ink,inherit);border:1px solid var(--line)}
+.stF li.dup{background:light-dark(#fffbeb,#2e2714)}.stF li.dupH{display:block;background:light-dark(#fff3cf,#3a2f12);color:light-dark(#8a5a00,#ffd27a);font-size:12px;font-weight:700;padding:5px 10px}
+.stGd{font-size:10.5px;font-weight:800;border-radius:5px;padding:1px 6px;background:var(--yel);color:#5a3d00;margin-left:6px;vertical-align:1px;white-space:nowrap}
+.stNw{font-size:10.5px;font-weight:700;border-radius:5px;padding:1px 6px;background:light-dark(#e5f6ec,#173a26);color:light-dark(#137a43,#7fd7a3);margin-left:6px;vertical-align:1px;white-space:nowrap}
+.stRw{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:16px;background:var(--bg)}
+.stRwH{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}.stRwH h3{margin:0;font-size:16px;flex:1}
+.stRwH .seg button{min-height:32px;font-size:12.5px;padding:0 10px}
+.stIt{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid var(--line)}.stIt:first-of-type{border-top:0}
+.stIt .w b{display:block;font-size:13px}.stIt .w small{color:var(--mute);font-size:12px}
+.stMt{font-size:11px;font-weight:700;border-radius:6px;padding:1px 7px;background:light-dark(#eef1f6,#263042);margin-right:6px;white-space:nowrap}
+.stTg{font-size:11px;font-weight:700;border-radius:5px;padding:1px 6px;margin-right:4px;white-space:nowrap}
+.stTg.j1{background:light-dark(#fdf0c8,#3a2f12);color:light-dark(#8a5a00,#ffd27a)}.stTg.j2{background:light-dark(#e5f6ec,#173a26);color:light-dark(#137a43,#7fd7a3)}.stTg.j3{background:light-dark(#fdecea,#3a1c1a);color:light-dark(#b42318,#ff9b90)}.stTg.j0{background:var(--blue-bg);color:var(--blue-tx)}
+.stIt details{margin-top:4px}.stIt summary{cursor:pointer;color:var(--blue-tx);font-size:12.5px;font-weight:600}
+.stIt ul{margin:6px 0 0;padding:0;list-style:none;font-size:12.5px}.stIt li{padding:2px 0;display:flex;gap:6px;align-items:baseline}
+@media(max-width:700px){.stIt{grid-template-columns:1fr;gap:4px}.stIt .w{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}}
 .stNote{border-radius:10px;padding:8px 12px;margin:8px 0 0;font-size:13.5px;background:light-dark(#fff3cf,#3a2f12);color:light-dark(#5e3d00,#ffd27a)}
 .stErr{color:var(--bad);font-size:14px;font-weight:600;margin-top:6px}
 .bkCards.stCol{grid-template-columns:1fr}
@@ -4330,10 +4387,41 @@ function sktCard(r, m) {
     <div class="stIn"><input type="url" data-dir placeholder="Tempel link folder Google Drive" aria-label="Link folder ${SKT_M[m]}" value="${esc(t?.dir || '')}"><button type="button" class="btn${files.length ? '' : ' pri'}" data-read>${files.length ? 'Baca ulang' : 'Baca folder'}</button></div>
     <div class="stErr" data-err aria-live="polite"></div>
     ${t && t.at ? `<p class="stMeta">Folder <b>${esc(t.nama || '')}</b> · dibaca ${esc(bkTime(t.at))}${t.by ? ' oleh ' + esc(t.by) : ''}. Urutan mengikuti nomor di nama file.</p>` : '<p class="stMeta">Folder berisi form Word (.docx) skema ini. Folder harus dibagikan ke akun pemilik Apps Script.</p>'}
+    ${files.some(f => f.g) ? `<div class="stNote"><b>${new Set(files.filter(f => f.g).map(f => f.g)).size} form ganda</b> — dipakai versi yang terakhir diubah di Drive. Periksa pilihannya di bawah (ditandai <span class="stGd">GANDA</span>).</div>` : ''}
     ${(t?.lain || []).some(x => x.g) ? `<div class="stNote">${t.lain.filter(x => x.g).length} file berformat Google Docs tidak dibaca. Simpan sebagai .docx (File → Download → Microsoft Word) lalu unggah ke folder.</div>` : ''}
-    ${files.length ? `<ol class="stF">${files.map((f, i) => `<li class="${f.on === false ? 'off' : ''}" data-f="${esc(f.id)}"><span class="no">${i + 1}</span><input type="checkbox" data-on aria-label="Pakai ${esc(f.n)}"${f.on === false ? '' : ' checked'}><span><span class="n">${esc(f.n)}</span>${f.p ? `<span class="p">di subfolder ${esc(f.p)}</span>` : ''}${sktKey(f.n).lead === 9999 ? '<span class="p" style="color:light-dark(#8a5a00,#ffd27a)">tanpa nomor urut di depan nama, ditaruh di akhir</span>' : ''}</span><small>${Math.max(1, Math.round((f.sz || 0) / 1024))} KB</small></li>`).join('')}</ol>
+    ${sktInfo(t)}
+    ${files.length ? `<ol class="stF">${files.map((f, i) => { const g = f.g ? files.filter(x => x.g === f.g) : null, first = g && g[0] === f, newest = g && g.reduce((a, b) => (b.t || 0) > (a.t || 0) ? b : a) === f;
+      return `${first ? '<li class="dupH">Ganda — pilih satu yang dipakai</li>' : ''}<li class="${f.on === false ? 'off' : ''}${g ? ' dup' : ''}" data-f="${esc(f.id)}"><span class="no">${i + 1}</span><input type="checkbox" data-on aria-label="Pakai ${esc(f.n)}"${f.on === false ? '' : ' checked'}><span><span class="n">${esc(f.n)}</span>${g ? '<span class="stGd">GANDA</span>' : ''}${newest ? '<span class="stNw">terbaru</span>' : ''}${g ? `<span class="p">diubah ${esc(bkTime(f.t))}</span>` : ''}${sktKey(f.n).lead === 9999 ? '<span class="p" style="color:light-dark(#8a5a00,#ffd27a)">tanpa nomor urut di depan nama, ditaruh di akhir</span>' : ''}</span><small>${Math.max(1, Math.round((f.sz || 0) / 1024))} KB</small></li>`; }).join('')}</ol>
       <div class="acts" style="margin-top:10px"><button type="button" class="btn" data-try>Unduh contoh gabungan</button></div>` : ''}
   </div>`;
+}
+function sktInfo(t) {
+  if (!t) return '';
+  const sub = t.sub || [], non = (t.lain || []).filter(x => !x.g), L = (xs, k = 5) => xs.slice(0, k).map(esc).join(', ') + (xs.length > k ? ` dan ${xs.length - k} lainnya` : '');
+  const parts = [];
+  if (sub.length) parts.push(`<b>${sub.length} subfolder tidak dibaca:</b> ${L(sub)}. Pindahkan file ke folder utama bila ingin dipakai.`);
+  if (non.length) parts.push(`<b>${non.length} file bukan Word tidak dipakai:</b> ${L(non.map(x => x.n))}.`);
+  return parts.length ? `<div class="stInfo">${parts.join('<br>')}</div>` : '';
+}
+let sktRwM = '';
+const SKT_J = { Diubah: 1, Baru: 2, Dihapus: 3 };
+function sktRwHtml(rows) {
+  if (!rows) return '<p class="muted" style="font-size:13px">Riwayat belum bisa dimuat. Coba lagi nanti.</p>';
+  const grp = []; for (const x of rows) { if (sktRwM && x.m !== SKT_M[sktRwM]) continue; const k = x.w + '|' + x.m + '|' + x.by, g = grp.find(y => y.k === k); if (g) g.it.unshift(x); else grp.push({ k, w: x.w, m: x.m, by: x.by, it: [x] }); }
+  if (!grp.length) return '<p class="muted" style="font-size:13px">Belum ada catatan.</p>';
+  const code = n => { if (/cover|sampul/i.test(n)) return 'Cover'; if (/daftar periksa/i.test(n)) return 'Daftar Periksa'; const mm = String(n).toUpperCase().replace(/FR\s*[.\-]?\s*/g, ' ').match(/(APL|MAPA|AK|IA)[\s.\-]*0?(\d{1,2})(?:[\s.\-]*([ABC])(?![A-Z]))?|\b(VA)\b/); return mm ? (mm[4] ? 'FR.VA' : mm[1] + '.' + mm[2].padStart(2, '0') + (mm[3] || '')) : n.replace(/\.docx$/i, '').slice(0, 24); };
+  return grp.slice(0, 40).map(g => {
+    const pl = g.it.filter(x => !SKT_J[x.j]);
+    const sum = pl.length ? pl.map(x => `<span class="stTg j0">${esc(x.j)}</span>${esc(x.n)}`).join(' · ')
+      : ['Diubah', 'Baru', 'Dihapus'].map(j => { const xs = g.it.filter(x => x.j === j); return xs.length ? `<span class="stTg j${SKT_J[j]}">${xs.length} ${j.toLowerCase()}</span>${esc([...new Set(xs.map(x => code(x.n)))].join(', '))}` : ''; }).filter(Boolean).join(' &nbsp;·&nbsp; ');
+    const det = pl.length ? '' : `<details><summary>Nama file</summary><ul>${g.it.map(x => `<li><span class="stTg j${SKT_J[x.j]}">${esc(x.j)}</span><span>${esc(x.n)}</span></li>`).join('')}</ul></details>`;
+    return `<div class="stIt"><div class="w"><b>${esc(bkTime(g.w))}</b><small>oleh ${esc(g.by)}</small></div><div><span class="stMt">${esc(g.m)}</span>${sum}${det}</div></div>`; }).join('');
+}
+async function sktRwDraw(r, force) {
+  const box = $('stRwL'); if (!box) return;
+  if (!SKT_LOG.has(r.id) || force) box.innerHTML = '<p class="muted" style="font-size:13px">Memuat riwayat…</p>';
+  const rows = await sktLogLoad(r.id, force); if (sktCur()?.id !== r.id || !$('stRwL')) return;
+  $('stRwL').innerHTML = sktRwHtml(rows);
 }
 function sktPreview(r) {
   const box = $('stPv'); if (!box) return;
@@ -4344,7 +4432,7 @@ function sktPreview(r) {
   box.innerHTML = `<div class="stPvMsg">Menyiapkan pratinjau ${files.length} form… (pertama kali agak lama karena file diambil dari Drive)</div>`;
   (async () => {
     try {
-      const [{ blob }] = await Promise.all([mkDocx({ sk: r.id, batch: '' }, [{ n: 'NAMA ASESI CONTOH', as: 'NAMA ASESOR CONTOH', m: sktPm }]), mkLoadPreview()]);
+      const [{ blob }] = await Promise.all([mkDocx({ sk: r.id, batch: '' }, [{ n: 'NAMA ASESI CONTOH', as: 'NAMA ASESOR CONTOH', m: sktPm }], { unicodeSymbols: true }), mkLoadPreview()]);
       const el = $('stPv'); if (tok !== sktPvTok || !el) return;
       await mkRender(el, blob); sktPvNode = [...el.childNodes];
     } catch (e) { console.warn(e); sktPvKey = ''; if (tok === sktPvTok && $('stPv')) $('stPv').innerHTML = `<div class="stPvMsg">${esc(e.user ? e.message : 'Pratinjau gagal dibuat: ' + (e.message || e))}</div>`; }
@@ -4356,9 +4444,11 @@ function sktDrawDet() {
   el.innerHTML = `<button type="button" class="btn bkBack" data-bk="back">← Semua skema</button><div class="bkDh"><div><h2>${esc(r.sk.nama)}</h2><p>${esc(r.sk.nomor)}${r.d?.upd ? ` · diperbarui ${esc(bkTime(r.d.upd))}${r.d.by ? ' oleh ' + esc(r.d.by) : ''}` : ''}</p></div></div>
     <div class="stGrid"><div class="bkCards stCol" style="margin:0">${sktCard(r, 'nbp')}${sktCard(r, 'bp')}</div>
     <div class="stPv"><div class="stPvH"><b>Pratinjau MUK gabungan</b><div class="seg" role="tablist">${['nbp', 'bp'].map(k => `<button type="button" data-pm="${k}" class="${k === sktPm ? 'on' : ''}" aria-selected="${k === sktPm}">${SKT_M[k]}</button>`).join('')}</div></div><div id="stPv"></div><p class="muted" style="font-size:12.5px;margin:6px 2px 0">Pratinjau hanya perkiraan tampilan di browser. File Word hasil unduhan sama seperti aslinya.</p></div></div>
+    <div class="stRw"><div class="stRwH"><h3>Riwayat template</h3><div class="seg" role="tablist">${[['', 'Semua'], ['nbp', SKT_M.nbp], ['bp', SKT_M.bp]].map(([k, l]) => `<button type="button" data-rw="${k}" class="${k === sktRwM ? 'on' : ''}">${l}</button>`).join('')}</div></div><div id="stRwL"></div>
+      <p class="muted" style="font-size:12px;margin:8px 0 0">Dicatat setiap kali folder dibaca dan isinya berbeda dari sebelumnya, juga di tab "Riwayat Template" pada Google Sheet. Isi versi lama bisa dilihat dari riwayat versi Google Drive.</p></div>
     <p class="muted" style="font-size:13.5px;margin-top:14px">Saat membuat MUK, semua form yang dicentang digabung apa adanya sesuai urutan di atas. Aplikasi hanya mengisi nama asesi, nama asesor, No. MET asesor, nama admin, dan batch di sampul; tanggal lama di form dikosongkan, dan FR.AK.04 dibiarkan kosong. Form APL otomatis tidak dicentang. Pratinjau hanya perkiraan tampilan; file Word-nya tetap lengkap.</p>`;
   if (!r.d?.[sktPm]?.files?.length && r.d?.[sktPm === 'nbp' ? 'bp' : 'nbp']?.files?.length) sktPm = sktPm === 'nbp' ? 'bp' : 'nbp', el.querySelectorAll('[data-pm]').forEach(b => { b.classList.toggle('on', b.dataset.pm === sktPm); b.setAttribute('aria-selected', b.dataset.pm === sktPm); });
-  sktPreview(r);
+  sktPreview(r); sktRwDraw(r);
 }
 $('bkFind').addEventListener('input', sktDraw);
 $('bkSkMan').addEventListener('click', () => { $('bMaster').click(); maTab('sk'); });
@@ -4368,20 +4458,17 @@ $('bkDet').addEventListener('click', async e => {
   const r = sktCur(); if (!r) return;
   if (e.target.closest('[data-bk=back]')) { document.body.classList.remove('bkDet'); sktDraw(); return; }
   const pm = e.target.closest('[data-pm]'); if (pm) { sktPm = pm.dataset.pm; sktDrawDet(); return; }
+  const rw = e.target.closest('[data-rw]'); if (rw) { sktRwM = rw.dataset.rw; document.querySelectorAll('#bkDet [data-rw]').forEach(x => x.classList.toggle('on', x === rw)); $('stRwL').innerHTML = sktRwHtml(SKT_LOG.get(r.id) || null); return; }
   const card = e.target.closest('[data-m]'); if (!card) return; const m = card.dataset.m;
   if (e.target.closest('[data-read]')) {
     const b = e.target.closest('[data-read]'), dir = card.querySelector('[data-dir]').value.trim(), er = card.querySelector('[data-err]');
     if (!dir) { er.textContent = 'Tempel link folder Google Drive dulu.'; card.querySelector('[data-dir]').focus(); return; }
     b.disabled = true; const t0 = b.textContent; b.textContent = 'Membaca…'; er.textContent = '';
-    let j; try { j = await SheetDB.act({ act: 'driveDocx', token: sheetCfg.kode, folder: dir }); } catch (x) { j = { ok: false, error: 'net' }; }
+    const res = await sktRead(r.id, m, dir);
     b.disabled = false; b.textContent = t0;
-    if (!j || !j.ok) { er.textContent = SKT_ERR[j && j.error] || 'Folder gagal dibaca (' + (j && j.error || 'tidak diketahui') + ').'; return; }
-    if (!j.files.length) { er.textContent = 'Tidak ada file Word (.docx) di folder ini.'; }
-    const old = (r.d && r.d[m] && r.d[m].files) || [];
-    const files = sktSort(j.files).map(f => { const o = old.find(x => x.id === f.id); return { ...f, on: o ? o.on !== false : sktUse(f.n) }; });
-    const d = JSON.parse(JSON.stringify(r.d || { sk: r.sk.nama, no: r.sk.nomor }));
-    d.sk = r.sk.nama; d.no = r.sk.nomor; d[m] = { dir, nama: j.nama, files, lain: j.lain || [], at: Date.now(), by: myName || '' };
-    sktPut(r.id, d); if (j.files.length) toast(`${files.length} form Word terbaca (${SKT_M[m].toLowerCase()}).`); return;
+    if (!res.ok) { const e2 = document.querySelector(`#bkDet [data-m="${m}"] [data-err]`); if (e2) e2.textContent = res.msg; return; }
+    if (res.empty) { const e2 = document.querySelector(`#bkDet [data-m="${m}"] [data-err]`); if (e2) e2.textContent = 'Tidak ada file Word (.docx) langsung di folder ini.'; return; }
+    toast(`${res.n} form Word terbaca (${SKT_M[m].toLowerCase()})${res.rows.length && SKT_J[res.rows[0].j] ? ` · ${res.rows.length} perubahan dicatat` : ''}.`); sktRwDraw(r, true); return;
   }
   if (e.target.closest('[data-try]')) {
     mkRun('Menggabungkan contoh…', async () => { const r2 = await mkDocx({ sk: r.id, batch: '' }, [{ n: 'NAMA ASESI CONTOH', as: 'NAMA ASESOR CONTOH', m }]); await mkSaveBlob(r2.blob, ('Contoh MUK ' + r.sk.nama + ' ' + SKT_M[m]).replace(/[^\p{L}\p{N} ._-]+/gu, ' ') + '.docx'); toast('Contoh MUK diunduh.'); });
@@ -4390,7 +4477,9 @@ $('bkDet').addEventListener('click', async e => {
 $('bkDet').addEventListener('change', e => {
   const r = sktCur(); if (!r || !e.target.matches('[data-on]')) return;
   const m = e.target.closest('[data-m]').dataset.m, id = e.target.closest('[data-f]').dataset.f, d = JSON.parse(JSON.stringify(r.d));
-  d[m].files.find(f => f.id === id).on = e.target.checked; sktPut(r.id, d);
+  const f0 = d[m].files.find(f => f.id === id); f0.on = e.target.checked;
+  if (f0.on && f0.g) d[m].files.forEach(f => { if (f !== f0 && f.g === f0.g && f.on !== false) { f.on = false; toast('Versi lain dari form ganda ini otomatis tidak dipakai.'); } });
+  sktPut(r.id, d);
 });
 { const _sf = skFill; skFill = function () { const r = _sf.apply(this, arguments); if (sktOpenM) sktDraw(); return r; }; }
 // Perakit MUK (Word): isi nama asesi/asesor/No. Reg ke template Word, lalu gabungkan semua formulir
@@ -4488,7 +4577,41 @@ $('bkDet').addEventListener('change', e => {
     kill.forEach(x => x.parentNode && x.parentNode.removeChild(x));
     return n;
   }
+  // ---------- Daftar Periksa Kelengkapan Dokumen: centang ADA / TIDAK sesuai file di folder Drive ----------
+  const CODE_RE = /(APL|MAPA|AK|IA)[\s.\-]*0?(\d{1,2})(?:[\s.\-]*([ABC])(?![A-Z]))?|\b(VA)\b/gi;
+  function codesOf(t) { const out = []; String(t || '').toUpperCase().replace(/FR\s*[.\-]?\s*/g, ' ').replace(CODE_RE, (m0, f, n, l, va) => { out.push(va ? 'VA' : f + String(+n).padStart(2, '0') + (l || '')); return m0; }); return out; }
+  function setBox(sdt, on) {
+    const pr = kid(sdt, 'w:sdtPr'), cb = pr && all(pr, 'w14:checkbox')[0]; if (!cb) return;
+    let ck = kid(cb, 'w14:checked'); if (!ck) { ck = sdt.ownerDocument.createElementNS('http://schemas.microsoft.com/office/word/2010/wordml', 'w14:checked'); cb.insertBefore(ck, cb.firstChild); }
+    ck.setAttribute('w14:val', on ? '1' : '0');
+    const cs = kid(cb, 'w14:checkedState'); if (cs) { cs.setAttribute('w14:val', '0052'); cs.setAttribute('w14:font', 'Wingdings 2'); }
+    const us = kid(cb, 'w14:uncheckedState'); if (us) { us.setAttribute('w14:val', '2610'); us.setAttribute('w14:font', 'MS Gothic'); }
+    const t = all(sdt, 'w:t')[0]; if (!t) return; t.textContent = on ? '\uF052' : '\u2610';   // ☑ = Wingdings 2 'R' (ada di Word Windows & Mac)
+    if (on) { const r = t.parentNode, rp = kid(r, 'w:rPr'); const f = rp && kid(rp, 'w:rFonts'); if (f) ['w:ascii', 'w:hAnsi', 'w:eastAsia', 'w:cs'].forEach(a => f.setAttribute(a, 'Wingdings 2')); if (f) f.removeAttribute('w:hint'); }
+  }
+  function ceklis(doc, info, log) {
+    const have = new Set(); (info.files || []).forEach(n => codesOf(n).forEach(c => have.add(c)));
+    const has = c => have.has(c) || (!/[ABC]$/.test(c) && [...have].some(h => h.startsWith(c) && /^[ABC]$/.test(h.slice(c.length))));
+    let nA = 0, nT = 0;
+    for (const tr of all(doc, 'w:tr')) {
+      const items = kids(tr).filter(c => c.nodeName === 'w:tc' || c.nodeName === 'w:sdt');
+      const boxes = items.filter(c => c.nodeName === 'w:sdt' && all(c, 'w14:checkbox').length); if (boxes.length < 2) continue;
+      const jc = items.slice(0, items.indexOf(boxes[0])).filter(c => c.nodeName === 'w:tc').pop(); if (!jc) continue;
+      const runs = all(jc, 'w:r').filter(r => all(r, 'w:t').some(t => t.textContent.trim()));
+      const struck = runs.length && runs.filter(r => { const p = kid(r, 'w:rPr'), st = p && (kid(p, 'w:strike') || kid(p, 'w:dstrike')); return st && !/^(0|false|off)$/i.test(st.getAttribute('w:val') || ''); }).length * 2 > runs.length;
+      if (struck) continue;
+      const codes = [...new Set(codesOf(txt(jc)))]; if (!codes.length) continue;   // Portofolio, Skema Sertifikasi, Standar Kompetensi: diisi manual
+      let ok;
+      if (codes.some(c => /^APL0[12]/.test(c) || c === 'VA')) ok = true;                // APL.01, APL.02, FR.VA: selalu ada
+      else if (info.m === 'nbp' && codes.some(c => /^IA0[56]/.test(c))) ok = true;   // belum berpengalaman: IA.05 & IA.06
+      else if (info.m === 'bp' && codes.some(c => /^IA0[89]/.test(c))) ok = true;    // berpengalaman: IA.08 & IA.09
+      else ok = codes.every(has);
+      setBox(boxes[0], ok); setBox(boxes[1], !ok); ok ? nA++ : nT++;
+    }
+    if (nA + nT) log.push(`ceklis ada ${nA}, tidak ${nT}`);
+  }
   function fill(doc, data, log) {
+    if (data && data.ceklis) ceklis(doc, data.ceklis, log);
     for (const tbl of all(doc, 'w:tbl')) {
       const trs = kids(tbl, 'w:tr'), rows = trs.map(cellsOf);
       rows.forEach((cells, ri) => cells.forEach((c, i) => {
@@ -4767,7 +4890,7 @@ const MK_FC = new Map();
 async function mkFetch(f) {
   const c = MK_FC.get(f.id); if (c && c.t === f.t) return c.u8;
   let j; try { j = await SheetDB.act({ act: 'driveFile', token: sheetCfg.kode, id: f.id }); } catch (e) { j = { ok: false, error: 'net' }; }
-  if (!j || !j.ok) throw Object.assign(new Error(`${f.n}: ${SKT_ERR[j && j.error] || (j && j.error === 'besar' ? 'file lebih dari 20 MB' : 'gagal dibaca dari Drive')}`), { user: 1 });
+  if (!j || !j.ok) throw Object.assign(new Error(`${f.n}: ${j && j.error === 'akses' ? 'file tidak ditemukan di Drive (mungkin dihapus atau dipindah). Baca ulang template skema ini.' : SKT_ERR[j && j.error] || (j && j.error === 'besar' ? 'file lebih dari 20 MB' : 'gagal dibaca dari Drive')}`), { user: 1 });
   const u8 = b64ToU8(j.x); MK_FC.set(f.id, { t: f.t, u8 }); return u8;
 }
 async function mkFiles(files) { const out = new Array(files.length); let i = 0; await Promise.all([0, 1, 2, 3].map(async () => { while (i < files.length) { const k = i++; out[k] = await mkFetch(files[k]); } })); return out; }
@@ -4776,7 +4899,8 @@ async function mkParts(m, a) {
   const d = SKT.get(m.sk), files = sktOnFiles(d, a.m === 'bp' ? 'bp' : 'nbp');
   if (!files.length) throw Object.assign(new Error(`Template MUK ${SKT_M[a.m === 'bp' ? 'bp' : 'nbp'].toLowerCase()} untuk skema ini belum diatur. Atur di menu Skema & template.`), { user: 1 });
   const bufs = await mkFiles(files), person = { asesi: UP(a.n), asesor: UP(a.as), noreg: mkMet(a.as), admin: MK_ADMIN };
-  return files.map((f, i) => ({ name: f.n, buf: bufs[i], data: /AK\.?\s*0?4\b/i.test(f.n) ? null : { ...person, sampul: /cover|sampul/i.test(f.n), batch: m.batch || '' } }));
+  const mm = a.m === 'bp' ? 'bp' : 'nbp', ada = [...((d[mm] && d[mm].files) || []), ...((d[mm] && d[mm].lain) || [])].map(f => f.n);   // semua file di folder Drive metode ini
+  return files.map((f, i) => ({ name: f.n, buf: bufs[i], data: /AK\.?\s*0?4\b/i.test(f.n) ? null : { ...person, sampul: /cover|sampul/i.test(f.n), batch: m.batch || '', ceklis: /daftar periksa|kelengkapan dok/i.test(f.n) ? { m: mm, files: ada } : null } }));
 }
 async function mkDocx(m, list, opt) {
   let parts = [];
@@ -4822,6 +4946,19 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .mkPj select{min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:14.5px;width:100%;padding:0 8px}
 .mkLock{border-radius:12px;padding:10px 14px;margin:8px 0;font-size:14px;background:var(--blue-bg);color:var(--blue-tx);font-weight:600}
 .mkNote{border-radius:12px;padding:10px 14px;margin:8px 0;font-size:14px;background:light-dark(#fff3cf,#3a2f12);color:light-dark(#5e3d00,#ffd27a)}
+.mkBan{display:flex;gap:12px;align-items:flex-start;border-radius:12px;padding:11px 14px;margin:10px 0;background:light-dark(#fff6dc,#3a2f12);border:1px solid light-dark(#f3d98b,#5c4a1c);color:light-dark(#5a4300,#ffd27a)}
+.mkBan .ic{flex:none;width:26px;height:26px;border-radius:50%;background:var(--yel);color:#5a3d00;display:grid;place-items:center;font-weight:800}
+.mkBan .tx{flex:1;min-width:0}.mkBan b{display:block}.mkBan p{margin:2px 0 0;font-size:13px}.mkBan .ac{display:flex;gap:6px;flex-wrap:wrap}
+.mkBan ul{margin:8px 0 0;padding:0;list-style:none;font-size:12.5px}.mkBan li{padding:2px 0;display:flex;gap:6px;align-items:baseline}
+.mkOk{font-size:13px;color:light-dark(#137a43,#7fd7a3);margin:8px 0}.mkChkM{font-size:13px;color:var(--mute);margin:8px 0}
+@media(max-width:700px){.mkBan{flex-wrap:wrap}.mkBan .ac{width:100%}}
+.mkW .grp{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}
+.mkW .grp h4{margin:0 0 4px;font-size:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mkW .grp h4 i{font-style:normal;font-size:11px;font-weight:700;border-radius:6px;padding:1px 7px;white-space:nowrap}
+.mkW .grp.w h4 i{background:light-dark(#fff3cf,#3a2f12);color:light-dark(#8a5a00,#ffd27a)}.mkW .grp.x h4 i{background:light-dark(#fbe3e0,#3b1714);color:light-dark(#b3261e,#ffb0a8)}
+.mkW .grp p{margin:0 0 6px;font-size:12.5px;color:var(--mute)}.mkW .grp ul{margin:0;padding-left:18px;font-size:13.5px}.mkW .grp li small{color:var(--mute)}
+.mkW .lk{border:0;background:none;color:var(--blue-tx);text-decoration:underline;padding:4px 0;margin-top:4px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.mkW .res{font-size:13px;background:var(--card);border-radius:10px;padding:8px 12px;margin-top:6px}
 .mkDl{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:16px;align-items:start}
 .mkDl .lst{border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .mkA{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line);cursor:pointer}
@@ -4849,7 +4986,8 @@ document.querySelector('footer.foot').insertAdjacentHTML('beforebegin', `<div id
   </div>
   <input type="file" id="mkFile" accept=".xlsx,.xls,.csv" hidden>
 </div>`);
-document.body.insertAdjacentHTML('beforeend', `<dialog id="mMk" aria-labelledby="mkeT"><div class="mb">
+document.body.insertAdjacentHTML('beforeend', `<dialog id="mMkW" class="mkW" aria-labelledby="mkwT"><div class="mb"><h3 id="mkwT">Periksa dulu sebelum mengunduh</h3><p id="mkwS"></p><div id="mkwB"></div><div class="mact"><button type="button" class="btn" id="mkwNo">Perbaiki dulu</button><button type="button" class="btn pri" id="mkwOk">Tetap unduh</button></div></div></dialog>
+<dialog id="mMk" aria-labelledby="mkeT"><div class="mb">
   <h3 id="mkeT">Kegiatan baru</h3><p id="mkeInfo"></p>
   <label>Nama kegiatan<input type="text" id="mkeNama" list="kegList" autocomplete="off" placeholder="mis. Sertifikasi General Banking"></label>
   <div class="two"><label>Batch<input type="text" id="mkeBatch" placeholder="mis. 7"></label><label>Tanggal pelaksanaan<input type="date" id="mkeTgl"></label></div>
@@ -4897,9 +5035,11 @@ function mkDrawDet() {
   el.innerHTML = `${back}<div class="bkDh"><div><h2>${esc(mkLabel(m))}</h2><p>${esc(mkTgl(i.tgl))}${i.tempat ? ' · ' + esc(i.tempat) : ''}<br>${mkSkName(m) ? esc(mkSkName(m)) : '<b class="bad">Skema belum dipilih</b>'}${i.rem ? ' · tersambung ke Reminder' : ''}</p></div>
     <div class="acts"><button type="button" class="btn" data-mk="edit">Ubah kegiatan</button><button type="button" class="btn dng" data-mk="del">Hapus</button></div></div>
     ${m.sk && !sktOnFiles(d, 'nbp').length && !sktOnFiles(d, 'bp').length ? '<div class="mkNote">Template MUK skema ini belum diatur. Isi link folder Word-nya di menu Skema &amp; template.</div>' : ''}
+    <div id="mkChg"></div>
     <div class="seg bkTabs" role="tablist">${[['as', '1 · Asesi', warnA], ['dl', '2 · Pratinjau & unduh', 0]].map(([k, t, n]) => `<button type="button" role="tab" data-mt="${k}" class="${k === mkTab ? 'on' : ''}" aria-selected="${k === mkTab}">${esc(t)}${n ? `<em title="${n} asesor perlu dicek">${n}</em>` : ''}</button>`).join('')}</div>
     <div id="mkBody"></div>`;
   if (mkTab === 'as') mkDrawAs(m); else mkDrawDl(m);
+  mkChk(mkSel, m);
 }
 function mkDrawAs(m) {
   const A0 = m.asesi || [], box = $('mkBody');
@@ -4920,7 +5060,7 @@ function mkDrawDl(m) {
   const n = mkSelA.size;
   box.innerHTML = `${A0.length < (m.asesi || []).length ? `<div class="mkNote">${(m.asesi || []).length - A0.length} asesi tidak tampil karena template metodenya belum diatur.</div>` : ''}
     <div class="mkDl"><div><div class="lst"><label class="mkAll"><input type="checkbox" id="mkAllC"${n && n === A0.length ? ' checked' : ''}> Pilih semua (${A0.length} asesi)</label>
-      ${A0.map(a => `<div class="mkA${a.id === mkPvId ? ' on' : ''}" data-pa="${esc(a.id)}"><input type="checkbox" data-ck aria-label="Pilih ${esc(a.n)}"${mkSelA.has(a.id) ? ' checked' : ''}><span><b>${esc(a.n)}</b><small>${esc(a.as || '')} · ${esc(MET_L2[a.m] || '')}</small></span><span style="display:flex;gap:4px"><button type="button" class="btn" data-dw title="Unduh Word">Word</button></span></div>`).join('')}</div>
+      ${A0.map(a => `<div class="mkA${a.id === mkPvId ? ' on' : ''}" data-pa="${esc(a.id)}"><input type="checkbox" data-ck aria-label="Pilih ${esc(a.n)}"${mkSelA.has(a.id) ? ' checked' : ''}><span><b>${esc(a.n)}</b><small>${esc(a.as || '')} · ${esc(MET_L2[a.m] || '')}</small>${!a.as ? '<span class="bkC w">Asesor kosong</span>' : !mkMet(a.as) ? '<span class="bkC w">No. MET kosong</span>' : ''}</span><span style="display:flex;gap:4px"><button type="button" class="btn" data-dw title="Unduh Word">Word</button></span></div>`).join('')}</div>
       <div class="mkBar" style="margin-top:10px"><button type="button" class="btn pri" data-mk="zip"${n ? '' : ' disabled'}>Word terpilih (ZIP)</button><button type="button" class="btn" data-mk="gab"${n ? '' : ' disabled'}>Word gabungan</button></div>
       <p class="muted" style="font-size:13px;margin:0">Pratinjau hanya perkiraan tampilan di browser (kotak teks di sampul, font dan beberapa garis bisa bergeser). File Word-nya sama seperti aslinya. Untuk PDF: buka file Word, lalu <b>File → Simpan sebagai → PDF</b>.</p></div>
       <div id="mkPv"><div class="mkPvMsg">Menyiapkan pratinjau…</div></div></div>`;
@@ -4935,7 +5075,7 @@ async function mkPreview(m) {
   const tok = ++mkPvTok, el = $('mkPv'), a = (m.asesi || []).find(x => x.id === mkPvId); if (!el || !a) return;
   el.innerHTML = '<div class="mkPvMsg">Menyiapkan pratinjau…</div>';
   try {
-    const [{ blob }] = await Promise.all([mkDocx(m, [a]), mkLoadPreview()]);
+    const [{ blob }] = await Promise.all([mkDocx(m, [a], { unicodeSymbols: true }), mkLoadPreview()]);
     if (tok !== mkPvTok || !$('mkPv')) return;
     await mkRender(el, blob);
   } catch (e) { console.warn(e); if (tok === mkPvTok && $('mkPv')) el.innerHTML = `<div class="mkPvMsg">${esc(e.user ? e.message : 'Pratinjau gagal dibuat: ' + (e.message || e))}</div>`; }
@@ -4949,11 +5089,76 @@ $('mkList').addEventListener('click', e => {
   if (b.dataset.rem) { mkEdit(null, b.dataset.rem); return; }
   mkSel = b.dataset.mk; mkTab = 'as'; mkPvId = ''; mkSelA = new Set(); document.body.classList.add('bkDet'); mkDraw(); if (matchMedia('(max-width:900px)').matches) scrollTo({ top: 0 });
 });
+// ---------- cek perubahan template di Drive saat kegiatan dibuka ----------
+const MK_CHG = new Map(), MK_PEND = new Set();   // 'sk|m' -> { base, at, rows, err }
+function mkChkMs(m) { const d = SKT.get(m.sk); if (!d) return []; const used = new Set((m.asesi || []).map(a => a.m === 'bp' ? 'bp' : 'nbp')); return ['nbp', 'bp'].filter(k => d[k] && d[k].dir && (d[k].files || []).length && (!used.size || used.has(k))); }
+async function mkChk(id, m, force) {
+  const box = $('mkChg'); if (!box || !m.sk) return;
+  const d = SKT.get(m.sk), ms = mkChkMs(m); if (!ms.length) { box.innerHTML = ''; return; }
+  const todo = ms.filter(k => { const c = MK_CHG.get(m.sk + '|' + k); return force || !c || c.base !== d[k].at || Date.now() - c.at > 5 * 60000; });
+  mkChgDraw(m, todo.length ? 'cek' : '');
+  const run = todo.filter(k => !MK_PEND.has(m.sk + '|' + k)); if (!run.length) return;
+  run.forEach(k => MK_PEND.add(m.sk + '|' + k));
+  await Promise.all(run.map(async k => {
+    let j; try { j = await SheetDB.act({ act: 'driveDocx', token: sheetCfg.kode, folder: d[k].dir }); } catch (e) { j = { ok: false, error: 'net' }; }
+    MK_PEND.delete(m.sk + '|' + k);
+    MK_CHG.set(m.sk + '|' + k, j && j.ok ? { base: d[k].at, at: Date.now(), rows: sktDiff(d[k].files, sktSort(j.files)) } : { base: d[k].at, at: Date.now(), rows: [], err: SKT_ERR[j && j.error] || 'tidak bisa diperiksa' });
+  }));
+  if (mkSel === id && mkCur()) mkChgDraw(mkCur());
+}
+function mkChgDraw(m, state) {
+  const box = $('mkChg'); if (!box) return;
+  const d = SKT.get(m.sk), ms = mkChkMs(m), J = { Diubah: 'j1', Baru: 'j2', Dihapus: 'j3' };
+  if (state === 'cek') { box.innerHTML = '<div class="mkChkM">Memeriksa template di Drive…</div>'; return; }
+  const res = ms.map(k => ({ k, c: MK_CHG.get(m.sk + '|' + k) })).filter(x => x.c);
+  const ban = res.filter(x => x.c.rows.length), err = res.filter(x => x.c.err);
+  box.innerHTML = ban.map(({ k, c }) => { const cnt = ['Diubah', 'Baru', 'Dihapus'].map(j => [j, c.rows.filter(r => r.j === j).length]).filter(x => x[1]).map(([j, n]) => n + ' file ' + j.toLowerCase()).join(', ');
+    return `<div class="mkBan"><span class="ic">!</span><div class="tx"><b>Template ${SKT_M[k].toLowerCase()} di Drive berubah</b><p>Sejak terakhir dibaca ${esc(bkTime(d[k].at))}: ${cnt}. Baca ulang supaya MUK memakai isi folder terbaru.</p>
+      <ul hidden data-chgl="${k}">${c.rows.map(r => `<li><span class="stTg ${J[r.j]}">${r.j}</span><span>${esc(r.n)}</span></li>`).join('')}</ul></div>
+      <div class="ac"><button type="button" class="btn" data-chgv="${k}">Lihat perubahan</button><button type="button" class="btn pri" data-chgr="${k}">Baca ulang</button></div></div>`; }).join('')
+    + err.map(({ k, c }) => `<div class="mkChkM">Template ${SKT_M[k].toLowerCase()} di Drive belum bisa diperiksa: ${esc(c.err)}</div>`).join('')
+    + (res.length && !ban.length && !err.length ? `<div class="mkOk">✓ Template di Drive sama dengan yang terakhir dibaca (${esc(ms.length > 1 ? ms.map(k => SKT_M[k].toLowerCase() + ' ' + bkTime(d[k].at)).join(' · ') : bkTime(d[ms[0]].at))}).</div>` : '');
+}
+// ---------- periksa sebelum unduh ----------
+function mkIssues(m, sel) {
+  const T0 = SKT.get(m.sk), noTpl = (m.asesi || []).filter(a => !sktOnFiles(T0, a.m === 'bp' ? 'bp' : 'nbp').length);
+  const noAs = sel.filter(a => !String(a.as || '').trim()), met = {};
+  sel.filter(a => String(a.as || '').trim() && !mkMet(a.as)).forEach(a => { const k = UP(a.as); (met[k] = met[k] || []).push(a.n); });
+  return { noTpl, noAs, met, n: noTpl.length + noAs.length + Object.keys(met).length };
+}
+function mkWarn(m, sel) {
+  const I = mkIssues(m, sel); if (!I.n) return Promise.resolve(true);
+  const sh = n => { const p = String(n).split(/\s+/); return p.length > 1 ? p[0] + ' ' + p[1][0] + '.' : n; };
+  const nMet = Object.keys(I.met).length, groups = (I.noTpl.length ? 1 : 0) + (I.noAs.length ? 1 : 0) + (nMet ? 1 : 0);
+  const hit = new Set([...I.noAs.map(a => a.id), ...sel.filter(a => I.met[UP(a.as)]).map(a => a.id)]);
+  $('mkwS').textContent = `Ada ${groups} hal${hit.size ? ` pada ${hit.size} dari ${sel.length} asesi terpilih` : ''}.`;
+  $('mkwB').innerHTML = (I.noTpl.length ? `<div class="grp x"><h4><i>Tidak ikut dibuat</i>Template metode belum diatur</h4><p>Asesi berikut tidak ikut dibuat sampai folder template-nya diisi.</p><ul>${I.noTpl.map(a => `<li>${esc(a.n)} <small>· ${esc(MET_L2[a.m] || MET_L2.nbp)}</small></li>`).join('')}</ul><button type="button" class="lk" data-w="sk">Atur di Skema &amp; template →</button></div>` : '')
+    + (nMet ? `<div class="grp w"><h4><i>No. Reg kosong</i>Asesor belum punya No. MET</h4><p>Kolom No. Reg di MUK akan kosong untuk asesi berikut.</p><ul>${Object.entries(I.met).map(([k, xs]) => `<li>${esc(k)} <small>· ${xs.length} asesi (${esc(xs.slice(0, 3).map(sh).join(', '))}${xs.length > 3 ? ', …' : ''})</small></li>`).join('')}</ul><button type="button" class="lk" data-w="as">Lengkapi di Data master Asesor →</button></div>` : '')
+    + (I.noAs.length ? `<div class="grp w"><h4><i>Nama asesor kosong</i>Asesi belum punya asesor</h4><ul>${I.noAs.map(a => `<li>${esc(a.n)}</li>`).join('')}</ul><button type="button" class="lk" data-w="tab">Isi asesor di tab Asesi →</button></div>` : '')
+    + `<div class="res">Kalau tetap diunduh: <b>${sel.length} asesi</b> dibuat${I.noTpl.length ? `, ${I.noTpl.length} asesi tanpa template tidak ikut` : ''}.</div>`;
+  $('mkwOk').textContent = `Tetap unduh (${sel.length})`;
+  const dlg = $('mMkW'); dlg.showModal();
+  return new Promise(res => {
+    const done = v => { dlg.close(); dlg.onclick = null; res(v); };
+    dlg.onclick = e => {
+      const b = e.target.closest('button'); if (!b) { if (e.target === dlg) done(false); return; }
+      if (b.id === 'mkwOk') return done(true);
+      if (b.id === 'mkwNo') return done(false);
+      const w = b.dataset.w; if (!w) return; done(false);
+      if (w === 'tab') { mkTab = 'as'; mkDrawDet(); }
+      else if (w === 'as') { $('bMaster').click(); maTab('as'); }
+      else if (w === 'sk') { const sk = m.sk; document.querySelector('#mukNav [data-go=sk]')?.click(); sktSel = sk; document.body.classList.add('bkDet'); sktDraw(); }
+    };
+    dlg.addEventListener('cancel', () => res(false), { once: true });
+  });
+}
 let mkBusy = false;
 async function mkRun(label, fn) { if (mkBusy) return; mkBusy = true; toast(label); try { await fn(); } catch (e) { console.warn(e); toast(e.user ? e.message : 'Gagal membuat file: ' + (e.message || e)); } finally { mkBusy = false; } }
 $('mkDet').addEventListener('click', async e => {
   const m = mkCur(); const b = e.target.closest('button,[data-pa],[data-mt]'); if (!b) return;
   if (b.dataset.mt) { mkTab = b.dataset.mt; mkDrawDet(); return; }
+  if (b.dataset.chgv) { const l = document.querySelector(`[data-chgl="${b.dataset.chgv}"]`); if (l) { l.hidden = !l.hidden; b.textContent = l.hidden ? 'Lihat perubahan' : 'Sembunyikan'; } return; }
+  if (b.dataset.chgr && m) { const k = b.dataset.chgr, d = SKT.get(m.sk); b.disabled = true; b.textContent = 'Membaca…'; const r = await sktRead(m.sk, k, d[k].dir); if (!r.ok) { toast(r.msg); b.disabled = false; b.textContent = 'Baca ulang'; return; } MK_CHG.delete(m.sk + '|' + k); toast(`Template ${SKT_M[k].toLowerCase()} diperbarui: ${r.n} form.`); mkDrawDet(); return; }
   if (b.dataset.mk === 'new') { mkEdit(null); return; }
   if (!m) return; const id = mkSel;
   const row = b.closest('[data-a]'), aid = row?.dataset.a;
@@ -4963,7 +5168,7 @@ $('mkDet').addEventListener('click', async e => {
   const pa = b.closest('[data-pa]');
   if (pa) {
     const a = m.asesi.find(y => y.id === pa.dataset.pa);
-    if (b.matches('[data-dw]')) { mkRun('Membuat file Word…', async () => { const r = await mkDocx(m, [a]); await mkSaveBlob(r.blob, mkFile(m, a) + '.docx'); toast('File Word diunduh.'); }); return; }
+    if (b.matches('[data-dw]')) { if (mkBusy || !await mkWarn(m, [a])) return; mkRun('Membuat file Word…', async () => { const r = await mkDocx(m, [a]); await mkSaveBlob(r.blob, mkFile(m, a) + '.docx'); toast('File Word diunduh.'); }); return; }
     if (b.matches('[data-dp]')) { mkRun('Menyiapkan PDF…', async () => { const r = await mkDocx(m, [a], { unicodeSymbols: true }); await mkPrint(r.blob); }); return; }
     if (e.target.matches('[data-ck]')) return;
     mkPvId = a.id; $('mkBody').querySelectorAll('.mkA').forEach(x => x.classList.toggle('on', x === pa)); mkPreview(m); return;
@@ -4976,6 +5181,7 @@ $('mkDet').addEventListener('click', async e => {
   if (k === 'tpl') { const W = XLSX.utils.book_new(), ws = XLSX.utils.aoa_to_sheet([['No', 'Nama Asesi', 'Nama Asesor', 'Metode'], [1, 'Contoh Nama Asesi', 'Nama Asesor', 'Belum berpengalaman']]); ws['!cols'] = [{ wch: 5 }, { wch: 36 }, { wch: 32 }, { wch: 22 }]; XLSX.utils.book_append_sheet(W, ws, 'Asesi'); dl.save({ filename: 'Format daftar asesi MUK.xlsx', data: XLSX.write(W, { bookType: 'xlsx', type: 'array' }) }); return; }
   if (k === 'addA') { mkEditA(''); return; }
   const sel = (m.asesi || []).filter(a => mkSelA.has(a.id));
+  if ((k === 'zip' || k === 'gab') && (mkBusy || !await mkWarn(m, sel))) return;
   if (k === 'zip') { mkRun(`Membuat ${sel.length} file Word…`, async () => { const z = new JSZip(); for (const a of sel) { const r = await mkDocx(m, [a]); z.file(mkFile(m, a) + '.docx', r.blob); } await mkSaveBlob(await z.generateAsync({ type: 'blob' }), mkFile(m) + '.zip'); toast(`${sel.length} file Word diunduh dalam ZIP.`); }); return; }
   if (k === 'gab') { mkRun('Menggabungkan MUK…', async () => { const r = await mkDocx(m, sel); await mkSaveBlob(r.blob, mkFile(m) + ' (' + sel.length + ' asesi).docx'); toast('File Word gabungan diunduh.'); }); return; }
   if (k === 'pdfs') { mkRun('Menyiapkan PDF…', async () => { const r = await mkDocx(m, sel, { unicodeSymbols: true }); await mkPrint(r.blob); }); return; }
