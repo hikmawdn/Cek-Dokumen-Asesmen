@@ -467,7 +467,7 @@ dialog .mb>.mact:last-child{position:sticky;bottom:0;z-index:3;background:var(--
 .foot{max-width:1240px;margin:8px auto 0;padding:18px clamp(16px,4vw,40px) 28px;border-top:1px solid var(--line);color:var(--mute);font-size:13px;line-height:1.6;text-align:center}
 .foot b{color:var(--ink);font-weight:600}
 </style>
-<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Versi 20261228.1052</span></footer>
+<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Versi 20261228.1110</span></footer>
 <script>document.getElementById('fYear').textContent = new Date().getFullYear();</script>
 
 <dialog id="mUp"><div class="mb">
@@ -4236,6 +4236,24 @@ function sktKey(n) {
 function sktSort(files) { return files.slice().sort((a, b) => { const x = sktKey(a.n), y = sktKey(b.n); return x.lead - y.lead || x.let - y.let || x.s.localeCompare(y.s, 'id', { numeric: true, sensitivity: 'base' }); }); }
 const sktUse = n => !/\bAPL\b|APL[\s._-]*0?[12]/i.test(n);   // APL 01/02 tidak ikut MUK
 const sktOnFiles = (d, m) => (d && d[m] && d[m].files || []).filter(f => f.on !== false);
+// ---------- varian IA.04: IA.04A berbeda per asesi, IA.04B ikut berpasangan (angka pertama di nama file) ----------
+const SKT_IA4A = /IA[\s.\-]*0?4[\s.\-]*A(?![A-Za-z])/i, SKT_IA4B = /IA[\s.\-]*0?4[\s.\-]*B(?![A-Za-z])/i;
+function sktVarLabel(n) { const t = String(n).replace(/\.docx$/i, '').replace(/^\s*\d+\s*[.)]?\s*/, '').split(/\bFR\b/i)[0].replace(/[.\s]+$/, '').trim(); return t || String(n).replace(/\.docx$/i, ''); }
+function sktVar(d, m) {   // null bila folder hanya punya satu IA.04A
+  const fs = (d && d[m] && d[m].files || []).filter(f => f.on !== false);
+  const A = fs.filter(f => SKT_IA4A.test(f.n)); if (A.length < 2) return null;
+  const B = fs.filter(f => SKT_IA4B.test(f.n) && !SKT_IA4A.test(f.n));
+  const bNo = f => { const x = String(f.n).replace(/^\s*\d+\s*/, '').match(/b\s*\.?\s*(\d+)/i); return x ? x[1] : ''; };
+  const list = A.map(a => { const lb = sktVarLabel(a.n), k = (lb.match(/\d+/) || [''])[0]; return { id: a.id, k, label: lb, a, b: B.find(b => k && bNo(b) === k) || null }; });
+  return { list, ids: new Set([...A, ...B].map(f => f.id)), B };
+}
+// form untuk satu asesi: semua form dipakai, IA.04A/B diganti varian pilihan (di posisi IA.04A pertama)
+function sktPartsFor(d, m, vid) {
+  const on = sktOnFiles(d, m), V = sktVar(d, m); if (!V) return { files: on, V: null };
+  const ch = V.list.find(x => x.id === vid) || null, out = []; let put = false;
+  for (const f of on) { if (!V.ids.has(f.id)) { out.push(f); continue; } if (!put) { put = true; if (ch) { out.push(ch.a); if (ch.b) out.push(ch.b); } } }
+  return { files: out, V, ch };
+}
 // form ganda: nama sama setelah tanda versi dibuang ([UPDATE], _v2, v1, (1), Rev-…, tahun)
 const sktDupKey = n => String(n).replace(/\.docx$/i, '').replace(/\[[^\]]*\]/g, ' ').replace(/\(\s*\d+\s*\)/g, ' ').replace(/(^|[\s._-])v\s*\d+(\.\d+)?(?=$|[\s._)-])/gi, ' ').replace(/\(?\brev\b[\s.-]*[\w-]*\)?/gi, ' ').replace(/\b(19|20)\d{2}\b/g, ' ').replace(/[^\p{L}\p{N}]+/gu, ' ').trim().toLowerCase();
 function sktGanda(files) {   // tandai f.g = kunci grup untuk file yang ganda
@@ -4327,6 +4345,7 @@ body.pgx>header.top,body.pgx #home,body.pgx .stats,body.pgx main.work,body.pgx .
 .stIn .btn{min-height:42px}
 .stMeta{font-size:13px;color:var(--mute);margin:8px 0 0}
 .stInfo{border-radius:10px;padding:8px 12px;margin:8px 0 0;font-size:13px;background:light-dark(#f2f4f8,#1f2733);color:var(--ink,inherit);border:1px solid var(--line)}
+.stVr{font-size:10.5px;font-weight:700;border-radius:5px;padding:1px 6px;background:light-dark(#dfe6ff,#2a3566);color:light-dark(#2c3f99,#b9c6ff);margin-left:6px;vertical-align:1px;white-space:nowrap}
 .stF li.dup{background:light-dark(#fffbeb,#2e2714)}.stF li.dupH{display:block;background:light-dark(#fff3cf,#3a2f12);color:light-dark(#8a5a00,#ffd27a);font-size:12px;font-weight:700;padding:5px 10px}
 .stGd{font-size:10.5px;font-weight:800;border-radius:5px;padding:1px 6px;background:var(--yel);color:#5a3d00;margin-left:6px;vertical-align:1px;white-space:nowrap}
 .stNw{font-size:10.5px;font-weight:700;border-radius:5px;padding:1px 6px;background:light-dark(#e5f6ec,#173a26);color:light-dark(#137a43,#7fd7a3);margin-left:6px;vertical-align:1px;white-space:nowrap}
@@ -4383,17 +4402,23 @@ function sktDraw() {
 }
 function sktCard(r, m) {
   const t = r.d && r.d[m], files = t ? t.files || [] : [];
-  return `<div class="bkCard" data-m="${m}"><h3>${SKT_M[m]}${files.length ? `<span class="bkC g">${files.filter(f => f.on !== false).length} form dipakai</span>` : ''}</h3>
+  return `<div class="bkCard" data-m="${m}"><h3>${SKT_M[m]}${files.length ? (V => `<span class="bkC g">${V ? files.filter(f => f.on !== false && !V.ids.has(f.id)).length + ' form + varian IA.04' : files.filter(f => f.on !== false).length + ' form dipakai'}</span>`)(sktVar(r.d, m)) : ''}</h3>
     <div class="stIn"><input type="url" data-dir placeholder="Tempel link folder Google Drive" aria-label="Link folder ${SKT_M[m]}" value="${esc(t?.dir || '')}"><button type="button" class="btn${files.length ? '' : ' pri'}" data-read>${files.length ? 'Baca ulang' : 'Baca folder'}</button></div>
     <div class="stErr" data-err aria-live="polite"></div>
     ${t && t.at ? `<p class="stMeta">Folder <b>${esc(t.nama || '')}</b> · dibaca ${esc(bkTime(t.at))}${t.by ? ' oleh ' + esc(t.by) : ''}. Urutan mengikuti nomor di nama file.</p>` : '<p class="stMeta">Folder berisi form Word (.docx) skema ini. Folder harus dibagikan ke akun pemilik Apps Script.</p>'}
+    ${(V => V ? `<div class="stInfo" style="background:light-dark(#eef2ff,#1e2440);border-color:light-dark(#c9d4fb,#33407a)"><b>Varian IA.04 — dipilih per asesi.</b> Folder ini berisi ${V.list.length} IA.04A. Setiap asesi hanya mendapat satu IA.04A beserta IA.04B pasangannya (angka pertama di nama file, mis. "DIT <b>1</b>.2" ↔ "b.<b>1</b>"). Pilihannya diatur di Buat MUK → tab Asesi.</div>` : '')(sktVar(r.d, m))}
     ${files.some(f => f.g) ? `<div class="stNote"><b>${new Set(files.filter(f => f.g).map(f => f.g)).size} form ganda</b> — dipakai versi yang terakhir diubah di Drive. Periksa pilihannya di bawah (ditandai <span class="stGd">GANDA</span>).</div>` : ''}
     ${(t?.lain || []).some(x => x.g) ? `<div class="stNote">${t.lain.filter(x => x.g).length} file berformat Google Docs tidak dibaca. Simpan sebagai .docx (File → Download → Microsoft Word) lalu unggah ke folder.</div>` : ''}
     ${sktInfo(t)}
-    ${files.length ? `<ol class="stF">${files.map((f, i) => { const g = f.g ? files.filter(x => x.g === f.g) : null, first = g && g[0] === f, newest = g && g.reduce((a, b) => (b.t || 0) > (a.t || 0) ? b : a) === f;
-      return `${first ? '<li class="dupH">Ganda — pilih satu yang dipakai</li>' : ''}<li class="${f.on === false ? 'off' : ''}${g ? ' dup' : ''}" data-f="${esc(f.id)}"><span class="no">${i + 1}</span><input type="checkbox" data-on aria-label="Pakai ${esc(f.n)}"${f.on === false ? '' : ' checked'}><span><span class="n">${esc(f.n)}</span>${g ? '<span class="stGd">GANDA</span>' : ''}${newest ? '<span class="stNw">terbaru</span>' : ''}${g ? `<span class="p">diubah ${esc(bkTime(f.t))}</span>` : ''}${sktKey(f.n).lead === 9999 ? '<span class="p" style="color:light-dark(#8a5a00,#ffd27a)">tanpa nomor urut di depan nama, ditaruh di akhir</span>' : ''}</span><small>${Math.max(1, Math.round((f.sz || 0) / 1024))} KB</small></li>`; }).join('')}</ol>
+    ${files.length ? `<ol class="stF">${(VV => files.map((f, i) => { const g = f.g ? files.filter(x => x.g === f.g) : null, first = g && g[0] === f, newest = g && g.reduce((a, b) => (b.t || 0) > (a.t || 0) ? b : a) === f;
+      return `${first ? '<li class="dupH">Ganda — pilih satu yang dipakai</li>' : ''}<li class="${f.on === false ? 'off' : ''}${g ? ' dup' : ''}" data-f="${esc(f.id)}"><span class="no">${i + 1}</span><input type="checkbox" data-on aria-label="Pakai ${esc(f.n)}"${f.on === false ? '' : ' checked'}><span><span class="n">${esc(f.n)}</span>${g ? '<span class="stGd">GANDA</span>' : ''}${newest ? '<span class="stNw">terbaru</span>' : ''}${sktVarTag(VV, f)}${g ? `<span class="p">diubah ${esc(bkTime(f.t))}</span>` : ''}${sktKey(f.n).lead === 9999 ? '<span class="p" style="color:light-dark(#8a5a00,#ffd27a)">tanpa nomor urut di depan nama, ditaruh di akhir</span>' : ''}</span><small>${Math.max(1, Math.round((f.sz || 0) / 1024))} KB</small></li>`; }).join(''))(sktVar(r.d, m))}</ol>
       <div class="acts" style="margin-top:10px"><button type="button" class="btn" data-try>Unduh contoh gabungan</button></div>` : ''}
   </div>`;
+}
+function sktVarTag(V, f) {
+  if (!V || !V.ids.has(f.id)) return '';
+  const a = V.list.find(x => x.id === f.id); if (a) return `<span class="stVr">Varian ${esc(a.k || '?')} · IA.04A</span>${a.b ? '' : '<span class="p" style="color:light-dark(#8a5a00,#ffd27a)">⚠ Pasangan IA.04B tidak ditemukan — hanya IA.04A yang dipakai</span>'}`;
+  const b = V.list.find(x => x.b && x.b.id === f.id); return b ? `<span class="stVr">Pasangan varian ${esc(b.k)} · IA.04B</span>` : '<span class="p" style="color:light-dark(#8a5a00,#ffd27a)">Tidak dipakai: tidak ada IA.04A dengan nomor yang sama</span>';
 }
 function sktInfo(t) {
   if (!t) return '';
@@ -4425,14 +4450,14 @@ async function sktRwDraw(r, force) {
 }
 function sktPreview(r) {
   const box = $('stPv'); if (!box) return;
-  const files = sktOnFiles(r.d, sktPm), key = r.id + '|' + sktPm + '|' + files.map(f => f.id + ':' + f.t).join(',');
+  const files = sktPartsFor(r.d, sktPm, (sktVar(r.d, sktPm) || { list: [{}] }).list[0].id).files, key = r.id + '|' + sktPm + '|' + files.map(f => f.id + ':' + f.t).join(',');
   if (!files.length) { sktPvKey = ''; sktPvNode = null; box.innerHTML = `<div class="stPvMsg">Belum ada form ${SKT_M[sktPm].toLowerCase()}. Baca folder Drive-nya dulu.</div>`; return; }
   if (key === sktPvKey && sktPvNode) { box.replaceChildren(...sktPvNode); return; }
   const tok = ++sktPvTok; sktPvKey = key; sktPvNode = null;
   box.innerHTML = `<div class="stPvMsg">Menyiapkan pratinjau ${files.length} form… (pertama kali agak lama karena file diambil dari Drive)</div>`;
   (async () => {
     try {
-      const [{ blob }] = await Promise.all([mkDocx({ sk: r.id, batch: '' }, [{ n: 'NAMA ASESI CONTOH', as: 'NAMA ASESOR CONTOH', m: sktPm }], { unicodeSymbols: true }), mkLoadPreview()]);
+      const [{ blob }] = await Promise.all([mkDocx({ sk: r.id, batch: '' }, [{ n: 'NAMA ASESI CONTOH', as: 'NAMA ASESOR CONTOH', m: sktPm, v: (sktVar(r.d, sktPm) || { list: [{}] }).list[0].id }], { unicodeSymbols: true }), mkLoadPreview()]);
       const el = $('stPv'); if (tok !== sktPvTok || !el) return;
       await mkRender(el, blob); sktPvNode = [...el.childNodes];
     } catch (e) { console.warn(e); sktPvKey = ''; if (tok === sktPvTok && $('stPv')) $('stPv').innerHTML = `<div class="stPvMsg">${esc(e.user ? e.message : 'Pratinjau gagal dibuat: ' + (e.message || e))}</div>`; }
@@ -4471,7 +4496,7 @@ $('bkDet').addEventListener('click', async e => {
     toast(`${res.n} form Word terbaca (${SKT_M[m].toLowerCase()})${res.rows.length && SKT_J[res.rows[0].j] ? ` · ${res.rows.length} perubahan dicatat` : ''}.`); sktRwDraw(r, true); return;
   }
   if (e.target.closest('[data-try]')) {
-    mkRun('Menggabungkan contoh…', async () => { const r2 = await mkDocx({ sk: r.id, batch: '' }, [{ n: 'NAMA ASESI CONTOH', as: 'NAMA ASESOR CONTOH', m }]); await mkSaveBlob(r2.blob, ('Contoh MUK ' + r.sk.nama + ' ' + SKT_M[m]).replace(/[^\p{L}\p{N} ._-]+/gu, ' ') + '.docx'); toast('Contoh MUK diunduh.'); });
+    mkRun('Menggabungkan contoh…', async () => { const r2 = await mkDocx({ sk: r.id, batch: '' }, [{ n: 'NAMA ASESI CONTOH', as: 'NAMA ASESOR CONTOH', m, v: (sktVar(r.d, m) || { list: [{}] }).list[0].id }]); await mkSaveBlob(r2.blob, ('Contoh MUK ' + r.sk.nama + ' ' + SKT_M[m]).replace(/[^\p{L}\p{N} ._-]+/gu, ' ') + '.docx'); toast('Contoh MUK diunduh.'); });
   }
 });
 $('bkDet').addEventListener('change', e => {
@@ -4602,7 +4627,8 @@ $('bkDet').addEventListener('change', e => {
       if (struck) continue;
       const codes = [...new Set(codesOf(txt(jc)))]; if (!codes.length) continue;   // Portofolio, Skema Sertifikasi, Standar Kompetensi: diisi manual
       let ok;
-      if (codes.some(c => /^APL0[12]/.test(c) || c === 'VA')) ok = true;                // APL.01, APL.02, FR.VA: selalu ada
+      if ((info.tidak || []).length && codes.every(c => info.tidak.includes(c))) ok = false;   // varian IA.04 tidak dipakai asesi ini
+      else if (codes.some(c => /^APL0[12]/.test(c) || c === 'VA')) ok = true;                // APL.01, APL.02, FR.VA: selalu ada
       else if (info.m === 'nbp' && codes.some(c => /^IA0[56]/.test(c))) ok = true;   // belum berpengalaman: IA.05 & IA.06
       else if (info.m === 'bp' && codes.some(c => /^IA0[89]/.test(c))) ok = true;    // berpengalaman: IA.08 & IA.09
       else ok = codes.every(has);
@@ -4896,11 +4922,11 @@ async function mkFetch(f) {
 async function mkFiles(files) { const out = new Array(files.length); let i = 0; await Promise.all([0, 1, 2, 3].map(async () => { while (i < files.length) { const k = i++; out[k] = await mkFetch(files[k]); } })); return out; }
 // bagian Word untuk satu asesi: semua form di folder template skema, apa adanya
 async function mkParts(m, a) {
-  const d = SKT.get(m.sk), files = sktOnFiles(d, a.m === 'bp' ? 'bp' : 'nbp');
+  const d = SKT.get(m.sk), P = sktPartsFor(d, a.m === 'bp' ? 'bp' : 'nbp', a.v), files = P.files;
   if (!files.length) throw Object.assign(new Error(`Template MUK ${SKT_M[a.m === 'bp' ? 'bp' : 'nbp'].toLowerCase()} untuk skema ini belum diatur. Atur di menu Skema & template.`), { user: 1 });
   const bufs = await mkFiles(files), person = { asesi: UP(a.n), asesor: UP(a.as), noreg: mkMet(a.as), admin: MK_ADMIN };
   const mm = a.m === 'bp' ? 'bp' : 'nbp', ada = [...((d[mm] && d[mm].files) || []), ...((d[mm] && d[mm].lain) || [])].map(f => f.n);   // semua file di folder Drive metode ini
-  return files.map((f, i) => ({ name: f.n, buf: bufs[i], data: /AK\.?\s*0?4\b/i.test(f.n) ? null : { ...person, sampul: /cover|sampul/i.test(f.n), batch: m.batch || '', ceklis: /daftar periksa|kelengkapan dok/i.test(f.n) ? { m: mm, files: ada } : null } }));
+  return files.map((f, i) => ({ name: f.n, buf: bufs[i], data: /AK\.?\s*0?4\b/i.test(f.n) ? null : { ...person, sampul: /cover|sampul/i.test(f.n), batch: m.batch || '', ceklis: /daftar periksa|kelengkapan dok/i.test(f.n) ? { m: mm, files: ada, tidak: P.V ? (P.ch ? (P.ch.b ? [] : ['IA04B']) : ['IA04A', 'IA04B']) : [] } : null } }));
 }
 async function mkDocx(m, list, opt) {
   let parts = [];
@@ -4935,6 +4961,8 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .mkRow small{display:block;font-size:12.5px;margin-top:2px}.mkRow .ok{color:light-dark(#17703f,#8fe3b4)}.mkRow .wa{color:light-dark(#8a5a00,#ffd27a)}
 .mkRow select{min-height:36px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:14px;width:100%;padding:0 6px}
 .mkRow .ac{display:flex;gap:4px;justify-content:flex-end}
+.mkRow.v{grid-template-columns:30px minmax(0,1fr) minmax(0,1fr) 150px 170px 88px}
+.mkRow select.miss{border-color:#e0b44c;background:light-dark(#fff6dc,#3a2f12)}.mkRow .c5 .lb{display:none;font-size:12px;color:var(--mute);font-weight:600}
 .mkRow .x,.mkIt .x{min-height:34px;min-width:34px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
 .mkUse{font-size:12px;font-weight:700;border:0;background:none;padding:0;color:var(--blue-tx);text-decoration:underline;cursor:pointer}
 .mkIt{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:4px 10px;padding:9px 4px;border-bottom:1px solid var(--line)}
@@ -4973,7 +5001,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .mkPvMsg{padding:40px 20px;text-align:center;color:var(--mute)}
 .mkBar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
 body.pgx #apb .hback{display:none}
-@media(max-width:900px){.mkRow{grid-template-columns:24px minmax(0,1fr) auto}.mkRow>:nth-child(3){grid-column:2;grid-row:2}.mkRow .ac{grid-column:3;grid-row:1/3}.mkRow.h{display:none}.mkRow .c3{display:none}.mkDl{grid-template-columns:1fr}#mkPv{max-height:none;min-height:300px}.mkPj{grid-template-columns:1fr}}
+@media(max-width:900px){.mkRow,.mkRow.v{grid-template-columns:24px minmax(0,1fr) auto}.mkRow .c5{grid-column:2;grid-row:3}.mkRow .c5 .lb{display:block}.mkRow>:nth-child(3){grid-column:2;grid-row:2}.mkRow .ac{grid-column:3;grid-row:1/3}.mkRow.h{display:none}.mkRow .c3{display:none}.mkDl{grid-template-columns:1fr}#mkPv{max-height:none;min-height:300px}.mkPj{grid-template-columns:1fr}}
 </style>`);
 document.querySelector('footer.foot').insertAdjacentHTML('beforebegin', `<div id="pgMuk" hidden>
   <div class="bkTop"><div class="bkTopIn">
@@ -5042,13 +5070,15 @@ function mkDrawDet() {
   mkChk(mkSel, m);
 }
 function mkDrawAs(m) {
-  const A0 = m.asesi || [], box = $('mkBody');
+  const A0 = m.asesi || [], box = $('mkBody'), T0 = SKT.get(m.sk), VV = { nbp: sktVar(T0, 'nbp'), bp: sktVar(T0, 'bp') }, hasV = A0.some(a => VV[a.m === 'bp' ? 'bp' : 'nbp']), rc = hasV ? 'mkRow v' : 'mkRow';
+  const vCell = a => { if (!hasV) return ''; const V = VV[a.m === 'bp' ? 'bp' : 'nbp']; if (!V) return '<span class="c5"><small class="muted">—</small></span>'; const ch = V.list.find(x => x.id === a.v);
+    return `<span class="c5"><span class="lb">Varian IA.04A</span><select data-var aria-label="Varian IA.04A" class="${ch ? '' : 'miss'}"><option value="">— pilih varian —</option>${V.list.map(x => `<option value="${esc(x.id)}"${x.id === a.v ? ' selected' : ''}>${esc(x.label)}</option>`).join('')}</select><small class="${ch ? 'muted' : 'wa'}">${ch ? (ch.b ? '+ IA.04B ' + esc(sktVarLabel(ch.b.n).replace(/^b\.?\s*/i, 'b.')) : 'IA.04A saja (pasangan IA.04B tidak ada)') : 'Belum dipilih'}</small></span>`; };
   box.innerHTML = `<div class="mkBar"><button type="button" class="btn pri" data-mk="up">Unggah Excel asesi</button><button type="button" class="btn" data-mk="tpl">Unduh format Excel</button><button type="button" class="btn" data-mk="addA">+ Tambah asesi</button></div>
-    ${A0.length ? `<div class="mkRow h"><span></span><span>Asesi</span><span>Asesor · No. MET</span><span class="c3">Metode</span><span></span></div>` + A0.map((a, k) => { const met = mkMet(a.as), sim = met ? null : mkSimilar(a.as);
-      return `<div class="mkRow" data-a="${esc(a.id)}"><span class="no">${k + 1}</span><span>${esc(a.n)}<small class="muted c4">${esc(MET_L2[a.m] || '')}</small></span>
+    ${A0.length ? `<div class="${rc} h"><span></span><span>Asesi</span><span>Asesor · No. MET</span><span class="c3">Metode</span>${hasV ? '<span class="c5">Varian IA.04A</span>' : ''}<span></span></div>` + A0.map((a, k) => { const met = mkMet(a.as), sim = met ? null : mkSimilar(a.as);
+      return `<div class="${rc}" data-a="${esc(a.id)}"><span class="no">${k + 1}</span><span>${esc(a.n)}<small class="muted c4">${esc(MET_L2[a.m] || '')}</small></span>
         <span>${esc(a.as || '–')}${met ? `<small class="ok">${esc(met)}</small>` : sim && sim !== UP(a.as) ? `<small class="wa">Mirip ${esc(sim)}? <button type="button" class="mkUse" data-sim="${esc(sim)}">Pakai</button></small>` : `<small class="wa">${a.as ? 'MET belum ada di Data master' : 'Asesor belum diisi'}</small>`}</span>
         <span class="c3"><select data-met aria-label="Metode">${Object.entries(MET_L2).map(([v, l]) => `<option value="${v}"${a.m === v ? ' selected' : ''}>${l}</option>`).join('')}</select></span>
-        <span class="ac"><button type="button" class="x" data-ea aria-label="Ubah asesi">✎</button><button type="button" class="x" data-da aria-label="Hapus asesi">✕</button></span></div>`; }).join('')
+        ${vCell(a)}<span class="ac"><button type="button" class="x" data-ea aria-label="Ubah asesi">✎</button><button type="button" class="x" data-da aria-label="Hapus asesi">✕</button></span></div>`; }).join('')
       : '<div class="bkEmpty"><h3>Belum ada asesi</h3><p>Unggah Excel berisi kolom Nama Asesi, Nama Asesor dan Metode (Berpengalaman / Belum berpengalaman).</p></div>'}
     ${['nbp', 'bp'].filter(k => A0.some(a => (a.m === 'bp' ? 'bp' : 'nbp') === k) && !sktOnFiles(SKT.get(m.sk), k).length).map(k => `<div class="mkNote">Ada asesi ${SKT_M[k].toLowerCase()}, tetapi template ${SKT_M[k].toLowerCase()} skema ini belum diatur di Skema &amp; template.</div>`).join('')}`;
 }
@@ -5060,7 +5090,7 @@ function mkDrawDl(m) {
   const n = mkSelA.size;
   box.innerHTML = `${A0.length < (m.asesi || []).length ? `<div class="mkNote">${(m.asesi || []).length - A0.length} asesi tidak tampil karena template metodenya belum diatur.</div>` : ''}
     <div class="mkDl"><div><div class="lst"><label class="mkAll"><input type="checkbox" id="mkAllC"${n && n === A0.length ? ' checked' : ''}> Pilih semua (${A0.length} asesi)</label>
-      ${A0.map(a => `<div class="mkA${a.id === mkPvId ? ' on' : ''}" data-pa="${esc(a.id)}"><input type="checkbox" data-ck aria-label="Pilih ${esc(a.n)}"${mkSelA.has(a.id) ? ' checked' : ''}><span><b>${esc(a.n)}</b><small>${esc(a.as || '')} · ${esc(MET_L2[a.m] || '')}</small>${!a.as ? '<span class="bkC w">Asesor kosong</span>' : !mkMet(a.as) ? '<span class="bkC w">No. MET kosong</span>' : ''}</span><span style="display:flex;gap:4px"><button type="button" class="btn" data-dw title="Unduh Word">Word</button></span></div>`).join('')}</div>
+      ${A0.map(a => `<div class="mkA${a.id === mkPvId ? ' on' : ''}" data-pa="${esc(a.id)}"><input type="checkbox" data-ck aria-label="Pilih ${esc(a.n)}"${mkSelA.has(a.id) ? ' checked' : ''}><span><b>${esc(a.n)}</b><small>${esc(a.as || '')} · ${esc(MET_L2[a.m] || '')}</small>${!a.as ? '<span class="bkC w">Asesor kosong</span>' : !mkMet(a.as) ? '<span class="bkC w">No. MET kosong</span>' : ''}${(V => V && !V.list.some(x => x.id === a.v) ? '<span class="bkC w">Varian belum dipilih</span>' : '')(sktVar(T0, a.m === 'bp' ? 'bp' : 'nbp'))}</span><span style="display:flex;gap:4px"><button type="button" class="btn" data-dw title="Unduh Word">Word</button></span></div>`).join('')}</div>
       <div class="mkBar" style="margin-top:10px"><button type="button" class="btn pri" data-mk="zip"${n ? '' : ' disabled'}>Word terpilih (ZIP)</button><button type="button" class="btn" data-mk="gab"${n ? '' : ' disabled'}>Word gabungan</button></div>
       <p class="muted" style="font-size:13px;margin:0">Pratinjau hanya perkiraan tampilan di browser (kotak teks di sampul, font dan beberapa garis bisa bergeser). File Word-nya sama seperti aslinya. Untuk PDF: buka file Word, lalu <b>File → Simpan sebagai → PDF</b>.</p></div>
       <div id="mkPv"><div class="mkPvMsg">Menyiapkan pratinjau…</div></div></div>`;
@@ -5124,16 +5154,18 @@ function mkIssues(m, sel) {
   const T0 = SKT.get(m.sk), noTpl = (m.asesi || []).filter(a => !sktOnFiles(T0, a.m === 'bp' ? 'bp' : 'nbp').length);
   const noAs = sel.filter(a => !String(a.as || '').trim()), met = {};
   sel.filter(a => String(a.as || '').trim() && !mkMet(a.as)).forEach(a => { const k = UP(a.as); (met[k] = met[k] || []).push(a.n); });
-  return { noTpl, noAs, met, n: noTpl.length + noAs.length + Object.keys(met).length };
+  const noVar = sel.filter(a => { const V = sktVar(T0, a.m === 'bp' ? 'bp' : 'nbp'); return V && !V.list.some(x => x.id === a.v); });
+  return { noTpl, noAs, met, noVar, n: noTpl.length + noAs.length + Object.keys(met).length + noVar.length };
 }
 function mkWarn(m, sel) {
   const I = mkIssues(m, sel); if (!I.n) return Promise.resolve(true);
   const sh = n => { const p = String(n).split(/\s+/); return p.length > 1 ? p[0] + ' ' + p[1][0] + '.' : n; };
-  const nMet = Object.keys(I.met).length, groups = (I.noTpl.length ? 1 : 0) + (I.noAs.length ? 1 : 0) + (nMet ? 1 : 0);
-  const hit = new Set([...I.noAs.map(a => a.id), ...sel.filter(a => I.met[UP(a.as)]).map(a => a.id)]);
+  const nMet = Object.keys(I.met).length, groups = (I.noTpl.length ? 1 : 0) + (I.noAs.length ? 1 : 0) + (nMet ? 1 : 0) + (I.noVar.length ? 1 : 0);
+  const hit = new Set([...I.noAs.map(a => a.id), ...I.noVar.map(a => a.id), ...sel.filter(a => I.met[UP(a.as)]).map(a => a.id)]);
   $('mkwS').textContent = `Ada ${groups} hal${hit.size ? ` pada ${hit.size} dari ${sel.length} asesi terpilih` : ''}.`;
   $('mkwB').innerHTML = (I.noTpl.length ? `<div class="grp x"><h4><i>Tidak ikut dibuat</i>Template metode belum diatur</h4><p>Asesi berikut tidak ikut dibuat sampai folder template-nya diisi.</p><ul>${I.noTpl.map(a => `<li>${esc(a.n)} <small>· ${esc(MET_L2[a.m] || MET_L2.nbp)}</small></li>`).join('')}</ul><button type="button" class="lk" data-w="sk">Atur di Skema &amp; template →</button></div>` : '')
     + (nMet ? `<div class="grp w"><h4><i>No. Reg kosong</i>Asesor belum punya No. MET</h4><p>Kolom No. Reg di MUK akan kosong untuk asesi berikut.</p><ul>${Object.entries(I.met).map(([k, xs]) => `<li>${esc(k)} <small>· ${xs.length} asesi (${esc(xs.slice(0, 3).map(sh).join(', '))}${xs.length > 3 ? ', …' : ''})</small></li>`).join('')}</ul><button type="button" class="lk" data-w="as">Lengkapi di Data master Asesor →</button></div>` : '')
+    + (I.noVar.length ? `<div class="grp w"><h4><i>Varian belum dipilih</i>Varian IA.04A belum dipilih</h4><p>IA.04A dan IA.04B tidak ikut ke MUK asesi berikut, dan baris IA.04 di Daftar Periksa dicentang TIDAK.</p><ul>${I.noVar.map(a => `<li>${esc(a.n)}</li>`).join('')}</ul><button type="button" class="lk" data-w="tab">Pilih varian di tab Asesi →</button></div>` : '')
     + (I.noAs.length ? `<div class="grp w"><h4><i>Nama asesor kosong</i>Asesi belum punya asesor</h4><ul>${I.noAs.map(a => `<li>${esc(a.n)}</li>`).join('')}</ul><button type="button" class="lk" data-w="tab">Isi asesor di tab Asesi →</button></div>` : '')
     + `<div class="res">Kalau tetap diunduh: <b>${sel.length} asesi</b> dibuat${I.noTpl.length ? `, ${I.noTpl.length} asesi tanpa template tidak ikut` : ''}.</div>`;
   $('mkwOk').textContent = `Tetap unduh (${sel.length})`;
@@ -5188,6 +5220,7 @@ $('mkDet').addEventListener('click', async e => {
 });
 $('mkDet').addEventListener('change', e => {
   const m = mkCur(); if (!m) return;
+  if (e.target.matches('[data-var]')) { const x = JSON.parse(JSON.stringify(m)); x.asesi.find(a => a.id === e.target.closest('[data-a]').dataset.a).v = e.target.value; mkPut(mkSel, x); return; }
   if (e.target.matches('[data-met]')) { const x = JSON.parse(JSON.stringify(m)); x.asesi.find(a => a.id === e.target.closest('[data-a]').dataset.a).m = e.target.value; mkPut(mkSel, x); return; }
   if (e.target.id === 'mkAllC') { const T0 = SKT.get(m.sk), A0 = (m.asesi || []).filter(a => sktOnFiles(T0, a.m === 'bp' ? 'bp' : 'nbp').length); mkSelA = e.target.checked ? new Set(A0.map(a => a.id)) : new Set(); mkDrawDl(m); return; }
   if (e.target.matches('[data-ck]')) { const id = e.target.closest('[data-pa]').dataset.pa; if (e.target.checked) mkSelA.add(id); else mkSelA.delete(id); const n = mkSelA.size; $('mkBody').querySelectorAll('[data-mk=zip],[data-mk=gab],[data-mk=pdfs]').forEach(b => b.disabled = !n); $('mkAllC').checked = n === $('mkBody').querySelectorAll('[data-ck]').length; }
