@@ -467,7 +467,7 @@ dialog .mb>.mact:last-child{position:sticky;bottom:0;z-index:3;background:var(--
 .foot{max-width:1240px;margin:8px auto 0;padding:18px clamp(16px,4vw,40px) 28px;border-top:1px solid var(--line);color:var(--mute);font-size:13px;line-height:1.6;text-align:center}
 .foot b{color:var(--ink);font-weight:600}
 </style>
-<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Versi 20261228.1110</span></footer>
+<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Versi 20261228.1123</span></footer>
 <script>document.getElementById('fYear').textContent = new Date().getFullYear();</script>
 
 <dialog id="mUp"><div class="mb">
@@ -4235,11 +4235,14 @@ function sktKey(n) {
 }
 function sktSort(files) { return files.slice().sort((a, b) => { const x = sktKey(a.n), y = sktKey(b.n); return x.lead - y.lead || x.let - y.let || x.s.localeCompare(y.s, 'id', { numeric: true, sensitivity: 'base' }); }); }
 const sktUse = n => !/\bAPL\b|APL[\s._-]*0?[12]/i.test(n);   // APL 01/02 tidak ikut MUK
-const sktOnFiles = (d, m) => (d && d[m] && d[m].files || []).filter(f => f.on !== false);
+// asesi berpengalaman: dari form IA hanya IA.08 dan IA.09 yang dipakai
+const sktBpBlock = n => { const x = String(n).match(/(?<![A-Za-z])IA[\s.\-]*0?(\d{1,2})(?!\d)/i); return !!x && !['8', '9'].includes(String(+x[1])); };
+const sktOnFiles = (d, m) => (d && d[m] && d[m].files || []).filter(f => f.on !== false && !(m === 'bp' && sktBpBlock(f.n)));
 // ---------- varian IA.04: IA.04A berbeda per asesi, IA.04B ikut berpasangan (angka pertama di nama file) ----------
 const SKT_IA4A = /IA[\s.\-]*0?4[\s.\-]*A(?![A-Za-z])/i, SKT_IA4B = /IA[\s.\-]*0?4[\s.\-]*B(?![A-Za-z])/i;
 function sktVarLabel(n) { const t = String(n).replace(/\.docx$/i, '').replace(/^\s*\d+\s*[.)]?\s*/, '').split(/\bFR\b/i)[0].replace(/[.\s]+$/, '').trim(); return t || String(n).replace(/\.docx$/i, ''); }
-function sktVar(d, m) {   // null bila folder hanya punya satu IA.04A
+function sktVar(d, m) {   // null bila folder hanya punya satu IA.04A; asesi berpengalaman tanpa varian
+  if (m === 'bp') return null;
   const fs = (d && d[m] && d[m].files || []).filter(f => f.on !== false);
   const A = fs.filter(f => SKT_IA4A.test(f.n)); if (A.length < 2) return null;
   const B = fs.filter(f => SKT_IA4B.test(f.n) && !SKT_IA4A.test(f.n));
@@ -4402,7 +4405,7 @@ function sktDraw() {
 }
 function sktCard(r, m) {
   const t = r.d && r.d[m], files = t ? t.files || [] : [];
-  return `<div class="bkCard" data-m="${m}"><h3>${SKT_M[m]}${files.length ? (V => `<span class="bkC g">${V ? files.filter(f => f.on !== false && !V.ids.has(f.id)).length + ' form + varian IA.04' : files.filter(f => f.on !== false).length + ' form dipakai'}</span>`)(sktVar(r.d, m)) : ''}</h3>
+  return `<div class="bkCard" data-m="${m}"><h3>${SKT_M[m]}${files.length ? (V => `<span class="bkC g">${V ? files.filter(f => f.on !== false && !V.ids.has(f.id)).length + ' form + varian IA.04' : sktOnFiles(r.d, m).length + ' form dipakai'}</span>`)(sktVar(r.d, m)) : ''}</h3>
     <div class="stIn"><input type="url" data-dir placeholder="Tempel link folder Google Drive" aria-label="Link folder ${SKT_M[m]}" value="${esc(t?.dir || '')}"><button type="button" class="btn${files.length ? '' : ' pri'}" data-read>${files.length ? 'Baca ulang' : 'Baca folder'}</button></div>
     <div class="stErr" data-err aria-live="polite"></div>
     ${t && t.at ? `<p class="stMeta">Folder <b>${esc(t.nama || '')}</b> · dibaca ${esc(bkTime(t.at))}${t.by ? ' oleh ' + esc(t.by) : ''}. Urutan mengikuti nomor di nama file.</p>` : '<p class="stMeta">Folder berisi form Word (.docx) skema ini. Folder harus dibagikan ke akun pemilik Apps Script.</p>'}
@@ -4411,7 +4414,8 @@ function sktCard(r, m) {
     ${(t?.lain || []).some(x => x.g) ? `<div class="stNote">${t.lain.filter(x => x.g).length} file berformat Google Docs tidak dibaca. Simpan sebagai .docx (File → Download → Microsoft Word) lalu unggah ke folder.</div>` : ''}
     ${sktInfo(t)}
     ${files.length ? `<ol class="stF">${(VV => files.map((f, i) => { const g = f.g ? files.filter(x => x.g === f.g) : null, first = g && g[0] === f, newest = g && g.reduce((a, b) => (b.t || 0) > (a.t || 0) ? b : a) === f;
-      return `${first ? '<li class="dupH">Ganda — pilih satu yang dipakai</li>' : ''}<li class="${f.on === false ? 'off' : ''}${g ? ' dup' : ''}" data-f="${esc(f.id)}"><span class="no">${i + 1}</span><input type="checkbox" data-on aria-label="Pakai ${esc(f.n)}"${f.on === false ? '' : ' checked'}><span><span class="n">${esc(f.n)}</span>${g ? '<span class="stGd">GANDA</span>' : ''}${newest ? '<span class="stNw">terbaru</span>' : ''}${sktVarTag(VV, f)}${g ? `<span class="p">diubah ${esc(bkTime(f.t))}</span>` : ''}${sktKey(f.n).lead === 9999 ? '<span class="p" style="color:light-dark(#8a5a00,#ffd27a)">tanpa nomor urut di depan nama, ditaruh di akhir</span>' : ''}</span><small>${Math.max(1, Math.round((f.sz || 0) / 1024))} KB</small></li>`; }).join(''))(sktVar(r.d, m))}</ol>
+      const blk = m === 'bp' && sktBpBlock(f.n);
+      return `${first ? '<li class="dupH">Ganda — pilih satu yang dipakai</li>' : ''}<li class="${f.on === false || blk ? 'off' : ''}${g ? ' dup' : ''}" data-f="${esc(f.id)}"><span class="no">${i + 1}</span><input type="checkbox" data-on aria-label="Pakai ${esc(f.n)}"${f.on === false || blk ? '' : ' checked'}${blk ? ' disabled' : ''}><span><span class="n">${esc(f.n)}</span>${g ? '<span class="stGd">GANDA</span>' : ''}${newest ? '<span class="stNw">terbaru</span>' : ''}${sktVarTag(VV, f)}${blk ? '<span class="p">Tidak dipakai untuk asesi berpengalaman (hanya IA.08 dan IA.09)</span>' : ''}${g ? `<span class="p">diubah ${esc(bkTime(f.t))}</span>` : ''}${sktKey(f.n).lead === 9999 ? '<span class="p" style="color:light-dark(#8a5a00,#ffd27a)">tanpa nomor urut di depan nama, ditaruh di akhir</span>' : ''}</span><small>${Math.max(1, Math.round((f.sz || 0) / 1024))} KB</small></li>`; }).join(''))(sktVar(r.d, m))}</ol>
       <div class="acts" style="margin-top:10px"><button type="button" class="btn" data-try>Unduh contoh gabungan</button></div>` : ''}
   </div>`;
 }
@@ -4631,6 +4635,7 @@ $('bkDet').addEventListener('change', e => {
       else if (codes.some(c => /^APL0[12]/.test(c) || c === 'VA')) ok = true;                // APL.01, APL.02, FR.VA: selalu ada
       else if (info.m === 'nbp' && codes.some(c => /^IA0[56]/.test(c))) ok = true;   // belum berpengalaman: IA.05 & IA.06
       else if (info.m === 'bp' && codes.some(c => /^IA0[89]/.test(c))) ok = true;    // berpengalaman: IA.08 & IA.09
+      else if (info.m === 'bp' && codes.some(c => /^IA/.test(c))) ok = false;         // berpengalaman: IA lain tidak dipakai
       else ok = codes.every(has);
       setBox(boxes[0], ok); setBox(boxes[1], !ok); ok ? nA++ : nT++;
     }
