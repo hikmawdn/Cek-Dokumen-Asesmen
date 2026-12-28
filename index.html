@@ -467,7 +467,7 @@ dialog .mb>.mact:last-child{position:sticky;bottom:0;z-index:3;background:var(--
 .foot{max-width:1240px;margin:8px auto 0;padding:18px clamp(16px,4vw,40px) 28px;border-top:1px solid var(--line);color:var(--mute);font-size:13px;line-height:1.6;text-align:center}
 .foot b{color:var(--ink);font-weight:600}
 </style>
-<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Versi 20261228.1042</span></footer>
+<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Versi 20261228.1052</span></footer>
 <script>document.getElementById('fYear').textContent = new Date().getFullYear();</script>
 
 <dialog id="mUp"><div class="mb">
@@ -4583,11 +4583,11 @@ $('bkDet').addEventListener('change', e => {
   function setBox(sdt, on) {
     const pr = kid(sdt, 'w:sdtPr'), cb = pr && all(pr, 'w14:checkbox')[0]; if (!cb) return;
     let ck = kid(cb, 'w14:checked'); if (!ck) { ck = sdt.ownerDocument.createElementNS('http://schemas.microsoft.com/office/word/2010/wordml', 'w14:checked'); cb.insertBefore(ck, cb.firstChild); }
-    ck.setAttribute('w14:val', on ? '1' : '0');
-    const cs = kid(cb, 'w14:checkedState'); if (cs) { cs.setAttribute('w14:val', '0052'); cs.setAttribute('w14:font', 'Wingdings 2'); }
-    const us = kid(cb, 'w14:uncheckedState'); if (us) { us.setAttribute('w14:val', '2610'); us.setAttribute('w14:font', 'MS Gothic'); }
+    ck.setAttributeNS('http://schemas.microsoft.com/office/word/2010/wordml', 'w14:val', on ? '1' : '0');
+    const cs = kid(cb, 'w14:checkedState'); if (cs) { cs.setAttributeNS('http://schemas.microsoft.com/office/word/2010/wordml', 'w14:val', '0052'); cs.setAttributeNS('http://schemas.microsoft.com/office/word/2010/wordml', 'w14:font', 'Wingdings 2'); }
+    const us = kid(cb, 'w14:uncheckedState'); if (us) { us.setAttributeNS('http://schemas.microsoft.com/office/word/2010/wordml', 'w14:val', '2610'); us.setAttributeNS('http://schemas.microsoft.com/office/word/2010/wordml', 'w14:font', 'MS Gothic'); }
     const t = all(sdt, 'w:t')[0]; if (!t) return; t.textContent = on ? '\uF052' : '\u2610';   // ☑ = Wingdings 2 'R' (ada di Word Windows & Mac)
-    if (on) { const r = t.parentNode, rp = kid(r, 'w:rPr'); const f = rp && kid(rp, 'w:rFonts'); if (f) ['w:ascii', 'w:hAnsi', 'w:eastAsia', 'w:cs'].forEach(a => f.setAttribute(a, 'Wingdings 2')); if (f) f.removeAttribute('w:hint'); }
+    if (on) { const r = t.parentNode, rp = kid(r, 'w:rPr'); const f = rp && kid(rp, 'w:rFonts'); if (f) { ['w:ascii', 'w:hAnsi', 'w:eastAsia', 'w:cs'].forEach(a => f.setAttributeNS(W, a, 'Wingdings 2')); f.removeAttributeNS(W, 'hint'); } }
   }
   function ceklis(doc, info, log) {
     const have = new Set(); (info.files || []).forEach(n => codesOf(n).forEach(c => have.add(c)));
