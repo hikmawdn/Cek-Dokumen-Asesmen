@@ -31,25 +31,25 @@ body.navc{--sw:64px}
 .mlg{width:32px;height:32px;border-radius:8px;background:#ffd84a;color:var(--nb);display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:10.5px;flex:none}
 .mtt{display:flex;flex-direction:column;line-height:1.15}.mtt b{font-size:15px;font-weight:700;white-space:nowrap}.mtt small{font-size:12px;color:#c9d6ee}
 body{padding-top:var(--apbh)}
-#sNav{position:fixed;left:0;top:var(--apbh);bottom:0;width:var(--sw);z-index:55;background:var(--bg);border-right:1px solid var(--line);padding:10px 8px 12px;display:flex;flex-direction:column;gap:2px;overflow:hidden auto;transition:width .18s;font-family:Inter,system-ui,sans-serif}
-#sNav .g{font-size:12px;font-weight:600;color:var(--mut);margin:14px 10px 4px;white-space:nowrap}
-#sNav .it{display:flex;align-items:center;gap:12px;min-height:42px;padding:0 11px;border-radius:10px;color:var(--ink);font-size:15px;font-weight:600;text-decoration:none;white-space:nowrap}
-#sNav .it svg{width:20px;height:20px;flex:none}#sNav .it:hover{background:var(--soft)}
-#sNav .it.on{background:light-dark(#eef3fb,#14233b);color:light-dark(#0b2f6b,#8fb3ff)}
-#sNav .sn{margin-left:auto;font-size:11px;font-weight:600;padding:1px 7px;border-radius:8px;background:var(--soft);color:var(--mut)}
-#sNav .sp{flex:1}#sNav .ln{border-top:1px solid var(--line);margin:8px 4px 6px}
-body.navc #sNav .g{visibility:hidden;height:6px;margin:4px 0}body.navc #sNav .it span,body.navc #sNav .sn{display:none}body.navc #sNav .it{justify-content:center;padding:0}
+#mukNav{position:fixed;left:0;top:var(--apbh);bottom:0;width:var(--sw);z-index:55;background:var(--bg);border-right:1px solid var(--line);padding:10px 8px 12px;display:flex;flex-direction:column;gap:2px;overflow:hidden auto;transition:width .18s;font-family:Inter,system-ui,sans-serif}
+#mukNav .g{font-size:12px;font-weight:600;color:var(--mut);margin:14px 10px 4px;white-space:nowrap}
+#mukNav .it{display:flex;align-items:center;gap:12px;min-height:42px;padding:0 11px;border-radius:10px;color:var(--ink);font-size:15px;font-weight:600;text-decoration:none;white-space:nowrap}
+#mukNav .it svg{width:20px;height:20px;flex:none}#mukNav .it:hover{background:var(--soft)}
+#mukNav .it.on{background:light-dark(#eef3fb,#14233b);color:light-dark(#0b2f6b,#8fb3ff)}
+#mukNav .sn{margin-left:auto;font-size:11px;font-weight:600;padding:1px 7px;border-radius:8px;background:var(--soft);color:var(--mut)}
+#mukNav .sp{flex:1}#mukNav .ln{border-top:1px solid var(--line);margin:8px 4px 6px}
+body.navc #mukNav .g{visibility:hidden;height:6px;margin:4px 0}body.navc #mukNav .it span,body.navc #mukNav .sn{display:none}body.navc #mukNav .it{justify-content:center;padding:0}
 #sScrim{display:none}.snHead{display:none;align-items:center;gap:10px;padding:2px 6px 10px;border-bottom:1px solid var(--line);margin-bottom:6px}.snHead .mtt small{color:var(--mut)}
 #navw{display:none!important}
 #apb .r{margin-left:auto;display:flex;gap:12px;align-items:center;font-size:13px}#apb #stat{color:#8fe3b4}@media(max-width:600px){#apb #stat{display:none}}header .atas{display:none!important}
 @media(min-width:901px){body{padding-left:var(--sw);transition:padding-left .18s}}
-@media(max-width:900px){#sNav{width:272px;transform:translateX(-100%);transition:transform .2s;top:0;z-index:70;padding-top:12px}body.navo #sNav{transform:none;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+@media(max-width:900px){#mukNav{width:272px;transform:translateX(-100%);transition:transform .2s;top:0;z-index:70;padding-top:12px}body.navo #mukNav{transform:none;box-shadow:0 12px 40px rgba(0,0,0,.3)}
  body.navo #sScrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:65}.snHead{display:flex}.mtt small{display:none}#apb .mtt b{font-size:14px}
- body.navc #sNav .g{visibility:visible;height:auto;margin:14px 10px 4px}body.navc #sNav .it span,body.navc #sNav .sn{display:inline}body.navc #sNav .it{justify-content:flex-start;padding:0 11px}}
-@media (prefers-reduced-motion:reduce){#sNav,body{transition:none}}
+ body.navc #mukNav .g{visibility:visible;height:auto;margin:14px 10px 4px}body.navc #mukNav .it span,body.navc #mukNav .sn{display:inline}body.navc #mukNav .it{justify-content:flex-start;padding:0 11px}}
+@media (prefers-reduced-motion:reduce){#mukNav,body{transition:none}}
 </style>
-<div id="apb"><button type="button" id="navTg" aria-label="Tampilkan atau sembunyikan menu" aria-controls="sNav"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><span class="mlg" aria-hidden="true">MUK</span><span class="mtt"><b>Materi Uji Kompetensi</b><small>LSP Bank Mandiri</small></span></div>
-<nav id="sNav" aria-label="Menu utama"><div class="snHead"><span class="mlg" aria-hidden="true">MUK</span><span class="mtt"><b>Materi Uji Kompetensi</b><small>LSP Bank Mandiri</small></span></div>
+<div id="apb"><button type="button" id="navTg" aria-label="Tampilkan atau sembunyikan menu" aria-controls="mukNav"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><span class="mlg" aria-hidden="true">MUK</span><span class="mtt"><b>Materi Uji Kompetensi</b><small>LSP Bank Mandiri</small></span></div>
+<nav id="mukNav" aria-label="Menu utama"><div class="snHead"><span class="mlg" aria-hidden="true">MUK</span><span class="mtt"><b>Materi Uji Kompetensi</b><small>LSP Bank Mandiri</small></span></div>
 <a class="it" href="index.html" title="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg><span>Home</span></a>
 <div class="g">Data master</div><a class="it" href="index.html#asesor" title="Asesor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c2 .7 3.2 2.4 3.5 5.2"/></svg><span>Asesor</span></a><a class="it" href="index.html#skema" title="Skema &amp; template"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h4v18H6a2 2 0 0 1-2-2zM10 3h4v18h-4zM14.5 4.2l3.6-1 3.4 16.6-3.7 1z"/></svg><span>Skema &amp; template</span></a>
 <div class="g">Sebelum asesmen</div><a class="it on" href="reminder.html" title="Reminder" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h2.5"/></svg><span>Reminder</span></a><a class="it" href="index.html#buat" title="Buat MUK"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11.5v6M9 14.5h6"/></svg><span>Buat MUK</span></a>

@@ -467,7 +467,7 @@ dialog .mb>.mact:last-child{position:sticky;bottom:0;z-index:3;background:var(--
 .foot{max-width:1240px;margin:8px auto 0;padding:18px clamp(16px,4vw,40px) 28px;border-top:1px solid var(--line);color:var(--mute);font-size:13px;line-height:1.6;text-align:center}
 .foot b{color:var(--ink);font-weight:600}
 </style>
-<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Versi 20261223.2325</span></footer>
+<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Versi 20261223.2342</span></footer>
 <script>document.getElementById('fYear').textContent = new Date().getFullYear();</script>
 
 <dialog id="mUp"><div class="mb">
@@ -4085,31 +4085,31 @@ body.home #apb .hback{display:none}
 .mlg{width:32px;height:32px;border-radius:8px;background:var(--yel);color:var(--blue);display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:10.5px;letter-spacing:.02em;flex:none}
 .mtt{display:flex;flex-direction:column;line-height:1.15;min-width:0}.mtt b{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mtt small{font-size:12px;font-weight:500;color:#c9d6ee}
 body.shell{padding-top:var(--apbh)}
-#sNav{position:fixed;left:0;top:var(--apbh);bottom:0;width:var(--sw);z-index:55;background:var(--bg);border-right:1px solid var(--line);padding:10px 8px 12px;display:flex;flex-direction:column;gap:2px;overflow-y:auto;overflow-x:hidden;transition:width .18s}
-#sNav .g{font-size:12px;font-weight:600;color:var(--mute);margin:14px 10px 4px;white-space:nowrap}
-#sNav .it{display:flex;align-items:center;gap:12px;width:100%;min-height:42px;padding:0 11px;border:0;border-radius:10px;background:none;color:var(--ink);font:inherit;font-size:15px;font-weight:600;text-align:left;text-decoration:none;cursor:pointer;white-space:nowrap}
-#sNav .it svg{width:20px;height:20px;flex:none}
-#sNav .it:hover{background:var(--card)}#sNav .it:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
-#sNav .it.on{background:var(--blue-bg);color:var(--blue-tx)}
-#sNav .bd{margin-left:auto;font-size:12px;font-weight:700;min-width:22px;height:20px;padding:0 6px;border-radius:10px;background:var(--yel);color:#3a2f12;display:inline-flex;align-items:center;justify-content:center}
-#sNav .bd:empty{display:none}
-#sNav .sn{margin-left:auto;font-size:11px;font-weight:600;padding:1px 7px;border-radius:8px;background:var(--card);color:var(--mute)}
-#sNav .sp{flex:1}#sNav .ln{border-top:1px solid var(--line);margin:8px 4px 6px}
-body.navc #sNav .g{visibility:hidden;height:6px;margin:4px 0}
-body.navc #sNav .it span,body.navc #sNav .bd,body.navc #sNav .sn{display:none}
-body.navc #sNav .it{justify-content:center;padding:0}
-body.navc #sNav .it.cek{position:relative}
-body:not(.r-admin) #sNav [data-grp=pra]{display:none}
-body:not(.r-admin) #sNav [data-go=sk],body.r-tamu #sNav [data-grp=dm],body.r-tamu #sNav [data-go=set],body.r-pemeriksa #sNav [data-go=set]{display:none}
+#mukNav{position:fixed;left:0;top:var(--apbh);bottom:0;width:var(--sw);z-index:55;background:var(--bg);border-right:1px solid var(--line);padding:10px 8px 12px;display:flex;flex-direction:column;gap:2px;overflow-y:auto;overflow-x:hidden;transition:width .18s}
+#mukNav .g{font-size:12px;font-weight:600;color:var(--mute);margin:14px 10px 4px;white-space:nowrap}
+#mukNav .it{display:flex;align-items:center;gap:12px;width:100%;min-height:42px;padding:0 11px;border:0;border-radius:10px;background:none;color:var(--ink);font:inherit;font-size:15px;font-weight:600;text-align:left;text-decoration:none;cursor:pointer;white-space:nowrap}
+#mukNav .it svg{width:20px;height:20px;flex:none}
+#mukNav .it:hover{background:var(--card)}#mukNav .it:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+#mukNav .it.on{background:var(--blue-bg);color:var(--blue-tx)}
+#mukNav .bd{margin-left:auto;font-size:12px;font-weight:700;min-width:22px;height:20px;padding:0 6px;border-radius:10px;background:var(--yel);color:#3a2f12;display:inline-flex;align-items:center;justify-content:center}
+#mukNav .bd:empty{display:none}
+#mukNav .sn{margin-left:auto;font-size:11px;font-weight:600;padding:1px 7px;border-radius:8px;background:var(--card);color:var(--mute)}
+#mukNav .sp{flex:1}#mukNav .ln{border-top:1px solid var(--line);margin:8px 4px 6px}
+body.navc #mukNav .g{visibility:hidden;height:6px;margin:4px 0}
+body.navc #mukNav .it span,body.navc #mukNav .bd,body.navc #mukNav .sn{display:none}
+body.navc #mukNav .it{justify-content:center;padding:0}
+body.navc #mukNav .it.cek{position:relative}
+body:not(.r-admin) #mukNav [data-grp=pra]{display:none}
+body:not(.r-admin) #mukNav [data-go=sk],body.r-tamu #mukNav [data-grp=dm]{display:none}
 #sScrim{display:none}
 @media(min-width:901px){body.shell{padding-left:var(--sw);transition:padding-left .18s}}
 @media(max-width:900px){
- #sNav{width:272px;transform:translateX(-100%);transition:transform .2s;box-shadow:none;top:0;z-index:70;padding-top:12px}
- body.navo #sNav{transform:none;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+ #mukNav{width:272px;transform:translateX(-100%);transition:transform .2s;box-shadow:none;top:0;z-index:70;padding-top:12px}
+ body.navo #mukNav{transform:none;box-shadow:0 12px 40px rgba(0,0,0,.3)}
  body.navo #sScrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:65}
- body.navc #sNav .g{visibility:visible;height:auto;margin:14px 10px 4px}
- body.navc #sNav .it span,body.navc #sNav .sn{display:inline}body.navc #sNav .bd:not(:empty){display:inline-flex}
- body.navc #sNav .it{justify-content:flex-start;padding:0 11px}
+ body.navc #mukNav .g{visibility:visible;height:auto;margin:14px 10px 4px}
+ body.navc #mukNav .it span,body.navc #mukNav .sn{display:inline}body.navc #mukNav .bd:not(:empty){display:inline-flex}
+ body.navc #mukNav .it{justify-content:flex-start;padding:0 11px}
  .snHead{display:flex!important}
  .mtt small{display:none}.mtt b{font-size:14px}
 }
@@ -4117,8 +4117,16 @@ body:not(.r-admin) #sNav [data-go=sk],body.r-tamu #sNav [data-grp=dm],body.r-tam
 .snHead .mtt small{display:block;color:var(--mute)}.snHead .mtt b{color:var(--ink)}
 #hTabs{display:none!important}
 header.top{padding-top:18px}
-#popMore #bSet,#popMore #bMaster{display:none}
-@media (prefers-reduced-motion:reduce){#sNav,body.shell{transition:none}}
+body.home #popMore #bSet,#popMore #bMaster{display:none}
+#bDocSet{display:none}body.home:not(.hsum).r-admin #bDocSet{display:inline-flex;align-items:center}
+.akL{list-style:none;margin:6px 0 0;padding:0}.akL li{border-bottom:1px solid var(--line)}.akL li:last-child{border-bottom:0}
+.akL button{display:flex;align-items:center;gap:14px;width:100%;min-height:54px;border:0;background:none;padding:0 4px;font:inherit;font-size:16px;font-weight:600;color:var(--ink);text-align:left;cursor:pointer}
+.akL button:hover{background:var(--card)}.akL svg{width:22px;height:22px;flex:none}
+.akHd{display:flex;gap:14px;align-items:center;padding:4px 0 14px;border-bottom:1px solid var(--line)}.akHd .av{width:48px;height:48px;border-radius:50%;background:var(--yel);color:#3a2f12;display:grid;place-items:center;font-weight:800;font-size:17px;flex:none}
+.akHd b{display:block;font-size:17px}.akHd small{color:var(--mute);font-size:14px}
+.akSy{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;padding-top:12px;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+.akSy .lnk{min-height:0;padding:0;font-weight:700;color:var(--blue-tx);text-decoration:none}
+@media (prefers-reduced-motion:reduce){#mukNav,body.shell{transition:none}}
 </style>`);
   const I = {
     home: '<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/>',
@@ -4134,9 +4142,9 @@ header.top{padding-top:18px}
   const brand = '<span class="mlg" aria-hidden="true">MUK</span><span class="mtt"><b>Materi Uji Kompetensi</b><small>LSP Bank Mandiri</small></span>';
   const tn = document.querySelector('.tnav'), apb = document.createElement('div'); apb.id = 'apb'; document.body.prepend(apb); apb.append(tn);
   const ta = tn.querySelector('.tapp'); ta.querySelectorAll(':scope>svg,.tl,.ts').forEach(x => x.remove());
-  ta.insertAdjacentHTML('afterbegin', `<button type="button" id="navTg" aria-label="Tampilkan atau sembunyikan menu" aria-controls="sNav" aria-expanded="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>`);
+  ta.insertAdjacentHTML('afterbegin', `<button type="button" id="navTg" aria-label="Tampilkan atau sembunyikan menu" aria-controls="mukNav" aria-expanded="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>`);
   ta.insertAdjacentHTML('beforeend', brand);
-  apb.insertAdjacentHTML('afterend', `<nav id="sNav" aria-label="Menu utama">
+  apb.insertAdjacentHTML('afterend', `<nav id="mukNav" aria-label="Menu utama">
     <div class="snHead">${brand}</div>
     ${it('home', 'Home')}
     <div data-grp="dm"><div class="g">Data master</div>${it('as', 'Asesor')}${it('sk', 'Skema &amp; template')}</div>
@@ -4164,22 +4172,43 @@ header.top{padding-top:18px}
     if (k === 'rem') { location.href = 'reminder.html'; return; }
     if (k === 'home' || k === 'cek') { if (!homeV) goHome(); setHTab(k === 'home' ? 'sum' : 'list'); scrollTo({ top: 0 }); return; }
     if (k === 'as') { $('bMaster').click(); maTab(k); return; }
-    if (k === 'set') { $('bSet').click(); return; }
+    if (k === 'set') { akOpen(); return; }
   };
-  $('sNav').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });
+  $('mukNav').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });
   let dlg = '';
   const sync = () => {
-    const bd = document.body, k = dlg || (bd.classList.contains('pgx') ? (mkOpenM ? 'buat' : 'sk') : bd.classList.contains('home') && bd.classList.contains('hsum') ? 'home' : 'cek');
-    $('sNav').querySelectorAll('[data-go]').forEach(b => { const on = b.dataset.go === k; b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
+    const bd = document.body, k = dlg || (bd.classList.contains('pgx') ? ((() => { try { return mkOpenM; } catch (e) { return false; } })() ? 'buat' : 'sk') : bd.classList.contains('home') && bd.classList.contains('hsum') ? 'home' : 'cek');
+    $('mukNav').querySelectorAll('[data-go]').forEach(b => { const on = b.dataset.go === k; b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
     if (bd.classList.contains('home')) $('hT').textContent = bd.classList.contains('hsum') ? 'Home' : 'Cek MUK';
     const n = [...B.values()].filter(b => !b.arsip).length; $('snCek').textContent = n ? String(n) : ''; $('snCek').title = n + ' batch aktif';
   };
-  const dsync = () => { dlg = $('mMaster').open ? 'as' : $('mSet').open ? 'set' : ''; sync(); };
+  const dsync = () => { dlg = $('mMaster').open ? 'as' : $('mAkun').open ? 'set' : ''; sync(); };
   new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ['class'] });
-  ['mMaster', 'mSet'].forEach(id => new MutationObserver(dsync).observe($(id), { attributes: true, attributeFilter: ['open'] }));
+  ['mMaster'].forEach(id => new MutationObserver(dsync).observe($(id), { attributes: true, attributeFilter: ['open'] }));
   $('maNav').addEventListener('click', () => setTimeout(dsync, 0));
   const _rb = renderBatches; renderBatches = function () { const r = _rb.apply(this, arguments); sync(); return r; };
   sync();
+  // Pengaturan = akun saja; pengaturan dokumen pindah ke Cek MUK
+  const AI = { pw: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>', us: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M19 8v6M16 11h6"/>', out: '<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10"/>' };
+  const ai = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${AI[k]}</svg>`;
+  document.body.insertAdjacentHTML('beforeend', `<dialog id="mAkun" aria-labelledby="akT"><div class="mb">
+    <h3 id="akT">Pengaturan akun</h3><div class="akHd"><span class="av" id="akAv"></span><span><b id="akNm"></b><small id="akUs"></small></span></div>
+    <ul class="akL"><li><button type="button" id="akPw">${ai('pw')}Ganti password</button></li><li class="akAd"><button type="button" id="akUsr">${ai('us')}Kelola pengguna</button></li><li><button type="button" id="akOut">${ai('out')}Keluar</button></li></ul>
+    <div class="akSy"><span id="akSync"></span><button type="button" class="lnk" id="akNow">Sinkron sekarang</button></div>
+    <div class="mact"><button type="button" class="btn" id="akNo">Tutup</button></div></div></dialog>`);
+  window.akOpen = () => {
+    $('akAv').textContent = inisial(myName || '?'); $('akNm').textContent = myName || ''; $('akUs').textContent = (myUser || '') + ' · ' + (PERAN_L[myRole] || myRole || '');
+    $('mAkun').querySelector('.akAd').hidden = myRole !== 'admin'; $('akSync').textContent = $('conn').textContent.replace(/^\s*✓?\s*/, '') || 'Tersambung';
+    $('mAkun').showModal();
+  };
+  new MutationObserver(dsync).observe($('mAkun'), { attributes: true, attributeFilter: ['open'] });
+  $('akNo').addEventListener('click', () => $('mAkun').close());
+  $('akPw').addEventListener('click', () => { $('mAkun').close(); pwOpen(false); });
+  $('akUsr').addEventListener('click', () => { $('mAkun').close(); $('bMaster').click(); maTab('us'); usLoad(); });
+  $('akOut').addEventListener('click', () => { $('mAkun').close(); keluar(); });
+  $('akNow').addEventListener('click', async () => { $('akSync').textContent = 'Menyinkronkan…'; try { await SheetDB.flush(); await SheetDB.ping(); $('akSync').textContent = 'Tersinkron ' + new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }); } catch (e) { $('akSync').textContent = 'Gagal tersambung, coba lagi'; } });
+  $('bUp').insertAdjacentHTML('beforebegin', '<button type="button" class="btn" id="bDocSet">Pengaturan dokumen</button>');
+  $('bDocSet').addEventListener('click', () => $('bSet').click());
   // datang dari halaman lain (reminder.html): index.html#asesor, #skema, #pengaturan, #buat
   const H = { '#asesor': 'as', '#skema': 'sk', '#pengaturan': 'set', '#buat': 'buat', '#home': 'home' }[location.hash];
   if (H) { history.replaceState(null, '', location.pathname); const t = setInterval(() => { if (live && myUser) { clearInterval(t); go(H); } }, 300); setTimeout(() => clearInterval(t), 30000); }
@@ -4188,7 +4217,7 @@ header.top{padding-top:18px}
 // ===== Skema & template MUK (khusus admin): folder Word per skema di Google Drive =====
 const SKT = new Map();   // id skema -> { sk, no, nbp: {dir, nama, files[], at, by, lain}, bp: {...} }
 const SKT_M = { nbp: 'Belum berpengalaman', bp: 'Berpengalaman' };
-let sktSel = '', sktOpenM = false;
+let sktSel = '', sktOpenM = false, sktPm = 'nbp', sktPvKey = '', sktPvNode = null, sktPvTok = 0;
 const bkNorm = s => String(s || '').toLowerCase().replace(/\s+/g, ' ').trim();
 const bkUid = () => 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const sktId = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80) || 'SKEMA';
@@ -4258,6 +4287,17 @@ body.pgx>header.top,body.pgx #home,body.pgx .stats,body.pgx main.work,body.pgx .
 .stNote{border-radius:10px;padding:8px 12px;margin:8px 0 0;font-size:13.5px;background:light-dark(#fff3cf,#3a2f12);color:light-dark(#5e3d00,#ffd27a)}
 .stErr{color:var(--bad);font-size:14px;font-weight:600;margin-top:6px}
 .bkCards.stCol{grid-template-columns:1fr}
+.stGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.stPv{position:sticky;top:calc(var(--apbh,56px) + 12px)}
+.stPvH{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px}.stPvH b{font-size:15px}
+.stPvH .seg button{min-height:34px;font-size:13px;padding:0 10px}
+#stPv{border:1px solid var(--line);border-radius:12px;height:calc(100vh - var(--apbh,56px) - 90px);min-height:360px;overflow:auto;background:light-dark(#e9ecef,#1d2430)}
+#stPv .docx-wrapper{background:transparent!important;padding:12px!important}
+#stPv .docx-wrapper>section.docx{box-shadow:0 2px 10px rgba(0,0,0,.18)!important;margin-bottom:12px!important}
+.stPvMsg{padding:40px 20px;text-align:center;color:var(--mute);font-size:14px}
+#pgBank .bkR{container-type:inline-size}
+@container (max-width:780px){.stGrid{grid-template-columns:1fr}.stPv{position:static}#stPv{height:70vh}}
+@media(min-width:901px){body.bkDet #pgBank .bkWrap{grid-template-columns:1fr}body.bkDet #pgBank .bkL{display:none}body.bkDet #pgBank .bkBack{display:inline-flex}}
 @media(max-width:900px){.stF li{grid-template-columns:20px 22px minmax(0,1fr)}.stF li small{grid-column:3}}
 </style>`);
 document.querySelector('footer.foot').insertAdjacentHTML('beforebegin', `<div id="pgBank" hidden>
@@ -4295,12 +4335,30 @@ function sktCard(r, m) {
       <div class="acts" style="margin-top:10px"><button type="button" class="btn" data-try>Unduh contoh gabungan</button></div>` : ''}
   </div>`;
 }
+function sktPreview(r) {
+  const box = $('stPv'); if (!box) return;
+  const files = sktOnFiles(r.d, sktPm), key = r.id + '|' + sktPm + '|' + files.map(f => f.id + ':' + f.t).join(',');
+  if (!files.length) { sktPvKey = ''; sktPvNode = null; box.innerHTML = `<div class="stPvMsg">Belum ada form ${SKT_M[sktPm].toLowerCase()}. Baca folder Drive-nya dulu.</div>`; return; }
+  if (key === sktPvKey && sktPvNode) { box.replaceChildren(...sktPvNode); return; }
+  const tok = ++sktPvTok; sktPvKey = key; sktPvNode = null;
+  box.innerHTML = `<div class="stPvMsg">Menyiapkan pratinjau ${files.length} form… (pertama kali agak lama karena file diambil dari Drive)</div>`;
+  (async () => {
+    try {
+      const [{ blob }] = await Promise.all([mkDocx({ sk: r.id, batch: '' }, [{ n: 'NAMA ASESI CONTOH', as: 'NAMA ASESOR CONTOH', m: sktPm }]), mkLoadPreview()]);
+      const el = $('stPv'); if (tok !== sktPvTok || !el) return;
+      await mkRender(el, blob); sktPvNode = [...el.childNodes];
+    } catch (e) { console.warn(e); sktPvKey = ''; if (tok === sktPvTok && $('stPv')) $('stPv').innerHTML = `<div class="stPvMsg">${esc(e.user ? e.message : 'Pratinjau gagal dibuat: ' + (e.message || e))}</div>`; }
+  })();
+}
 function sktDrawDet() {
   const r = sktCur(), el = $('bkDet');
   if (!r) { el.innerHTML = '<div class="bkEmpty"><h3>Belum ada skema</h3><p>Tambahkan skema di daftar skema dulu.</p></div>'; return; }
   el.innerHTML = `<button type="button" class="btn bkBack" data-bk="back">← Semua skema</button><div class="bkDh"><div><h2>${esc(r.sk.nama)}</h2><p>${esc(r.sk.nomor)}${r.d?.upd ? ` · diperbarui ${esc(bkTime(r.d.upd))}${r.d.by ? ' oleh ' + esc(r.d.by) : ''}` : ''}</p></div></div>
-    <div class="bkCards stCol">${sktCard(r, 'nbp')}${sktCard(r, 'bp')}</div>
-    <p class="muted" style="font-size:13.5px">Saat membuat MUK, semua form yang dicentang digabung apa adanya sesuai urutan di atas. Aplikasi hanya mengisi nama asesi, nama asesor, No. MET asesor, nama admin, dan batch di sampul; tanggal lama di form dikosongkan, dan FR.AK.04 dibiarkan kosong. Form APL otomatis tidak dicentang.</p>`;
+    <div class="stGrid"><div class="bkCards stCol" style="margin:0">${sktCard(r, 'nbp')}${sktCard(r, 'bp')}</div>
+    <div class="stPv"><div class="stPvH"><b>Pratinjau MUK gabungan</b><div class="seg" role="tablist">${['nbp', 'bp'].map(k => `<button type="button" data-pm="${k}" class="${k === sktPm ? 'on' : ''}" aria-selected="${k === sktPm}">${SKT_M[k]}</button>`).join('')}</div></div><div id="stPv"></div></div></div>
+    <p class="muted" style="font-size:13.5px;margin-top:14px">Saat membuat MUK, semua form yang dicentang digabung apa adanya sesuai urutan di atas. Aplikasi hanya mengisi nama asesi, nama asesor, No. MET asesor, nama admin, dan batch di sampul; tanggal lama di form dikosongkan, dan FR.AK.04 dibiarkan kosong. Form APL otomatis tidak dicentang. Pratinjau hanya perkiraan tampilan; file Word-nya tetap lengkap.</p>`;
+  if (!r.d?.[sktPm]?.files?.length && r.d?.[sktPm === 'nbp' ? 'bp' : 'nbp']?.files?.length) sktPm = sktPm === 'nbp' ? 'bp' : 'nbp', el.querySelectorAll('[data-pm]').forEach(b => { b.classList.toggle('on', b.dataset.pm === sktPm); b.setAttribute('aria-selected', b.dataset.pm === sktPm); });
+  sktPreview(r);
 }
 $('bkFind').addEventListener('input', sktDraw);
 $('bkSkMan').addEventListener('click', () => { $('bMaster').click(); maTab('sk'); });
@@ -4309,6 +4367,7 @@ const SKT_ERR = { bukan: 'Link ini bukan link folder Google Drive.', akses: 'Fol
 $('bkDet').addEventListener('click', async e => {
   const r = sktCur(); if (!r) return;
   if (e.target.closest('[data-bk=back]')) { document.body.classList.remove('bkDet'); sktDraw(); return; }
+  const pm = e.target.closest('[data-pm]'); if (pm) { sktPm = pm.dataset.pm; sktDrawDet(); return; }
   const card = e.target.closest('[data-m]'); if (!card) return; const m = card.dataset.m;
   if (e.target.closest('[data-read]')) {
     const b = e.target.closest('[data-read]'), dir = card.querySelector('[data-dir]').value.trim(), er = card.querySelector('[data-err]');
@@ -4611,7 +4670,7 @@ $('bkDet').addEventListener('change', e => {
     out.file('word/_rels/document.xml.rels', ser(brels));
     out.file('[Content_Types].xml', ser(bct));
     // bagian lama milik dasar yang tidak lagi dipakai (header/footer/gambar asli) dibuang
-    Object.keys(out.files).forEach(p => { if (/^word\/(header|footer)\d+\.xml$|^word\/_rels\/(header|footer)\d+\.xml\.rels$|^word\/media\/(?!m\d)/.test(p)) out.remove(p); });
+    Object.keys(out.files).forEach(p => { if (/^word\/(header|footer)\d+\.xml$|^word\/_rels\/(header|footer)\d+\.xml\.rels$|^word\/media\/(?!m\d+_)[^/]+$/.test(p)) out.remove(p); });
     kids(ctRoot, 'Override').forEach(o => { if (/^\/word\/(header|footer)\d+\.xml$/.test(o.getAttribute('PartName'))) ctRoot.removeChild(o); });
     out.file('[Content_Types].xml', ser(bct));
     return { zip: out, logs: srcs.map(s => ({ name: s.f.name, log: s.log })) };
@@ -4754,7 +4813,7 @@ document.body.insertAdjacentHTML('beforeend', `<dialog id="mMk" aria-labelledby=
 
 function mkOpen() { mkOpenM = true; document.body.classList.add('pgx'); $('pgMuk').hidden = false; scrollTo({ top: 0 }); mkDraw(); }
 function mkClose() { if (!mkOpenM) return; mkOpenM = false; document.body.classList.remove('pgx', 'bkDet'); $('pgMuk').hidden = true; }
-function mkRemFree() { const used = new Set([...MK.values()].map(m => m.rem).filter(Boolean)), t = mkToday(); return [...RM.entries()].filter(([id, r]) => !used.has(id) && r.nama && (!r.tgl || r.tgl >= t)).sort((a, b) => String(a[1].tgl).localeCompare(String(b[1].tgl))); }
+function mkRemFree() { const used = new Set([...MK.values()].map(m => m.rem).filter(Boolean)), t = mkToday(); return [...RM.entries()].filter(([id, r]) => !used.has(id) && r.nama && r.tgl && r.tgl >= t).sort((a, b) => String(a[1].tgl).localeCompare(String(b[1].tgl))); }
 function mkDraw() {
   if (!mkOpenM) return;
   const q = bkNorm($('mkFind').value), t = mkToday();
@@ -4810,6 +4869,10 @@ function mkDrawDl(m) {
       <div id="mkPv"><div class="mkPvMsg">Menyiapkan pratinjau…</div></div></div>`;
   mkPreview(m);
 }
+async function mkRender(el, blob) {
+  el.innerHTML = ''; await docx.renderAsync(blob, el, null, { inWrapper: true, ignoreLastRenderedPageBreak: true, experimental: true });
+  const w = el.clientWidth - 24; el.querySelectorAll('section.docx').forEach(s => { const sw = s.offsetWidth; s.style.zoom = sw > w ? (w / sw).toFixed(3) : ''; });
+}
 let mkPvTok = 0;
 async function mkPreview(m) {
   const tok = ++mkPvTok, el = $('mkPv'), a = (m.asesi || []).find(x => x.id === mkPvId); if (!el || !a) return;
@@ -4817,8 +4880,7 @@ async function mkPreview(m) {
   try {
     const [{ blob }] = await Promise.all([mkDocx(m, [a]), mkLoadPreview()]);
     if (tok !== mkPvTok || !$('mkPv')) return;
-    el.innerHTML = ''; await docx.renderAsync(blob, el, null, { inWrapper: true, ignoreLastRenderedPageBreak: true, experimental: true });
-    const fit = () => { const w = el.clientWidth - 24; el.querySelectorAll('section.docx').forEach(s => { const sw = s.offsetWidth; s.style.zoom = sw > w ? (w / sw).toFixed(3) : ''; }); }; fit();
+    await mkRender(el, blob);
   } catch (e) { console.warn(e); if (tok === mkPvTok && $('mkPv')) el.innerHTML = `<div class="mkPvMsg">${esc(e.user ? e.message : 'Pratinjau gagal dibuat: ' + (e.message || e))}</div>`; }
 }
 
@@ -4919,6 +4981,7 @@ $('mkeNo').addEventListener('click', () => $('mMk').close());
 $('mkeOk').addEventListener('click', async () => {
   const v = { nama: $('mkeNama').value.trim().replace(/\s+/g, ' '), batch: $('mkeBatch').value.trim(), tgl: $('mkeTgl').value, tempat: $('mkeTempat').value.trim() }, sk = $('mkeSk').value;
   if (!v.nama) { $('mkeErr').textContent = 'Isi nama kegiatan.'; $('mkeNama').focus(); return; }
+  if (!v.tgl && (mkRid || $('mkeRem').checked)) { $('mkeErr').textContent = 'Isi tanggal pelaksanaan; Reminder butuh tanggal untuk menyusun jadwal pengingat.'; $('mkeTgl').focus(); return; }
   if (!sk) { $('mkeErr').textContent = 'Pilih skema.'; $('mkeSk').focus(); return; }
   const old = mkEid ? JSON.parse(JSON.stringify(MK.get(mkEid))) : null;
   let rem = mkRid;
