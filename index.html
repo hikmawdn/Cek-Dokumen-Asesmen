@@ -467,7 +467,7 @@ dialog .mb>.mact:last-child{position:sticky;bottom:0;z-index:3;background:var(--
 .foot{max-width:1240px;margin:8px auto 0;padding:18px clamp(16px,4vw,40px) 28px;border-top:1px solid var(--line);color:var(--mute);font-size:13px;line-height:1.6;text-align:center}
 .foot b{color:var(--ink);font-weight:600}
 </style>
-<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Versi 20261228.0923</span></footer>
+<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Versi 20261228.0936</span></footer>
 <script>document.getElementById('fYear').textContent = new Date().getFullYear();</script>
 
 <dialog id="mUp"><div class="mb">
@@ -4422,7 +4422,7 @@ $('bkDet').addEventListener('change', e => {
     const doc = tc.ownerDocument, ps = kids(tc, 'w:p'), rpr = runPr(tc) || (rprFrom && runPr(rprFrom));
     let p = ps[0]; if (!p) { p = mk(doc, 'w:p'); tc.appendChild(p); }
     ps.slice(1).forEach(x => tc.removeChild(x));
-    kids(p).forEach(c => { if (c.nodeName !== 'w:pPr') p.removeChild(c); });
+    kids(p).forEach(c => { if (c.nodeName === 'w:pPr') return; if (c.nodeName === 'w:r' && !all(c, 'w:t').length && (all(c, 'w:drawing').length || all(c, 'w:pict').length || all(c, 'mc:AlternateContent').length)) return; p.removeChild(c); });   // garis/gambar di sel dipertahankan
     if (val) p.appendChild(newRun(doc, val, rpr));
   }
   function newRun(doc, val, rpr) {
@@ -4501,12 +4501,17 @@ $('bkDet').addEventListener('change', e => {
           if (nx && data.asesi != null) { setCell(nx.tc, data.asesi, c.tc); log.push('asesi'); } return;
         }
         if (LBL.asesi.test(t)) role = 'asesi'; else if (LBL.asesor.test(t)) role = 'asesor';
-        else if (LBL.nama.test(t)) { role = headingRole(rows, ri, c.g, i); if (role === 'skip') return; }
+        else if (LBL.nama.test(t)) { role = headingRole(rows, ri, c.g, i); if (role === 'skip') return; if (!role && data.sampul) role = 'sampul'; }
         else if (LBL.noreg.test(t)) { const h = headingRole(rows, ri, c.g, i); if (h !== 'asesor') return; role = 'noreg'; }
         else if (LBL.tgl.test(t)) {   // tanggal lama di template dikosongkan
           vc = valueCell(cells, i); if (vc && /\d/.test(vc.t)) { setCell(vc.tc, '', c.tc); log.push('tanggal dikosongkan'); } return;
         } else return;
         if (!role) return;
+        if (role === 'sampul') {   // sampul berbentuk tabel: NAMA | : | (isian)
+          vc = valueCell(cells, i); if (!vc || !data.asesi) return; setCell(vc.tc, data.asesi, c.tc);
+          const r = all(vc.tc, 'w:r').filter(x => all(x, 'w:t').length).pop(); if (r) { let pr = kid(r, 'w:rPr'); if (!pr) { pr = mk(r.ownerDocument, 'w:rPr'); r.insertBefore(pr, r.firstChild); } if (!kid(pr, 'w:b')) pr.insertBefore(mk(r.ownerDocument, 'w:b'), pr.firstChild); }
+          log.push('asesi (sampul)'); return;
+        }
         const val = data[role]; if (val == null) return;
         if (val === '' && (role === 'asesi' || role === 'asesor')) { const vc0 = valueCell(cells, i); if (vc0 && vc0.t && !/^(nama|tanggal|tanda|no\.?\s*reg)/i.test(vc0.t)) { setCell(vc0.tc, '', c.tc); log.push(role + ' dikosongkan'); } return; }
         const nx = cells[i + 1];
