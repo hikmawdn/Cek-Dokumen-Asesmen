@@ -467,7 +467,7 @@ dialog .mb>.mact:last-child{position:sticky;bottom:0;z-index:3;background:var(--
 .foot{max-width:1240px;margin:8px auto 0;padding:18px clamp(16px,4vw,40px) 28px;border-top:1px solid var(--line);color:var(--mute);font-size:13px;line-height:1.6;text-align:center}
 .foot b{color:var(--ink);font-weight:600}
 </style>
-<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Versi 20261228.0859</span></footer>
+<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Versi 20261228.0923</span></footer>
 <script>document.getElementById('fYear').textContent = new Date().getFullYear();</script>
 
 <dialog id="mUp"><div class="mb">
@@ -4608,6 +4608,11 @@ $('bkDet').addEventListener('change', e => {
       if (type) { if (/\.(png|jpe?g|gif|emf|wmf|bmp|tiff?|svg)$/i.test(part)) { if (!hasDefault(ext)) { const d = bct.createElementNS(CT, 'Default'); d.setAttribute('Extension', ext); d.setAttribute('ContentType', type); ctRoot.insertBefore(d, ctRoot.firstChild); } } else addOverride('/' + name, type); }
       return name;
     }
+    function fitHF(sp, kind) {
+      const pm = kid(sp, 'w:pgMar'); if (!pm) return;
+      const edge = Math.abs(parseInt(pm.getAttribute(kind === 'header' ? 'w:top' : 'w:bottom'), 10) || 0), cur = parseInt(pm.getAttribute('w:' + kind), 10);
+      const want = Math.max(0, edge - 40); if (isNaN(cur) || cur > want) pm.setAttributeNS(W, 'w:' + kind, String(want));
+    }
     function relPath(from, to) { const a = from.split('/').slice(0, -1), b = to.split('/'); let i = 0; while (i < a.length && a[i] === b[i]) i++; return '../'.repeat(a.length - i) + b.slice(i).join('/'); }
     // ganti id gaya, penomoran, dan id gambar di sebuah dokumen XML
     function fixXml(d, map) {
@@ -4671,15 +4676,19 @@ $('bkDet').addEventListener('change', e => {
       const body = all(s.doc, 'w:body')[0]; walk(body); fixXml(s.doc, s.map);
       // 5) section: section pertama formulir mulai dari halaman 1; header/footer kosong bila formulir tidak punya
       const sects = all(body, 'w:sectPr');
+      const injected = {};
       sects.forEach((sp, si) => {
+        // header/footer kosong tidak boleh memakan tempat: jaraknya dibuat di dalam margin halaman
+        if (si > 0) for (const kind of ['header', 'footer']) if (injected[kind] && !kids(sp, `w:${kind}Reference`).length) fitHF(sp, kind);
         if (si === 0) { kids(sp, 'w:type').forEach(t => sp.removeChild(t)); let pg = kid(sp, 'w:pgNumType'); if (!pg) { pg = mk(s.doc, 'w:pgNumType'); const after = kids(sp).find(c => /^w:(pgNumType|cols|formProt|vAlign|noEndnote|titlePg|textDirection|bidi|rtlGutter|docGrid|printerSettings)$/.test(c.nodeName)); sp.insertBefore(pg, after || null); } pg.setAttributeNS(W, 'w:start', '1');
           for (const kind of ['header', 'footer']) for (const typ of ['default', 'first', 'even']) {
             if (typ === 'first' && !kid(sp, 'w:titlePg')) continue; if (typ === 'even') continue;
             if (kids(sp, `w:${kind}Reference`).some(e => (e.getAttribute('w:type') || 'default') === typ)) continue;
             emptyHF = emptyHF || {};
-            if (!emptyHF[kind]) { const nm = `word/m_kosong_${kind}.xml`; out.file(nm, `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:${kind === 'header' ? 'hdr' : 'ftr'} xmlns:w="${W}" xmlns:r="${R}"><w:p/></w:${kind === 'header' ? 'hdr' : 'ftr'}>`);
+            if (!emptyHF[kind]) { const nm = `word/m_kosong_${kind}.xml`; out.file(nm, `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:${kind === 'header' ? 'hdr' : 'ftr'} xmlns:w="${W}" xmlns:r="${R}"><w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/><w:rPr><w:sz w:val="2"/><w:szCs w:val="2"/></w:rPr></w:pPr></w:p></w:${kind === 'header' ? 'hdr' : 'ftr'}>`);
               addOverride('/' + nm, `application/vnd.openxmlformats-officedocument.wordprocessingml.${kind}+xml`); emptyHF[kind] = addRel(`http://schemas.openxmlformats.org/officeDocument/2006/relationships/${kind}`, `m_kosong_${kind}.xml`); }
             const e = mk(s.doc, `w:${kind}Reference`); e.setAttributeNS(W, 'w:type', typ); e.setAttributeNS(R, 'r:id', emptyHF[kind]); sp.insertBefore(e, sp.firstChild);
+            if (typ === 'default') { injected[kind] = 1; fitHF(sp, kind); }
           }
         }
       });
