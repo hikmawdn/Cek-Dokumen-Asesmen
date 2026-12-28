@@ -467,7 +467,7 @@ dialog .mb>.mact:last-child{position:sticky;bottom:0;z-index:3;background:var(--
 .foot{max-width:1240px;margin:8px auto 0;padding:18px clamp(16px,4vw,40px) 28px;border-top:1px solid var(--line);color:var(--mute);font-size:13px;line-height:1.6;text-align:center}
 .foot b{color:var(--ink);font-weight:600}
 </style>
-<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Versi 20261228.1123</span></footer>
+<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Versi 20261228.1143</span></footer>
 <script>document.getElementById('fYear').textContent = new Date().getFullYear();</script>
 
 <dialog id="mUp"><div class="mb">
@@ -4894,7 +4894,7 @@ MukDocx.env({ DOMParser, XMLSerializer });
 const MK = new Map(), RM = new Map();
 const MK_ADMIN = 'DHEA NURMALITA SARI', MK_TPL = 'muk-template.zip';
 const MET_L2 = { nbp: 'Belum berpengalaman', bp: 'Berpengalaman' };
-let mkSel = '', mkTab = 'as', mkOpenM = false, mkPvId = '', mkSelA = new Set();
+let mkSel = '', mkTab = 'as', mkOpenM = false, mkPvId = '', mkSelA = new Set(), mkQ = '', mkF = 'all', mkLV = '';
 SheetDB.collection('muk').onSnapshot(s => { for (const ch of s.docChanges()) { if (ch.type === 'removed') MK.delete(ch.doc.id); else MK.set(ch.doc.id, ch.doc.data()); } if (mkOpenM && !document.querySelector('dialog[open]')) mkDraw(); });
 SheetDB.collection('reminder').onSnapshot(s => { for (const ch of s.docChanges()) { if (ch.type === 'removed') RM.delete(ch.doc.id); else RM.set(ch.doc.id, ch.doc.data()); } if (mkOpenM && !document.querySelector('dialog[open]')) mkDraw(); });
 const mkToday = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
@@ -5005,8 +5005,28 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 #mkPv .docx-wrapper>section.docx{box-shadow:0 2px 10px rgba(0,0,0,.18)!important;margin-bottom:12px!important;transform-origin:top left}
 .mkPvMsg{padding:40px 20px;text-align:center;color:var(--mute)}
 .mkBar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+#mkBody{container-type:inline-size;container-name:mkb}
+#mkBody [hidden]{display:none!important}
+.mkRow{overflow-wrap:anywhere}.mkRow .c3 .lb{display:none;font-size:12px;color:var(--mute);font-weight:600}
+@container mkb (max-width:720px){
+ .mkRow.h{display:none}
+ .mkRow,.mkRow.v{grid-template-columns:24px minmax(0,1fr) minmax(0,1fr) auto;row-gap:8px;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px;background:var(--bg)}
+ .mkRow>:nth-child(2){grid-column:2;grid-row:1}.mkRow>:nth-child(3){grid-column:3;grid-row:1}.mkRow .ac{grid-column:4;grid-row:1}
+ .mkRow .c3{grid-column:2;grid-row:2}.mkRow .c5{grid-column:3;grid-row:2}.mkRow .c3 .lb,.mkRow .c5 .lb{display:block}
+}
+@container mkb (max-width:460px){
+ .mkRow,.mkRow.v{grid-template-columns:22px minmax(0,1fr) auto}.mkRow>:nth-child(3){grid-column:2;grid-row:2}.mkRow .c3{grid-column:2/4;grid-row:3}.mkRow .c5{grid-column:2/4;grid-row:4}
+}
+.mkSum{font-size:14px;margin:2px 0 10px;color:var(--mute)}.mkSum b{color:var(--ink,inherit)}.mkSum .w{color:light-dark(#8a5a00,#ffd27a);font-weight:700}
+.mkFlt{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+.mkFlt input{flex:1;min-width:180px;min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);font-size:14.5px}
+.mkCh{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:5px 11px;font-weight:600;font-size:13px;cursor:pointer;color:inherit}.mkCh.on{background:var(--blue);color:#fff;border-color:var(--blue)}.mkCh em{font-style:normal;opacity:.75;margin-left:4px}
+.mkApv{border:0;background:none;color:var(--blue-tx);font-size:12.5px;font-weight:600;text-decoration:underline;padding:2px 0;cursor:pointer;text-align:left}
+.mkStk{position:sticky;bottom:0;z-index:5;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;box-shadow:0 -6px 16px rgba(0,0,0,.06)}
+.mkStk b{margin-right:auto;font-size:14px}
 body.pgx #apb .hback{display:none}
-@media(max-width:900px){.mkRow,.mkRow.v{grid-template-columns:24px minmax(0,1fr) auto}.mkRow .c5{grid-column:2;grid-row:3}.mkRow .c5 .lb{display:block}.mkRow>:nth-child(3){grid-column:2;grid-row:2}.mkRow .ac{grid-column:3;grid-row:1/3}.mkRow.h{display:none}.mkRow .c3{display:none}.mkDl{grid-template-columns:1fr}#mkPv{max-height:none;min-height:300px}.mkPj{grid-template-columns:1fr}}
+@media(min-width:901px){body.bkDet #pgMuk .bkWrap{grid-template-columns:1fr}body.bkDet #pgMuk .bkL{display:none}body.bkDet #pgMuk .bkBack{display:inline-flex}}
+@media(max-width:900px){.mkDl{grid-template-columns:1fr}#mkPv{max-height:none;min-height:300px}.mkPj{grid-template-columns:1fr}}
 </style>`);
 document.querySelector('footer.foot').insertAdjacentHTML('beforebegin', `<div id="pgMuk" hidden>
   <div class="bkTop"><div class="bkTopIn">
@@ -5074,18 +5094,36 @@ function mkDrawDet() {
   if (mkTab === 'as') mkDrawAs(m); else mkDrawDl(m);
   mkChk(mkSel, m);
 }
+function mkProb(m, a) { const T0 = SKT.get(m.sk), mm = a.m === 'bp' ? 'bp' : 'nbp', V = sktVar(T0, mm); return !String(a.as || '').trim() || !mkMet(a.as) || !sktOnFiles(T0, mm).length || (!!V && !V.list.some(x => x.id === a.v)); }
+function mkTop(m) {
+  const A0 = m.asesi || []; if (!A0.length) return '';
+  const nb = A0.filter(a => a.m !== 'bp').length, np = A0.length - nb, pc = A0.filter(a => mkProb(m, a)).length;
+  const C = [['all', 'Semua', A0.length], ['cek', 'Perlu dicek', pc], ['nbp', SKT_M.nbp, nb], ['bp', SKT_M.bp, np]];
+  return `<p class="mkSum"><b>${A0.length} asesi</b> · ${nb} belum berpengalaman, ${np} berpengalaman${pc ? ` · <span class="w">${pc} perlu dicek</span>` : ''}</p>
+    <div class="mkFlt"><input type="search" id="mkQ" placeholder="Cari nama asesi atau asesor…" aria-label="Cari asesi" value="${esc(mkQ)}">${C.map(([k, l, n]) => `<button type="button" class="mkCh${mkF === k ? ' on' : ''}" data-mf="${k}">${l}<em>${n}</em></button>`).join('')}</div>`;
+}
+function mkApplyFlt(m) {
+  const q = bkNorm(mkQ), A0 = m.asesi || [];
+  const ok = a => (mkF === 'all' || (mkF === 'cek' ? mkProb(m, a) : (a.m === 'bp' ? 'bp' : 'nbp') === mkF)) && (!q || bkNorm(a.n + ' ' + (a.as || '')).includes(q));
+  let vis = 0;
+  document.querySelectorAll('#mkBody [data-a],#mkBody [data-pa]').forEach(el => { const a = A0.find(x => x.id === (el.dataset.a || el.dataset.pa)); const v = !a || ok(a); el.hidden = !v; if (v) vis++; });
+  document.querySelectorAll('#mkBody [data-mf]').forEach(b => b.classList.toggle('on', b.dataset.mf === mkF));
+  const e = $('mkNone'); if (e) e.hidden = !!vis || !A0.length;
+}
 function mkDrawAs(m) {
   const A0 = m.asesi || [], box = $('mkBody'), T0 = SKT.get(m.sk), VV = { nbp: sktVar(T0, 'nbp'), bp: sktVar(T0, 'bp') }, hasV = A0.some(a => VV[a.m === 'bp' ? 'bp' : 'nbp']), rc = hasV ? 'mkRow v' : 'mkRow';
   const vCell = a => { if (!hasV) return ''; const V = VV[a.m === 'bp' ? 'bp' : 'nbp']; if (!V) return '<span class="c5"><small class="muted">—</small></span>'; const ch = V.list.find(x => x.id === a.v);
-    return `<span class="c5"><span class="lb">Varian IA.04A</span><select data-var aria-label="Varian IA.04A" class="${ch ? '' : 'miss'}"><option value="">— pilih varian —</option>${V.list.map(x => `<option value="${esc(x.id)}"${x.id === a.v ? ' selected' : ''}>${esc(x.label)}</option>`).join('')}</select><small class="${ch ? 'muted' : 'wa'}">${ch ? (ch.b ? '+ IA.04B ' + esc(sktVarLabel(ch.b.n).replace(/^b\.?\s*/i, 'b.')) : 'IA.04A saja (pasangan IA.04B tidak ada)') : 'Belum dipilih'}</small></span>`; };
-  box.innerHTML = `<div class="mkBar"><button type="button" class="btn pri" data-mk="up">Unggah Excel asesi</button><button type="button" class="btn" data-mk="tpl">Unduh format Excel</button><button type="button" class="btn" data-mk="addA">+ Tambah asesi</button></div>
+    return `<span class="c5"><span class="lb">Varian IA.04A</span><select data-var aria-label="Varian IA.04A" class="${ch ? '' : 'miss'}"><option value="">— pilih varian —</option>${V.list.map(x => `<option value="${esc(x.id)}"${x.id === a.v ? ' selected' : ''}>${esc(x.label)}</option>`).join('')}</select><small class="${ch ? 'muted' : 'wa'}">${ch ? (ch.b ? '+ IA.04B ' + esc(sktVarLabel(ch.b.n).replace(/^b\.?\s*/i, 'b.')) : 'IA.04A saja (pasangan IA.04B tidak ada)') : 'Belum dipilih'}</small>${(() => { if (!ch || a.id !== mkLV) return ''; const n = A0.filter(x => x.id !== a.id && (x.m === 'bp' ? 'bp' : 'nbp') === (a.m === 'bp' ? 'bp' : 'nbp') && !V.list.some(y => y.id === x.v)).length; return n ? `<button type="button" class="mkApv" data-apv>Terapkan ${esc(ch.label)} ke ${n} asesi yang belum dipilih</button>` : ''; })()}</span>`; };
+  box.innerHTML = `${mkTop(m)}<div class="mkBar"><button type="button" class="btn pri" data-mk="up">Unggah Excel asesi</button><button type="button" class="btn" data-mk="tpl">Unduh format Excel</button><button type="button" class="btn" data-mk="addA">+ Tambah asesi</button></div>
     ${A0.length ? `<div class="${rc} h"><span></span><span>Asesi</span><span>Asesor · No. MET</span><span class="c3">Metode</span>${hasV ? '<span class="c5">Varian IA.04A</span>' : ''}<span></span></div>` + A0.map((a, k) => { const met = mkMet(a.as), sim = met ? null : mkSimilar(a.as);
       return `<div class="${rc}" data-a="${esc(a.id)}"><span class="no">${k + 1}</span><span>${esc(a.n)}<small class="muted c4">${esc(MET_L2[a.m] || '')}</small></span>
         <span>${esc(a.as || '–')}${met ? `<small class="ok">${esc(met)}</small>` : sim && sim !== UP(a.as) ? `<small class="wa">Mirip ${esc(sim)}? <button type="button" class="mkUse" data-sim="${esc(sim)}">Pakai</button></small>` : `<small class="wa">${a.as ? 'MET belum ada di Data master' : 'Asesor belum diisi'}</small>`}</span>
-        <span class="c3"><select data-met aria-label="Metode">${Object.entries(MET_L2).map(([v, l]) => `<option value="${v}"${a.m === v ? ' selected' : ''}>${l}</option>`).join('')}</select></span>
+        <span class="c3"><span class="lb">Metode</span><select data-met aria-label="Metode">${Object.entries(MET_L2).map(([v, l]) => `<option value="${v}"${a.m === v ? ' selected' : ''}>${l}</option>`).join('')}</select></span>
         ${vCell(a)}<span class="ac"><button type="button" class="x" data-ea aria-label="Ubah asesi">✎</button><button type="button" class="x" data-da aria-label="Hapus asesi">✕</button></span></div>`; }).join('')
+      + '<p class="muted" id="mkNone" hidden style="padding:8px">Tidak ada asesi yang cocok.</p>'
       : '<div class="bkEmpty"><h3>Belum ada asesi</h3><p>Unggah Excel berisi kolom Nama Asesi, Nama Asesor dan Metode (Berpengalaman / Belum berpengalaman).</p></div>'}
     ${['nbp', 'bp'].filter(k => A0.some(a => (a.m === 'bp' ? 'bp' : 'nbp') === k) && !sktOnFiles(SKT.get(m.sk), k).length).map(k => `<div class="mkNote">Ada asesi ${SKT_M[k].toLowerCase()}, tetapi template ${SKT_M[k].toLowerCase()} skema ini belum diatur di Skema &amp; template.</div>`).join('')}`;
+  mkApplyFlt(m);
 }
 function mkDrawDl(m) {
   const box = $('mkBody'), T0 = SKT.get(m.sk), A0 = (m.asesi || []).filter(a => sktOnFiles(T0, a.m === 'bp' ? 'bp' : 'nbp').length);
@@ -5093,13 +5131,13 @@ function mkDrawDl(m) {
   for (const id of [...mkSelA]) if (!A0.some(a => a.id === id)) mkSelA.delete(id);
   if (!mkPvId || !A0.some(a => a.id === mkPvId)) mkPvId = A0[0].id;
   const n = mkSelA.size;
-  box.innerHTML = `${A0.length < (m.asesi || []).length ? `<div class="mkNote">${(m.asesi || []).length - A0.length} asesi tidak tampil karena template metodenya belum diatur.</div>` : ''}
-    <div class="mkDl"><div><div class="lst"><label class="mkAll"><input type="checkbox" id="mkAllC"${n && n === A0.length ? ' checked' : ''}> Pilih semua (${A0.length} asesi)</label>
+  box.innerHTML = `${mkTop(m)}${A0.length < (m.asesi || []).length ? `<div class="mkNote">${(m.asesi || []).length - A0.length} asesi tidak tampil karena template metodenya belum diatur.</div>` : ''}
+    <div class="mkDl"><div><div class="lst"><label class="mkAll"><input type="checkbox" id="mkAllC"${n && n === A0.length ? ' checked' : ''}> Pilih semua yang tampil</label>
       ${A0.map(a => `<div class="mkA${a.id === mkPvId ? ' on' : ''}" data-pa="${esc(a.id)}"><input type="checkbox" data-ck aria-label="Pilih ${esc(a.n)}"${mkSelA.has(a.id) ? ' checked' : ''}><span><b>${esc(a.n)}</b><small>${esc(a.as || '')} · ${esc(MET_L2[a.m] || '')}</small>${!a.as ? '<span class="bkC w">Asesor kosong</span>' : !mkMet(a.as) ? '<span class="bkC w">No. MET kosong</span>' : ''}${(V => V && !V.list.some(x => x.id === a.v) ? '<span class="bkC w">Varian belum dipilih</span>' : '')(sktVar(T0, a.m === 'bp' ? 'bp' : 'nbp'))}</span><span style="display:flex;gap:4px"><button type="button" class="btn" data-dw title="Unduh Word">Word</button></span></div>`).join('')}</div>
-      <div class="mkBar" style="margin-top:10px"><button type="button" class="btn pri" data-mk="zip"${n ? '' : ' disabled'}>Word terpilih (ZIP)</button><button type="button" class="btn" data-mk="gab"${n ? '' : ' disabled'}>Word gabungan</button></div>
+      <div class="mkStk"><b id="mkNsel">${n} asesi dipilih</b><button type="button" class="btn pri" data-mk="zip"${n ? '' : ' disabled'}>Word terpilih (ZIP)</button><button type="button" class="btn" data-mk="gab"${n ? '' : ' disabled'}>Word gabungan</button></div>
       <p class="muted" style="font-size:13px;margin:0">Pratinjau hanya perkiraan tampilan di browser (kotak teks di sampul, font dan beberapa garis bisa bergeser). File Word-nya sama seperti aslinya. Untuk PDF: buka file Word, lalu <b>File → Simpan sebagai → PDF</b>.</p></div>
       <div id="mkPv"><div class="mkPvMsg">Menyiapkan pratinjau…</div></div></div>`;
-  mkPreview(m);
+  mkApplyFlt(m); mkPreview(m);
 }
 async function mkRender(el, blob) {
   el.innerHTML = ''; await docx.renderAsync(blob, el, null, { inWrapper: true, ignoreLastRenderedPageBreak: true, experimental: true });
@@ -5122,7 +5160,7 @@ $('mkNew').addEventListener('click', () => mkEdit(null));
 $('mkList').addEventListener('click', e => {
   const b = e.target.closest('[data-mk],[data-rem]'); if (!b) return;
   if (b.dataset.rem) { mkEdit(null, b.dataset.rem); return; }
-  mkSel = b.dataset.mk; mkTab = 'as'; mkPvId = ''; mkSelA = new Set(); document.body.classList.add('bkDet'); mkDraw(); if (matchMedia('(max-width:900px)').matches) scrollTo({ top: 0 });
+  mkSel = b.dataset.mk; mkTab = 'as'; mkPvId = ''; mkSelA = new Set(); mkQ = ''; mkF = 'all'; mkLV = ''; document.body.classList.add('bkDet'); mkDraw(); if (matchMedia('(max-width:900px)').matches) scrollTo({ top: 0 });
 });
 // ---------- cek perubahan template di Drive saat kegiatan dibuka ----------
 const MK_CHG = new Map(), MK_PEND = new Set();   // 'sk|m' -> { base, at, rows, err }
@@ -5194,6 +5232,8 @@ async function mkRun(label, fn) { if (mkBusy) return; mkBusy = true; toast(label
 $('mkDet').addEventListener('click', async e => {
   const m = mkCur(); const b = e.target.closest('button,[data-pa],[data-mt]'); if (!b) return;
   if (b.dataset.mt) { mkTab = b.dataset.mt; mkDrawDet(); return; }
+  if (b.dataset.mf) { mkF = b.dataset.mf; if (m) mkApplyFlt(m); return; }
+  if (b.matches('[data-apv]') && m) { const a0 = m.asesi.find(y => y.id === b.closest('[data-a]').dataset.a), mm = a0.m === 'bp' ? 'bp' : 'nbp', V = sktVar(SKT.get(m.sk), mm); const x = JSON.parse(JSON.stringify(m)); let n = 0; x.asesi.forEach(a => { if ((a.m === 'bp' ? 'bp' : 'nbp') === mm && !V.list.some(y => y.id === a.v)) { a.v = a0.v; n++; } }); mkLV = ''; mkPut(mkSel, x); toast(`Varian diterapkan ke ${n} asesi.`); return; }
   if (b.dataset.chgv) { const l = document.querySelector(`[data-chgl="${b.dataset.chgv}"]`); if (l) { l.hidden = !l.hidden; b.textContent = l.hidden ? 'Lihat perubahan' : 'Sembunyikan'; } return; }
   if (b.dataset.chgr && m) { const k = b.dataset.chgr, d = SKT.get(m.sk); b.disabled = true; b.textContent = 'Membaca…'; const r = await sktRead(m.sk, k, d[k].dir); if (!r.ok) { toast(r.msg); b.disabled = false; b.textContent = 'Baca ulang'; return; } MK_CHG.delete(m.sk + '|' + k); toast(`Template ${SKT_M[k].toLowerCase()} diperbarui: ${r.n} form.`); mkDrawDet(); return; }
   if (b.dataset.mk === 'new') { mkEdit(null); return; }
@@ -5223,12 +5263,13 @@ $('mkDet').addEventListener('click', async e => {
   if (k === 'gab') { mkRun('Menggabungkan MUK…', async () => { const r = await mkDocx(m, sel); await mkSaveBlob(r.blob, mkFile(m) + ' (' + sel.length + ' asesi).docx'); toast('File Word gabungan diunduh.'); }); return; }
   if (k === 'pdfs') { mkRun('Menyiapkan PDF…', async () => { const r = await mkDocx(m, sel, { unicodeSymbols: true }); await mkPrint(r.blob); }); return; }
 });
+$('mkDet').addEventListener('input', e => { if (e.target.id === 'mkQ') { mkQ = e.target.value; const m = mkCur(); if (m) mkApplyFlt(m); } });
 $('mkDet').addEventListener('change', e => {
   const m = mkCur(); if (!m) return;
-  if (e.target.matches('[data-var]')) { const x = JSON.parse(JSON.stringify(m)); x.asesi.find(a => a.id === e.target.closest('[data-a]').dataset.a).v = e.target.value; mkPut(mkSel, x); return; }
+  if (e.target.matches('[data-var]')) { mkLV = e.target.closest('[data-a]').dataset.a; const x = JSON.parse(JSON.stringify(m)); x.asesi.find(a => a.id === e.target.closest('[data-a]').dataset.a).v = e.target.value; mkPut(mkSel, x); return; }
   if (e.target.matches('[data-met]')) { const x = JSON.parse(JSON.stringify(m)); x.asesi.find(a => a.id === e.target.closest('[data-a]').dataset.a).m = e.target.value; mkPut(mkSel, x); return; }
-  if (e.target.id === 'mkAllC') { const T0 = SKT.get(m.sk), A0 = (m.asesi || []).filter(a => sktOnFiles(T0, a.m === 'bp' ? 'bp' : 'nbp').length); mkSelA = e.target.checked ? new Set(A0.map(a => a.id)) : new Set(); mkDrawDl(m); return; }
-  if (e.target.matches('[data-ck]')) { const id = e.target.closest('[data-pa]').dataset.pa; if (e.target.checked) mkSelA.add(id); else mkSelA.delete(id); const n = mkSelA.size; $('mkBody').querySelectorAll('[data-mk=zip],[data-mk=gab],[data-mk=pdfs]').forEach(b => b.disabled = !n); $('mkAllC').checked = n === $('mkBody').querySelectorAll('[data-ck]').length; }
+  if (e.target.id === 'mkAllC') { const T0 = SKT.get(m.sk), A0 = (m.asesi || []).filter(a => sktOnFiles(T0, a.m === 'bp' ? 'bp' : 'nbp').length); const vis = new Set([...document.querySelectorAll('#mkBody [data-pa]')].filter(el => !el.hidden).map(el => el.dataset.pa)); A0.filter(a => vis.has(a.id)).forEach(a => e.target.checked ? mkSelA.add(a.id) : mkSelA.delete(a.id)); mkDrawDl(m); return; }
+  if (e.target.matches('[data-ck]')) { const id = e.target.closest('[data-pa]').dataset.pa; if (e.target.checked) mkSelA.add(id); else mkSelA.delete(id); const n = mkSelA.size; $('mkBody').querySelectorAll('[data-mk=zip],[data-mk=gab],[data-mk=pdfs]').forEach(b => b.disabled = !n); if ($('mkNsel')) $('mkNsel').textContent = n + ' asesi dipilih'; $('mkAllC').checked = n === $('mkBody').querySelectorAll('[data-ck]').length; }
 });
 // unggah Excel asesi
 $('mkFile').addEventListener('change', async e => {
