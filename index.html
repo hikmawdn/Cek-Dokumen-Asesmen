@@ -467,7 +467,7 @@ dialog .mb>.mact:last-child{position:sticky;bottom:0;z-index:3;background:var(--
 .foot{max-width:1240px;margin:8px auto 0;padding:18px clamp(16px,4vw,40px) 28px;border-top:1px solid var(--line);color:var(--mute);font-size:13px;line-height:1.6;text-align:center}
 .foot b{color:var(--ink);font-weight:600}
 </style>
-<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Versi 20261228.1619</span></footer>
+<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Versi 20261228.1658</span></footer>
 <script>document.getElementById('fYear').textContent = new Date().getFullYear();</script>
 
 <dialog id="mUp"><div class="mb">
@@ -4229,7 +4229,7 @@ body.home #popMore #bSet,#popMore #bMaster{display:none}
 /* ---------- Dashboard Home: filter tahun/skema/status/asesor, tren, per skema, tindak lanjut ---------- */
 (() => {
   document.head.insertAdjacentHTML('beforeend', `<style>
-#hSum{--dsNv:var(--blue-tx);--dsNvB:var(--blue-bg);--dsInf:light-dark(#1d5fd1,#8fb3ff);--dsInfB:light-dark(#e8f0fe,#14233b);--dsPu:light-dark(#5b4bc4,#b7acff);--dsPuB:light-dark(#eeebfb,#25203f);--dsG1:light-dark(#2f6fe0,#5b8ff0);--dsG2:light-dark(#0f2f6b,#2a54b0);--dsRed:light-dark(#e5675f,#ff8a80);--dsSoft:light-dark(#eef0f4,#232a33);--dsSh:light-dark(0 1px 3px #0000000d,none)}
+#hSum{--dsNv:var(--blue-tx);--dsNvB:var(--blue-bg);--dsInf:light-dark(#1d5fd1,#8fb3ff);--dsInfB:light-dark(#e8f0fe,#14233b);--dsPu:light-dark(#5b4bc4,#b7acff);--dsPuB:light-dark(#eeebfb,#25203f);--dsG1:light-dark(#2f6fe0,#5b8ff0);--dsG2:light-dark(#0f2f6b,#2a54b0);--dsRed:light-dark(#e5675f,#ff8a80);--dsSoft:light-dark(#eef0f4,#232a33);--dsSh:light-dark(0 1px 3px #0000000d,none);--dsNoD:light-dark(#c3c9d4,#4a5462)}
 .dsF{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px;position:sticky;top:64px;z-index:6;background:var(--bg);padding:6px 0}
 .dsC{position:relative;display:inline-flex;align-items:center;gap:7px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 30px 8px 11px;font-size:13.5px;color:var(--mute);box-shadow:var(--dsSh);white-space:nowrap;max-width:100%}
 .dsC b{color:var(--ink);overflow:hidden;text-overflow:ellipsis;max-width:220px}.dsC svg{width:16px;height:16px;color:var(--dsNv);flex:none}
@@ -4283,6 +4283,11 @@ body.home #popMore #bSet,#popMore #bMaster{display:none}
 .dsDk .g i{position:absolute;inset:0 auto 0 0;border-radius:6px;background:linear-gradient(90deg,#c2372f,#e8772e)}
 .dsDk .g span{position:absolute;right:7px;top:1px;font-size:11.5px;font-weight:700;color:var(--bad)}.dsDk .g i span{color:#fff;right:6px}
 .dsDk .n{text-align:right;font-weight:700}
+.dsNd{display:flex;gap:10px;align-items:center;background:var(--warnbg);color:var(--warn);border-radius:10px;padding:9px 12px;font-size:13px;margin-top:10px;flex-wrap:wrap}.dsNd b{font-weight:700}
+.dsNd button{margin-left:auto;border:0;background:var(--warn);color:var(--bg);border-radius:8px;padding:6px 12px;font:inherit;font-weight:700;font-size:12.5px;cursor:pointer}
+.dsNdL{display:grid;gap:8px;margin-top:8px;max-height:340px;overflow:auto}
+.dsPk{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:11px;padding:9px 12px;background:none;width:100%;text-align:left;cursor:pointer;font:inherit;color:inherit}
+.dsPk:hover{border-color:var(--ink)}.dsPk>span:first-child{min-width:0}.dsPk b{display:block;font-size:14px}.dsPk small{color:var(--mute);font-size:12.5px}.dsPk .go{margin-left:auto;color:var(--dsNv);font-weight:700;font-size:13px;white-space:nowrap}
 .dsNote{font-size:12px;color:var(--mute);margin:8px 0 0}
 .dsHpo{display:none}
 @media(max-width:1250px){.dsK{grid-template-columns:repeat(3,minmax(0,1fr))}.dsR3{grid-template-columns:1fr 1fr}.dsR3>.dsCard:last-child{grid-column:span 2}}
@@ -4313,13 +4318,29 @@ body.home #popMore #bSet,#popMore #bMaster{display:none}
   };
   const BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
   const BLF = ['januari', 'februari', 'maret', 'april', 'mei', 'juni', 'juli', 'agustus', 'september', 'oktober', 'november', 'desember'];
-  const bMonth = b => {   // bulan pelaksanaan: dari tanggal batch, bila tidak terbaca dari waktu upload
-    const t = String(b?.tanggal || '').toLowerCase();
-    let m = t.match(/(\d{4})-(\d{1,2})-\d{1,2}/); if (m) return +m[2] - 1;
-    m = t.match(/\d{1,2}[\/.-](\d{1,2})[\/.-]\d{2,4}/); if (m && +m[1] >= 1 && +m[1] <= 12) return +m[1] - 1;
-    const i = BLF.findIndex(x => t.includes(x) || t.includes(x.slice(0, 3) + ' ')); if (i >= 0) return i;
-    return b?.created ? new Date(b.created).getMonth() : -1;
+  const HRI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+  const iso = (y, m, d) => `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  const okD = (y, m, d) => { const t = new Date(y, m - 1, d); return t.getFullYear() === y && t.getMonth() === m - 1 && t.getDate() === d; };
+  const monIx = w => { w = String(w || '').toLowerCase(); if (w.length < 3) return -1; return BLF.findIndex(x => x.startsWith(w) || w.startsWith(x)); };
+  // baca teks tanggal lama ("Senin, 12 Januari 2026", "12-14 Januari 2026", "30 Jan - 2 Feb 2026", "12/01/2026", "2026-01-12")
+  const parseTgl = txt => {
+    const t = String(txt || '').toLowerCase().replace(/[–—]/g, '-').replace(/\s+/g, ' ').trim(); if (!t) return null; let m;
+    if ((m = t.match(/(\d{4})-(\d{1,2})-(\d{1,2})(?:\D+(\d{4})-(\d{1,2})-(\d{1,2}))?/)) && okD(+m[1], +m[2], +m[3])) return { a: iso(m[1], m[2], m[3]), b: m[4] && okD(+m[4], +m[5], +m[6]) ? iso(m[4], m[5], m[6]) : '' };
+    if ((m = t.match(/(\d{1,2})[\/.](\d{1,2})[\/.](\d{4})(?:\s*-\s*(\d{1,2})[\/.](\d{1,2})[\/.](\d{4}))?/)) && okD(+m[3], +m[2], +m[1])) return { a: iso(m[3], m[2], m[1]), b: m[4] && okD(+m[6], +m[5], +m[4]) ? iso(m[6], m[5], m[4]) : '' };
+    if ((m = t.match(/(\d{1,2}) ([a-z]+) (?:(\d{4}) )?- ?(\d{1,2}) ([a-z]+) (\d{4})/)) && monIx(m[2]) >= 0 && monIx(m[5]) >= 0) { const y2 = +m[6], y1 = m[3] ? +m[3] : y2, m1 = monIx(m[2]) + 1, m2 = monIx(m[5]) + 1; if (okD(y1, m1, +m[1]) && okD(y2, m2, +m[4])) return { a: iso(y1, m1, m[1]), b: iso(y2, m2, m[4]) }; }
+    if ((m = t.match(/(\d{1,2})(?: ?- ?(\d{1,2}))? ([a-z]+),? (\d{4})/)) && monIx(m[3]) >= 0) { const mo = monIx(m[3]) + 1; if (okD(+m[4], mo, +m[1])) return { a: iso(m[4], mo, m[1]), b: m[2] && okD(+m[4], mo, +m[2]) ? iso(m[4], mo, m[2]) : '' }; }
+    return null;
   };
+  const fmtTgl = (a, b) => {
+    if (!a) return ''; const d1 = new Date(a + 'T00:00:00'), d2 = b && b > a ? new Date(b + 'T00:00:00') : null, M = i => BLF[i][0].toUpperCase() + BLF[i].slice(1);
+    if (!d2) return `${HRI[d1.getDay()]}, ${d1.getDate()} ${M(d1.getMonth())} ${d1.getFullYear()}`;
+    const sm = d1.getMonth() === d2.getMonth() && d1.getFullYear() === d2.getFullYear(), sy = d1.getFullYear() === d2.getFullYear();
+    return `${HRI[d1.getDay()]}–${HRI[d2.getDay()]}, ${d1.getDate()}${sm ? '' : ' ' + M(d1.getMonth()) + (sy ? '' : ' ' + d1.getFullYear())}–${d2.getDate()} ${M(d2.getMonth())} ${d2.getFullYear()}`;
+  };
+  // tanggal kegiatan batch: kolom baru; bila kosong, dari Hari/Tanggal FR.VA yang lama. Tidak memakai waktu upload.
+  const bTgl = b => b?.tglMulai ? { a: b.tglMulai, b: b.tglSampai || '' } : parseTgl(b?.tanggal);
+  const bMonth = b => { const d = bTgl(b); return d ? +d.a.slice(5, 7) - 1 : -1; };
+
   const shortSk = s => String(s || '').replace(/^Jenjang\s+Kualifikasi\s+(\S+)\s+Bidang\s+(.+)$/i, '$2 · KKNI $1');
   const skOf = b => (b?.skema || shortKeg(b || {}) || 'Tanpa skema').trim();
   let F = { t: null, s: '', st: '', as: '' };
@@ -4328,7 +4349,7 @@ body.home #popMore #bSet,#popMore #bMaster{display:none}
   // kegiatan mendatang (admin): dari Reminder dan Buat MUK
   const RMv = new Map(), MKv = new Map(); let subd = false;
   const subscribe = () => {
-    if (subd || myRole !== 'admin' || !window.SheetDB) return; subd = true;
+    if (subd || myRole !== 'admin' || typeof SheetDB === 'undefined') return; subd = true;
     try {
       SheetDB.collection('reminder').onSnapshot(s => { for (const ch of s.docChanges()) { if (ch.type === 'removed') RMv.delete(ch.doc.id); else RMv.set(ch.doc.id, ch.doc.data()); } if (homeV && hTab === 'sum') renderSum(); });
       SheetDB.collection('muk').onSnapshot(s => { for (const ch of s.docChanges()) { if (ch.type === 'removed') MKv.delete(ch.doc.id); else MKv.set(ch.doc.id, ch.doc.data()); } if (homeV && hTab === 'sum') renderSum(); });
@@ -4347,7 +4368,7 @@ body.home #popMore #bSet,#popMore #bMaster{display:none}
     return { bs, xs };
   }
   function rows(t) { const { bs, xs } = scope(t), cs = new Map(xs.map(a => [a.id, calc(a)])); return { bs, xs, cs, st: a => cs.get(a.id).s }; }
-  let R = null;
+  let R = null, dNdOpen = false;
   const BLF2 = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
   renderSum = function () {
     subscribe(); gid = 0;
@@ -4367,7 +4388,8 @@ body.home #popMore #bSet,#popMore #bMaster{display:none}
     const filt = `<div class="dsF">${chip('dsT', 'cal', 'Tahun', [...yrs.map(y => [y, y]), ['', 'Semua tahun']], FT)}${chip('dsS', 'tag', 'Skema', [['', 'Semua'], ...sks.map(x => [x, x])], F.s)}${chip('dsB', 'lay', 'Status batch', [['', 'Semua'], ['a', 'Aktif'], ['s', 'Selesai']], F.st)}${chip('dsA', 'user', 'Asesor', [['', 'Semua'], ...ass.map(x => [x, x])], F.as)}
       <button type="button" class="lnk" id="dsRs">Atur ulang</button><span class="sp"></span>${isGuest() ? '' : `<button type="button" class="dsBt" id="dsX" title="Unduh ringkasan (Excel), tanpa NIP dan link scan">${svI('dl')}<span>Unduh ringkasan</span></button>`}</div>`;
     // deret waktu: per bulan (tahun dipilih) atau per tahun
-    const keys = FT ? BLN.map((_, i) => i) : [...new Set([...bs.values()].map(bYear).filter(Boolean))].sort();
+    const noD = FT ? [...bs.entries()].filter(([, b]) => bMonth(b) < 0) : [];   // batch tanpa tanggal kegiatan
+    const keys = FT ? [...BLN.map((_, i) => i), ...(noD.length ? [-1] : [])] : [...new Set([...bs.values()].map(bYear).filter(Boolean))].sort();
     const kOf = a => FT ? bMonth(bs.get(a.b)) : bYear(bs.get(a.b));
     const ser = f => { const m = new Map(); for (const a of xs) if (f(a)) { const k = kOf(a); m.set(k, (m.get(k) || 0) + 1); } return keys.map(k => m.get(k) || 0); };
     const sAll = ser(() => true), sT = ser(a => D.st(a) === 'tidak');
@@ -4375,7 +4397,7 @@ body.home #popMore #bSet,#popMore #bMaster{display:none}
     const py = FT ? String(+FT - 1) : '', PD = py ? rows(py) : null, pn = PD ? PD.xs.length : 0;
     const dTag = () => { if (!PD) return `${bs.size} batch · ${nsk} skema`; if (!pn) return `<span class="dsTg b-mu">belum ada data ${py}</span>`; const d = Math.round((n - pn) / pn * 100); return d ? `<span class="dsTg ${d > 0 ? 'b-ok' : 'b-bad'}">${d > 0 ? '▲' : '▼'} ${Math.abs(d)}%</span> dari ${py}` : `<span class="dsTg b-mu">= ${py}</span>`; };
     const dPt = () => { if (!PD || !pn) return ''; const d = pc(L) - pc(PD.xs.filter(a => PD.st(a) === 'lengkap').length, pn); return d ? ` · <span class="${d > 0 ? 'c-ok' : 'c-bad'}">${d > 0 ? '▲' : '▼'}${Math.abs(d)} poin</span>` : ''; };
-    const kp = (k, ic, c, col, l, v, sr, f) => `<button type="button" data-dsk="${k}"${v ? '' : ' disabled'} title="${esc(l)}: buka di Cek MUK"><span class="h"><span class="dsI b-${c}">${svI(ic)}</span>${l}<span class="ar">${svI('chev')}</span></span><span class="m"><span class="v c-${c}">${v}</span>${spark(sr, col)}</span><span class="f">${f}</span></button>`;
+    const kp = (k, ic, c, col, l, v, sr, f) => `<button type="button" data-dsk="${k}"${v ? '' : ' disabled'} title="${esc(l)}: buka di Cek MUK"><span class="h"><span class="dsI b-${c}">${svI(ic)}</span>${l}<span class="ar">${svI('chev')}</span></span><span class="m"><span class="v c-${c}">${v}</span></span><span class="f">${f}</span></button>`;
     const kpi = `<div class="dsK">
       ${kp('semua', 'doc', 'nv', 'var(--dsNv)', 'Asesi', n, sAll, dTag())}
       ${kp('lengkap', 'ok', 'ok', 'var(--ok)', 'Dokumen lengkap', L, ser(a => D.st(a) === 'lengkap'), `<span class="dsTg b-ok">${pc(L)}%</span> dari asesi${dPt()}`)}
@@ -4390,20 +4412,23 @@ body.home #popMore #bSet,#popMore #bMaster{display:none}
       ev = `<div class="dsCard"><div class="dsCh"><div><h3>Kegiatan mendatang<span class="dsPill">khusus admin</span></h3><p class="sub">Dari Reminder dan Buat MUK · klik untuk membuka di Buat MUK</p></div><span class="sp"></span><button type="button" class="dsBt" data-dse="">Lihat semua</button></div>${E.length ? `<div class="dsEv">${E.map(e => { const d = new Date(e.tgl + 'T00:00:00'); return `<button type="button" class="dsE" data-dse="${esc(e.mk || '')}"><span class="dt"><b>${String(d.getDate()).padStart(2, '0')}</b><span>${BLN[d.getMonth()]}</span></span><span class="x"><b title="${esc(e.nm)}">${esc(shortSk(e.nm))}</b><span>${e.n >= 0 ? e.n + ' asesi di Buat MUK' : 'Belum ada di Buat MUK'}</span></span></button>`; }).join('')}</div>` : '<p class="dsNote" style="margin:0">Belum ada kegiatan terjadwal.</p>'}</div>`;
     }
     // tren
-    const lab = k => FT ? BLN[k] : k, nb = k => [...bs.values()].filter(b => (FT ? bMonth(b) : bYear(b)) === k).length;
-    const W = 640, H = 300, pl = 34, pb = 28, ptp = 24, pr = 10, pw = W - pl - pr, ph = H - ptp - pb, mx = Math.max(1, ...sAll);
+    const lab = k => FT ? (k < 0 ? 'Tanpa tanggal' : BLN[k]) : k, nb = k => [...bs.values()].filter(b => (FT ? bMonth(b) : bYear(b)) === k).length;
+    const W = 640, H = 300, pl = 34, pb = noD.length ? 36 : 28, ptp = 24, pr = 10, pw = W - pl - pr, ph = H - ptp - pb, mx = Math.max(1, ...sAll);
     const p10 = 10 ** Math.floor(Math.log10(mx)), step = Math.max(1, [.1, .2, .5, 1, 2, 5, 10].map(m => m * p10).find(x => mx / x <= 5)), top = Math.ceil(mx / step) * step || step;
     const y = v => ptp + ph - v / top * ph, cw = pw / Math.max(1, keys.length), bw = Math.min(46, cw * .56);
     let g = ''; for (let t = 0; t <= Math.round(top / step); t++) { const v = step * t; g += `<line x1="${pl}" x2="${W - pr}" y1="${y(v)}" y2="${y(v)}" style="stroke:var(--line)"/><text x="${pl - 8}" y="${y(v) + 4}" text-anchor="end" font-size="11" style="fill:var(--mute)">${Math.round(v)}</text>`; }
     keys.forEach((k, i) => { const v = sAll[i], tb = sT[i], ok = v - tb, x = pl + cw * i + (cw - bw) / 2;
-      g += `<g class="bar" data-dsm="${k}" tabindex="0" role="button" aria-label="${lab(k)}: ${v} asesi"><title>${FT ? BLF2[k] + ' ' + FT : k}: ${v} asesi · ${nb(k)} batch${tb ? ` · ${tb} tidak lengkap` : ''}</title><rect class="hit" x="${pl + cw * i}" y="${ptp - 18}" width="${cw}" height="${ph + 18}" fill="transparent" rx="6"/>`;
-      if (ok) g += `<rect class="v" x="${x}" y="${y(ok)}" width="${bw}" height="${y(0) - y(ok)}" rx="4" fill="url(#dsBg)"/>`;
+      const u = FT && k < 0; if (u) g += `<line x1="${pl + cw * i}" x2="${pl + cw * i}" y1="${ptp}" y2="${H - pb}" style="stroke:var(--mute)" stroke-dasharray="3 3" opacity=".5"/>`;
+      g += `<g class="bar" data-dsm="${k}" tabindex="0" role="button" aria-label="${lab(k)}: ${v} asesi"><title>${u ? 'Tanpa tanggal kegiatan' : FT ? BLF2[k] + ' ' + FT : k}: ${v} asesi · ${nb(k)} batch${tb ? ` · ${tb} tidak lengkap` : ''}${u ? ' · klik untuk melengkapi' : ''}</title><rect class="hit" x="${pl + cw * i}" y="${ptp - 18}" width="${cw}" height="${ph + 18}" fill="transparent" rx="6"/>`;
+      if (ok) g += `<rect class="v" x="${x}" y="${y(ok)}" width="${bw}" height="${y(0) - y(ok)}" rx="4" ${u ? 'style="fill:var(--dsNoD)"' : 'fill="url(#dsBg)"'}/>`;
       if (tb) g += `<rect class="v" x="${x}" y="${y(v)}" width="${bw}" height="${Math.max(2, y(ok) - y(v) - (ok ? 2 : 0))}" rx="3" style="fill:var(--dsRed)"/>`;
-      g += `<text x="${x + bw / 2}" y="${y(v) - 6}" text-anchor="middle" font-size="12" font-weight="700" style="fill:${v ? 'var(--ink)' : 'var(--mute)'}">${v}</text><text x="${x + bw / 2}" y="${H - 8}" text-anchor="middle" font-size="11.5" style="fill:var(--mute)">${lab(k)}</text></g>`; });
-    const act = sAll.filter(v => v).length, avg = act ? sAll.reduce((a, c) => a + c, 0) / (FT ? 12 : act) : 0;
-    if (avg && keys.length > 1) g += `<line x1="${pl}" x2="${W - pr}" y1="${y(avg)}" y2="${y(avg)}" style="stroke:var(--mute)" stroke-dasharray="5 4" stroke-width="1.5" pointer-events="none"/><text x="${pl + 4}" y="${y(avg) - 6}" font-size="11" style="fill:var(--mute)" pointer-events="none">Rata-rata ${Math.round(avg)}/${FT ? 'bulan' : 'tahun'}</text>`;
+      g += `<text x="${x + bw / 2}" y="${y(v) - 6}" text-anchor="middle" font-size="12" font-weight="700" style="fill:${v ? 'var(--ink)' : 'var(--mute)'}">${v}</text>${u ? `<text x="${x + bw / 2}" y="${H - pb + 15}" text-anchor="middle" font-size="11" font-weight="700" style="fill:var(--warn)">Tanpa</text><text x="${x + bw / 2}" y="${H - pb + 28}" text-anchor="middle" font-size="11" font-weight="700" style="fill:var(--warn)">tanggal</text>` : `<text x="${x + bw / 2}" y="${H - pb + 20}" text-anchor="middle" font-size="11.5" style="fill:var(--mute)">${lab(k)}</text>`}</g>`; });
+    const sD = keys.map((k, i) => FT && k < 0 ? 0 : sAll[i]), act = sD.filter(v => v).length, avg = act ? sD.reduce((a, c) => a + c, 0) / (FT ? 12 : act) : 0;
+    const xe = noD.length ? pl + cw * 12 : W - pr;
+    if (avg && keys.length > 1) g += `<line x1="${pl}" x2="${xe}" y1="${y(avg)}" y2="${y(avg)}" style="stroke:var(--mute)" stroke-dasharray="5 4" stroke-width="1.5" pointer-events="none"/><text x="${pl + 4}" y="${y(avg) - 6}" font-size="11" style="fill:var(--mute)" pointer-events="none">Rata-rata ${Math.round(avg)}/${FT ? 'bulan' : 'tahun'}</text>`;
     const unk = FT ? xs.filter(a => bMonth(bs.get(a.b)) < 0).length : 0;
-    const tren = `<div class="dsCard dsTr"><div class="dsCh"><div><h3>Tren asesi ${FT ? 'per bulan · ' + FT : 'per tahun'}</h3><p class="sub">Klik batang untuk membuka batch ${FT ? 'pada bulan' : 'pada tahun'} itu${unk ? ` · ${unk} asesi tanpa tanggal tidak tampil` : ''}<span class="dsHpo"> · geser grafik ke samping</span></p></div><span class="sp"></span><div class="dsLg"><span><i style="background:var(--dsG2)"></i>Lengkap/proses</span><span><i style="background:var(--dsRed)"></i>Tidak lengkap</span>${avg && keys.length > 1 ? '<span><i class="dsh"></i>Rata-rata</span>' : ''}</div></div><div class="sc"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Asesi per ${FT ? 'bulan' : 'tahun'}"><defs><linearGradient id="dsBg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" style="stop-color:var(--dsG1)"/><stop offset="1" style="stop-color:var(--dsG2)"/></linearGradient></defs>${g}</svg></div></div>`;
+    const noDH = noD.length ? `<div class="dsNd"><span>⚠ <b>${noD.length} batch (${unk} asesi)</b> belum ada tanggal kegiatan, jadi belum masuk bulan mana pun.</span>${isRO() ? '' : `<button type="button" id="dsNdB" aria-expanded="${dNdOpen}">${dNdOpen ? 'Tutup' : 'Lengkapi'}</button>`}</div>${dNdOpen && !isRO() ? `<div class="dsNdL">${noD.sort((a, b) => bl(a[1]).localeCompare(bl(b[1]), 'id')).map(([id, b]) => { const c = xs.filter(a => a.b === id).length, up = b.created ? new Date(b.created) : null; return `<button type="button" class="dsPk" data-dstg="${esc(id)}"><span><b title="${esc(bl(b))}">${esc(shortSk(bl(b)))}</b><small>${esc([bYear(b), c + ' asesi', b.tanggal ? 'Hari/Tanggal: ' + b.tanggal : '', up ? 'diupload ' + up.getDate() + ' ' + BLN[up.getMonth()] + ' ' + up.getFullYear() : ''].filter(Boolean).join(' · '))}</small></span><span class="go">Isi tanggal ›</span></button>`; }).join('')}</div>` : ''}` : '';
+    const tren = `<div class="dsCard dsTr"><div class="dsCh"><div><h3>Tren asesi ${FT ? 'per bulan · ' + FT : 'per tahun'}</h3><p class="sub">${FT ? 'Bulan dari tanggal kegiatan batch · ' : ''}Klik batang untuk membuka batch ${FT ? 'pada bulan' : 'pada tahun'} itu<span class="dsHpo"> · geser grafik ke samping</span></p></div><span class="sp"></span><div class="dsLg"><span><i style="background:var(--dsG2)"></i>Lengkap/proses</span><span><i style="background:var(--dsRed)"></i>Tidak lengkap</span>${noD.length ? '<span><i style="background:var(--dsNoD)"></i>Tanpa tanggal</span>' : ''}${avg && keys.length > 1 ? '<span><i class="dsh"></i>Rata-rata</span>' : ''}</div></div><div class="sc"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Asesi per ${FT ? 'bulan' : 'tahun'}"><defs><linearGradient id="dsBg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" style="stop-color:var(--dsG1)"/><stop offset="1" style="stop-color:var(--dsG2)"/></linearGradient></defs>${g}</svg></div>${noDH}</div>`;
     // tindak lanjut
     const tl = [...bs.entries()].map(([id, b]) => { const ys = xs.filter(a => a.b === id); return { id, b, n: ys.length, l: ys.filter(a => D.st(a) === 'lengkap').length, t: ys.filter(a => D.st(a) === 'tidak').length, p: ys.filter(a => D.st(a) === 'proses').length, ns: ys.filter(a => !a.scan).length, as: [...new Set(ys.map(a => (a.asesor || '').trim()).filter(Boolean))] }; })
       .filter(x => x.n && (x.t || x.p || x.ns)).sort((a, b) => b.t / b.n - a.t / a.n || b.p - a.p || b.ns - a.ns).slice(0, 5);
@@ -4435,7 +4460,7 @@ body.home #popMore #bSet,#popMore #bMaster{display:none}
     const id = e.target.id; if (!['dsT', 'dsS', 'dsB', 'dsA'].includes(id)) return;
     F[{ dsT: 't', dsS: 's', dsB: 'st', dsA: 'as' }[id]] = e.target.value; keep(); renderSum();
   });
-  const barGo = el => { const k = el.dataset.dsm, key = R.FT ? +k : k; openSet(a => R.kOf(a) === key, R.FT ? BLF2[key] + ' ' + R.FT : 'Tahun ' + key, {}); };
+  const barGo = el => { const k = el.dataset.dsm, key = R.FT ? +k : k; if (R.FT && key < 0) { if (isRO()) return; dNdOpen = true; renderSum(); document.getElementById('dsNdB')?.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; } openSet(a => R.kOf(a) === key, R.FT ? BLF2[key] + ' ' + R.FT : 'Tahun ' + key, {}); };
   $('hSum').addEventListener('keydown', e => { const g = e.target.closest?.('[data-dsm]'); if (g && R && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); barGo(g); } });
   $('hSum').addEventListener('click', e => {
     if (e.target.closest('#dsRs')) { const yrs = [...new Set([...B.values()].map(bYear).filter(Boolean))].sort().reverse(), now = String(new Date().getFullYear()); F = { t: yrs.includes(now) ? now : (yrs[0] || ''), s: '', st: '', as: '' }; keep(); renderSum(); return; }
@@ -4446,12 +4471,90 @@ body.home #popMore #bSet,#popMore #bMaster{display:none}
       if (st === 'noscan') return openSet(a => !!a.scan, T, { st: 'scan' });
       if (st === 'hasil') return openSet(a => a.hasil === 'K' || a.hasil === 'BK', T, {});
       openSet(a => st === 'semua' ? true : R.D.st(a) === st, T, st === 'semua' ? {} : { st }); return; }
+    if (e.target.closest('#dsNdB')) { dNdOpen = !dNdOpen; renderSum(); return; }
+    const tg = e.target.closest('[data-dstg]'); if (tg) { openBatch(tg.dataset.dstg); setTimeout(() => { $('bSet').click(); setTimeout(() => $('tgA')?.focus(), 80); }, 30); return; }
     const g = e.target.closest('[data-dsm]'); if (g) { barGo(g); return; }
     const b = e.target.closest('[data-dsb]'); if (b) { openFiltered(b.dataset.dsb, b.dataset.f ? { st: b.dataset.f } : {}); return; }
     const s = e.target.closest('[data-dss]'); if (s) { F.s = s.dataset.dss; keep(); renderSum(); scrollTo({ top: 0, behavior: 'smooth' }); return; }
     const a = e.target.closest('[data-dsa]'); if (a) { const nm = a.dataset.dsa; openSet(x => (x.asesor || 'Tanpa asesor').trim() === nm, 'Asesor ' + nm, { as: nm === 'Tanpa asesor' ? '' : nm }); return; }
     const d = e.target.closest('[data-dsd]'); if (d) { const c = d.dataset.dsd; openSet(x => reqAll(x).some(f => f.code === c && x.st?.[f.id] === 'T'), c + ' tidak lengkap', { st: 'tidak' }); return; }
   }, true);
+  /* ---------- tanggal kegiatan: wajib saat upload batch baru, bisa diisi di Pengaturan batch ---------- */
+  document.head.insertAdjacentHTML('beforeend', `<style>
+.tgBox{margin-top:14px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px 12px}
+.tgBox.need{border-color:light-dark(#e8a29d,#7a3a35);background:light-dark(#fffafa,#21171a)}
+.tgBox [hidden]{display:none!important}.tgBox .t{font-weight:700;font-size:14px}.tgBox .t span{color:var(--bad)}
+.tgBox label{margin-top:8px}
+.tgBox .from{margin-top:8px;display:flex;gap:8px;align-items:center;background:var(--blue-bg);color:var(--blue-tx);border-radius:9px;padding:8px 10px;font-size:13px;flex-wrap:wrap}
+.tgBox .from button{margin-left:auto;border:0;background:var(--blue);color:#fff;border-radius:7px;padding:5px 11px;font:inherit;font-weight:700;font-size:12.5px;cursor:pointer}
+.tgBox .out{margin-top:8px;font-size:13px;color:var(--mute)}.tgBox .out b{color:var(--ink)}
+.tgBox .err{margin-top:8px;font-size:13px;color:var(--bad);font-weight:600}
+.tgBox .ok{margin-top:8px;font-size:13px;color:var(--ok);font-weight:600}
+</style>`);
+  const tgHTML = (p, opt) => `<div class="tgBox" id="${p}Box"><div class="t">Tanggal kegiatan <span>*</span></div><div class="from" id="${p}Rem" hidden></div>
+    <div class="two"><label>Mulai <input type="date" id="${p}A"></label><label>Sampai <small style="font-weight:400;color:var(--mute)">(${opt})</small> <input type="date" id="${p}B"></label></div>
+    <div class="out" id="${p}Out"></div><div class="err" id="${p}Err" hidden></div><div class="ok" id="${p}Ok" hidden></div></div>`;
+  const tgVal = p => { const a = $(p + 'A').value, b = $(p + 'B').value; return { a, b: b && a && b > a ? b : '' }; };
+  const tgShow = (p, emptyMsg) => { const { a, b } = tgVal(p), bad = $(p + 'B').value && a && $(p + 'B').value < a;
+    $(p + 'Out').innerHTML = a ? `Tertulis: <b>${esc(fmtTgl(a, b))}</b>` : ''; $(p + 'Box').classList.toggle('need', !a || bad);
+    const er = !a ? emptyMsg : bad ? 'Tanggal sampai lebih awal dari tanggal mulai.' : ''; $(p + 'Err').textContent = er; $(p + 'Err').hidden = !er; return !!a && !bad; };
+  const remFind = (keg, bat) => { keg = nk(keg); bat = nk(bat); if (!keg) return null; const t = ymd(new Date(Date.now() - 400 * 864e5));
+    let best = null; for (const r of RMv.values()) { if (!r.tgl || r.tgl < t) continue; const rn = nk(r.nama), rb = nk(r.batch);
+      if ((rn === keg || (rn && (rn.includes(keg) || keg.includes(rn)))) && (!bat || !rb || rb === bat)) { const sc = (rn === keg ? 2 : 1) + (rb && rb === bat ? 2 : 0); if (!best || sc > best.sc) best = { r, sc }; } }
+    return best && best.r; };
+  // --- upload
+  const up = $('upBatch')?.closest('.two');
+  if (up) {
+    up.insertAdjacentHTML('afterend', tgHTML('upTg', 'kalau lebih dari 1 hari'));
+    const needUp = () => { const to = $('upTo').value; return !to || bMonth(B.get(to)) < 0; };
+    const syncUp = () => {
+      const show = needUp(); $('upTgBox').hidden = !show; let ok = true;
+      if (show) { ok = tgShow('upTg', 'Isi tanggal mulai kegiatan.');
+        const to = $('upTo').value, r = !ok && !$('upTgA').value ? remFind(to ? B.get(to)?.kegiatan : $('upKeg').value, to ? B.get(to)?.batch : $('upBatch').value) : null;
+        $('upTgRem').hidden = !r; if (r) { $('upTgRem').innerHTML = `<span>📅 Di Reminder ada <b>${esc(r.nama)}${r.batch ? ' · ' + esc(r.batch) : ''}</b>, ${esc(fmtTgl(r.tgl, r.tglSelesai || r.sampai || ''))}.</span><button type="button" data-tgr="${esc(r.tgl)}" data-tgs="${esc(r.tglSelesai || r.sampai || '')}">Pakai</button>`; }
+        if (to && show) $('upTgOut').insertAdjacentHTML('afterbegin', '<span style="display:block">Batch ini belum punya tanggal kegiatan.</span>'); }
+      if (!ok && !$('upGo').disabled) $('upGo').disabled = true;
+      return ok;
+    };
+    new MutationObserver(() => { if (!$('upTgBox').hidden && !tgVal('upTg').a && !$('upGo').disabled) $('upGo').disabled = true; }).observe($('upGo'), { attributes: true, attributeFilter: ['disabled'] });
+    const reSync = () => { syncUp(); if (!$('upTgBox').hidden && tgShow('upTg', 'Isi tanggal mulai kegiatan.')) { try { upMetSync(); } catch (e) {} } };
+    for (const id of ['upTo', 'upKeg', 'upBatch']) $(id).addEventListener('input', () => setTimeout(syncUp)), $(id).addEventListener('change', () => setTimeout(syncUp));
+    for (const id of ['upTgA', 'upTgB']) $(id).addEventListener('input', () => { const a = $('upTgA').value; if (a && $('upTo').value === '' && $('upTahun').value !== a.slice(0, 4)) { $('upTahun').value = a.slice(0, 4); } reSync(); });
+    $('upTgBox').addEventListener('click', e => { const b = e.target.closest('[data-tgr]'); if (!b) return; $('upTgA').value = b.dataset.tgr; $('upTgB').value = b.dataset.tgs || ''; $('upTgA').dispatchEvent(new Event('input')); });
+    new MutationObserver(() => { if ($('mUp').open) { $('upTgA').value = $('upTgB').value = ''; subscribe(); syncUp(); } }).observe($('mUp'), { attributes: true, attributeFilter: ['open'] });
+    $('upGo').addEventListener('click', e => {
+      if ($('upTgBox').hidden) return;
+      if (!tgShow('upTg', 'Isi tanggal mulai kegiatan.')) { e.stopImmediatePropagation(); e.preventDefault(); $('upTgA').focus(); toast('Isi tanggal kegiatan dulu.'); return; }
+      const { a, b } = tgVal('upTg'), to = $('upTo').value, add = { tglMulai: a, tglSampai: b };
+      if (!to) {   // batch baru: tanggal ikut tersimpan bersama data batch
+        const os = B.set; B.set = function (k, v) { if (!this.has(k) && v && v.created) Object.assign(v, add); B.set = os; return os.call(this, k, v); };
+        setTimeout(() => { if (B.set !== os) B.set = os; });
+      } else if (B.get(to)) { B.set(to, { ...B.get(to), ...add }); queue('batches/' + to, () => db.doc('batches/' + to).update(add)); }
+    }, true);
+  }
+  // --- Pengaturan batch
+  const si = $('sInfo')?.querySelector('.two');
+  if (si) {
+    si.insertAdjacentHTML('afterend', tgHTML('tg', 'opsional'));
+    let tgBid = '', tgT = 0;
+    const fill = () => {
+      const cb = homeV ? null : B.get(cur); tgBid = cb ? cur : ''; $('tgBox').hidden = !cb; if (!cb) return;
+      const can = !isGuest() && !MOVED; $('tgA').disabled = $('tgB').disabled = !can;
+      const d = bTgl(cb); $('tgA').value = d?.a || ''; $('tgB').value = d?.b || ''; $('tgOk').hidden = true;
+      $('tgOut').innerHTML = ''; tgShow('tg', 'Belum ada tanggal. Batch ini masuk "Tanpa tanggal" di dashboard.');
+      if (d && !cb.tglMulai) $('tgOut').insertAdjacentHTML('beforeend', `<span style="display:block">Dibaca dari Hari/Tanggal FR.VA. Ubah bila tanggal kegiatan berbeda.</span>`);
+      if (!d && cb.tanggal) $('tgOut').insertAdjacentHTML('beforeend', `<span style="display:block">Hari/Tanggal FR.VA "${esc(cb.tanggal)}" tidak terbaca sebagai tanggal.</span>`);
+    };
+    new MutationObserver(() => { if ($('mSet').open) setTimeout(fill); }).observe($('mSet'), { attributes: true, attributeFilter: ['open'] });
+    const saveTg = () => {
+      if (!tgBid || isGuest() || MOVED || !tgShow('tg', 'Belum ada tanggal. Batch ini masuk "Tanpa tanggal" di dashboard.')) return;
+      const { a, b } = tgVal('tg'), cb = B.get(tgBid); if (!cb || (cb.tglMulai === a && (cb.tglSampai || '') === b)) return;
+      const add = { tglMulai: a, tglSampai: b }, bid = tgBid; B.set(bid, { ...cb, ...add }); queue('batches/' + bid, () => db.doc('batches/' + bid).update(add));
+      $('tgOk').textContent = 'Tanggal kegiatan tersimpan.'; $('tgOk').hidden = false; clearTimeout(tgT); tgT = setTimeout(() => { $('tgOk').hidden = true; }, 2500);
+      if (homeV && hTab === 'sum') renderSum();
+    };
+    for (const id of ['tgA', 'tgB']) { $(id).addEventListener('input', () => tgShow('tg', 'Belum ada tanggal. Batch ini masuk "Tanpa tanggal" di dashboard.')); $(id).addEventListener('change', saveTg); }
+  }
   // ringkasan Excel sesuai filter, tanpa NIP dan link scan
   function dsXlsx() {
     if (!window.XLSX || !R) { toast('Pembuat Excel belum termuat.'); return; }
