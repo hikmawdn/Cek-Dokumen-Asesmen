@@ -468,12 +468,12 @@ dialog .mb>.mact:last-child{position:sticky;bottom:0;z-index:3;background:var(--
 .foot{max-width:1240px;margin:8px auto 0;padding:18px clamp(16px,4vw,40px) 28px;border-top:1px solid var(--line);color:var(--mute);font-size:13px;line-height:1.6;text-align:center}
 .foot b{color:var(--ink);font-weight:600}
 </style>
-<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Buat MUK · Versi 20261228.1658</span></footer>
+<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Buat MUK · Versi 20261229.1037</span></footer>
 <script>document.getElementById('fYear').textContent = new Date().getFullYear();</script>
 
 <dialog id="mUp"><div class="mb">
   <h3>Upload data peserta</h3>
-  <p>File Excel berisi kolom <b>Nama Asesi</b> (atau Asesi / Peserta) dan <b>Asesor</b>. Kolom <b>No</b>, <b>NIP Asesi</b>, <b>Link Scan MUK</b> dan <b>Sudah Discan</b> (isi Ya/Sudah) boleh ada, boleh tidak. Buat kolom NIP berformat Teks supaya 18 digit tidak berubah.</p>
+  <p>File Excel berisi kolom <b>Nama Asesi</b> (atau Asesi / Peserta) dan <b>Asesor</b>. Kolom <b>No</b>, <b>NIP Asesi</b>, <b>Tanggal Asesmen</b>, <b>Link Scan MUK</b> dan <b>Sudah Discan</b> (isi Ya/Sudah) boleh ada, boleh tidak. Buat kolom NIP berformat Teks supaya 18 digit tidak berubah.</p>
   <label class="drop" id="drop">Pilih file atau seret ke sini
     <input type="file" id="upFile" accept=".xlsx,.xls,.csv">
   </label>
@@ -614,7 +614,7 @@ dialog .mb>.mact:last-child{position:sticky;bottom:0;z-index:3;background:var(--
       <div class="menu"><button type="button" class="btn" data-menu="popMa" aria-haspopup="true" aria-expanded="false" aria-label="Menu asesor">⋯</button>
         <div class="pop" id="popMa" hidden><button id="maNew">+ Tambah asesor</button><button id="maXl">Unduh data asesor (Excel)</button><button id="maUp">Upload data asesor (Excel)</button></div></div>
       <input type="file" id="maFile" accept=".xlsx,.xls,.csv" hidden></div>
-    <div class="mast" id="maSt"><button type="button" data-f="" class="on">Semua</button><button type="button" data-f="w">Belum lengkap</button><button type="button" data-f="o">Nonaktif</button></div>
+    <div class="mast" id="maSt"><button type="button" data-f="" class="on">Semua</button><button type="button" data-f="ug">Aktif UG</button><button type="button" data-f="og">Aktif OG</button><button type="button" data-f="pn">Aktif Pensiun</button><button type="button" data-f="o">Tidak aktif</button><button type="button" data-f="w">Belum lengkap</button></div>
     <p id="maInfo" hidden></p>
     <div class="masplit" id="maSplit"><div id="malist"></div><div id="madet"></div></div>
   </section>
@@ -949,10 +949,19 @@ function skKey(b) {
 // data MAPA tambahan/ubahan dari Pengaturan (config/mapa); del = sembunyikan data bawaan
 let mapaUser = [];
 // NIP asesor disimpan sekali per nama asesor (config/asesor), berlaku di semua batch
-let asNip = {}, asMet = {}, asList = [], asSk = {}, asOff = {};
+let asNip = {}, asMet = {}, asList = [], asSk = {}, asOff = {}, asSt = {};
+const AS_ST = { UG: 'Aktif UG', OG: 'Aktif OG', PN: 'Aktif Pensiun' };
+const asStL = n => asOff[n] ? 'Tidak aktif' : (AS_ST[asSt[n]] || 'Aktif (status belum dipilih)');
+const asStParse = v => { v = String(v || '').trim().toLowerCase(); if (!v) return null; if (/non|tidak|off|^0$/.test(v)) return 'TA'; if (/pensiun/.test(v)) return 'PN'; if (/\bog\b|other/.test(v)) return 'OG'; if (/\bug\b|under/.test(v)) return 'UG'; return ''; };
+// tanggal dari Excel: angka seri, Date, 'dd/mm/yyyy', 'yyyy-mm-dd', '22 Januari 2026'
+const xlDate = v => { if (v == null || v === '') return ''; const p = n => String(n).padStart(2, '0'), ok = (y, m, d) => { const t = new Date(y, m - 1, d); return t.getFullYear() === +y && t.getMonth() === m - 1 && t.getDate() === +d ? `${y}-${p(m)}-${p(d)}` : ''; };
+  if (v instanceof Date && !isNaN(v)) return ok(v.getFullYear(), v.getMonth() + 1, v.getDate()); if (typeof v === 'number' && v > 20000 && v < 80000) { const t = new Date(Math.round((v - 25569) * 864e5)); return ok(t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate()); }
+  const t = String(v).trim().toLowerCase(); let m; if ((m = t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) return ok(+m[1], +m[2], +m[3]); if ((m = t.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})$/))) return ok(+m[3] < 100 ? 2000 + +m[3] : +m[3], +m[2], +m[1]);
+  const BLx = ['jan', 'feb', 'mar', 'apr', 'mei', 'jun', 'jul', 'agu', 'sep', 'okt', 'nov', 'des'], BLe = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+  if ((m = t.match(/(\d{1,2})[\s-]+([a-z]+)[\s-]+(\d{2,4})/))) { const k = m[2].slice(0, 3); let i = BLx.indexOf(k); if (i < 0) i = BLe.indexOf(k); if (i >= 0) return ok(+m[3] < 100 ? 2000 + +m[3] : +m[3], i + 1, +m[1]); } return ''; };
 const NIPV = v => { const t = String(v ?? '').trim().replace(/\s+/g, ' '); return /^-+$/.test(t) ? '' : t; };
 const asNipOf = n => asNip[UP(n)] || '', asMetOf = n => asMet[UP(n)] || '';
-function asNipSave() { if (db) queue('config/asesor', () => db.doc('config/asesor').set({ nip: asNip, met: asMet, list: asList, sk: asSk, off: asOff })); }
+function asNipSave() { if (db) queue('config/asesor', () => db.doc('config/asesor').set({ nip: asNip, met: asMet, list: asList, sk: asSk, off: asOff, st: asSt })); }
 /* ---------- data master asesor ---------- */
 // semua nama asesor yang dikenal: daftar master + yang punya NIP/MET + yang dipakai di batch mana pun
 function maNames() { const s = new Set(asList.map(UP)); for (const k of Object.keys(asNip)) s.add(k); for (const k of Object.keys(asMet)) s.add(k); for (const a of A.values()) if (a.asesor) s.add(UP(a.asesor)); s.delete(''); return s; }
@@ -1426,6 +1435,7 @@ function renderDet() {
       <div class="dig">
         <label for="dNoIn">No.</label><div><input id="dNoIn" class="noIn" data-live inputmode="numeric" autocomplete="off"></div>
         <label for="dNip" class="nipr">NIP asesi</label><div class="nipr"><input id="dNip" data-live autocomplete="off" inputmode="numeric" placeholder="Belum diisi"></div>
+        <label for="dTgl">Tgl asesmen</label><div><input id="dTgl" type="date" data-live><small id="dTglH" style="display:block;color:var(--mute);font-size:12.5px;margin-top:3px"></small></div>
         <span>Hasil<span class="dlong"> asesmen</span></span><div class="opt hsb"><button type="button" data-hasil="K" class="g">K</button><button type="button" data-hasil="BK" class="r">BK</button></div>
       </div>
       <p class="dsh">Asesor</p>
@@ -1457,6 +1467,7 @@ function renderDet() {
   const no = $('dNoIn'); if (document.activeElement !== no) no.value = a.no ?? '';
   const ai = $('dAs'); if (document.activeElement !== ai) ai.value = a.asesor || '';
   if (document.activeElement !== $('dNip')) $('dNip').value = a.nip || '';
+  if ($('dTgl')) { if (document.activeElement !== $('dTgl')) $('dTgl').value = a.tglAs || ''; $('dTglH').textContent = window.asTglHint ? window.asTglHint(a) : ''; }
   if (document.activeElement !== $('dAsNip')) $('dAsNip').value = asNipOf(a.asesor); $('dAsNip').disabled = !a.asesor;
   if (document.activeElement !== $('dAsMet')) $('dAsMet').value = asMetOf(a.asesor); $('dAsMet').disabled = !a.asesor;
   if (!isAdmin()) { $('dAsNip').disabled = $('dAsMet').disabled = true; $('dAsNip').title = $('dAsMet').title = 'NIP & MET asesor diubah admin lewat Data master'; }
@@ -1602,6 +1613,7 @@ $('det').addEventListener('change', e => {
       })(); return; }
     patchAsesi(sel, { asesor: v }); $('dAsNip').value = asNipOf(v); $('dAsNip').disabled = !v; $('dAsMet').value = asMetOf(v); $('dAsMet').disabled = !v; }
   if (e.target.id === 'dNip' && sel) { const v = NIPV(e.target.value); e.target.value = v; patchAsesi(sel, { nip: v }); }
+  if (e.target.id === 'dTgl' && sel) { patchAsesi(sel, { tglAs: e.target.value || '' }); $('dTglH').textContent = window.asTglHint ? window.asTglHint({ ...A.get(sel), tglAs: e.target.value }) : ''; }
   if (e.target.id === 'dAsNip' && sel) { const a = A.get(sel); if (!a?.asesor) return; if (isRO(a.b)) { toast(RO_MSG); e.target.value = asNipOf(a.asesor); return; }
     const v = NIPV(e.target.value), k = UP(a.asesor); e.target.value = v; if ((asNip[k] || '') === v) return;
     asNip = { ...asNip }; if (v) asNip[k] = v; else delete asNip[k]; asNipSave(); toast(`NIP asesor ${k} ${v ? 'disimpan' : 'dihapus'} untuk semua batch.`); }
@@ -1789,6 +1801,7 @@ function parse(buf) {
       const im = r.findIndex(v => /metode/.test(v));
       const il = r.findIndex(v => /link|url/.test(v));
       const isc = r.findIndex((v, i) => i !== il && /scan/.test(v) && !/link|url/.test(v));
+      const itg = r.findIndex(v => /tanggal|tgl/.test(v));
       const out = [];
       for (const row of rows.slice(h + 1)) {
         const nama = String(row[inm] ?? '').trim(); if (!nama) continue;
@@ -1796,7 +1809,7 @@ function parse(buf) {
         const no = ino >= 0 && String(row[ino]).trim() !== '' ? row[ino] : out.length + 1;
         const lv = il >= 0 ? String(row[il] ?? '').trim() : '';
         const sv = isc >= 0 ? String(row[isc] ?? '').trim().toLowerCase() : '';
-        out.push({ scan: !!sv && !/^(0|tidak|belum|no|false|-|x)$/.test(sv), link: /^https?:\/\//i.test(lv) ? lv.replace(/^http:/i, 'https:') : '', no: Number(no) || no, nama: UP(nama), asesor: UP(row[ia]), nip: inip >= 0 ? NIPV(row[inip]) : '', asNip: ianip >= 0 ? NIPV(row[ianip]) : '', asMet: iamet >= 0 ? NIPV(row[iamet]).toUpperCase() : '', metode: /non/.test(mm) ? 'NBP' : /berpengalaman|^bp$/.test(mm) ? 'BP' : '' });
+        out.push({ scan: !!sv && !/^(0|tidak|belum|no|false|-|x)$/.test(sv), link: /^https?:\/\//i.test(lv) ? lv.replace(/^http:/i, 'https:') : '', no: Number(no) || no, nama: UP(nama), asesor: UP(row[ia]), nip: inip >= 0 ? NIPV(row[inip]) : '', asNip: ianip >= 0 ? NIPV(row[ianip]) : '', asMet: iamet >= 0 ? NIPV(row[iamet]).toUpperCase() : '', metode: /non/.test(mm) ? 'NBP' : /berpengalaman|^bp$/.test(mm) ? 'BP' : '', tglAs: itg >= 0 ? xlDate(row[itg]) : '' });
       }
       const mset = [...new Set(out.map(x => x.metode).filter(Boolean))];
       return { sheet: sn, rows: out, hasMet: im >= 0, met: mset.length === 1 ? mset[0] : '', mixed: mset.length > 1 };
@@ -1880,7 +1893,7 @@ $('upGo').addEventListener('click', async () => {
     const n = parsed.rows.length;
     for (let i = 0; i < n; i++) {
       const r = parsed.rows[i], id = uid('a');
-      const a = { b: bid, no: r.no, nama: r.nama, asesor: r.asesor, ...(r.nip ? { nip: r.nip } : {}), metode: dm, link: r.link || '', scan: !!r.scan, st: {}, nt: {}, up: now };
+      const a = { b: bid, no: r.no, nama: r.nama, asesor: r.asesor, ...(r.nip ? { nip: r.nip } : {}), ...(r.tglAs ? { tglAs: r.tglAs } : {}), metode: dm, link: r.link || '', scan: !!r.scan, st: {}, nt: {}, up: now };
       A.set(id, { ...a, id });
       if (db) await db.doc('asesi/' + id).set(a);
       bar.firstChild.style.width = ((i + 1) / n * 100) + '%';
@@ -1913,12 +1926,12 @@ async function save(name, wb) {
 }
 $('upTpl').addEventListener('click', () => {
   if (!window.XLSX) { toast('Pembuat Excel belum termuat.'); return; }
-  const aoa = [['No', 'Nama Asesi', 'NIP Asesi', 'Asesor', 'Metode', 'Link Scan MUK', 'Sudah Discan'], [1, 'Contoh Nama Asesi', '198705122010011002', 'Contoh Nama Asesor', 'Berpengalaman', 'https://drive.google.com/...', 'Ya'], [2, 'Contoh Nama Asesi 2', '', 'Contoh Nama Asesor', 'Non Berpengalaman', '', '']];
+  const aoa = [['No', 'Nama Asesi', 'NIP Asesi', 'Asesor', 'Metode', 'Tanggal Asesmen', 'Link Scan MUK', 'Sudah Discan'], [1, 'Contoh Nama Asesi', '198705122010011002', 'Contoh Nama Asesor', 'Berpengalaman', '22/01/2026', 'https://drive.google.com/...', 'Ya'], [2, 'Contoh Nama Asesi 2', '', 'Contoh Nama Asesor', 'Non Berpengalaman', '23/01/2026', '', '']];
   const ws = XLSX.utils.aoa_to_sheet(aoa);
   // kolom NIP berformat Teks supaya 18 digit tidak berubah jadi 1,98E+17
   for (let r = 1; r <= 200; r++) ws[XLSX.utils.encode_cell({ r, c: 2 })] = { t: 's', v: String(aoa[r]?.[2] ?? ''), z: '@' };
-  ws['!ref'] = XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: 200, c: 6 } });
-  ws['!cols'] = [{ wch: 5 }, { wch: 32 }, { wch: 22 }, { wch: 26 }, { wch: 20 }, { wch: 45 }, { wch: 14 }];
+  ws['!ref'] = XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: 200, c: 7 } });
+  ws['!cols'] = [{ wch: 5 }, { wch: 32 }, { wch: 22 }, { wch: 26 }, { wch: 20 }, { wch: 16 }, { wch: 45 }, { wch: 14 }];
   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Peserta');
   save('Template data peserta asesmen', wb);
 });
@@ -2440,18 +2453,18 @@ function maSkOpts() {
   el.innerHTML = '<option value="">Semua skema</option>' + o.map(x => `<option value="${esc(skNorm(x))}">${esc(x)}</option>`).join('') + '<option value="-">Belum dibatasi skema</option>';
   el.value = [...el.options].some(x => x.value === cur) ? cur : '';
 }
-const maBad = n => !asOff[n] && (!asNip[n] || !asMet[n]);
+const maBad = n => !asOff[n] && (!asNip[n] || !asMet[n] || !AS_ST[asSt[n]]);
 function maDraw() {
   maSkOpts();
   const q = UP($('maQ').value), fk = $('maF').value, all = [...maNames()].sort((x, y) => x.localeCompare(y, 'id'));
   const base = all.filter(n => fk === '-' ? !(asSk[n] || []).length : !fk || (asSk[n] || []).some(x => skNorm(x) === fk));
-  const cnt = { '': base.length, w: base.filter(maBad).length, o: base.filter(n => asOff[n]).length };
-  $('maSt').querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.f === maSt); b.textContent = { '': 'Semua', w: 'Belum lengkap', o: 'Nonaktif' }[b.dataset.f] + ' ' + cnt[b.dataset.f]; });
-  const xs = base.filter(n => (!q || n.includes(q) || (asNip[n] || '').includes(q) || UP(asMet[n] || '').includes(q)) && (maSt === 'w' ? maBad(n) : maSt === 'o' ? asOff[n] : true));
+  const stIs = (n, k) => !asOff[n] && asSt[n] === k, cnt = { '': base.length, ug: base.filter(n => stIs(n, 'UG')).length, og: base.filter(n => stIs(n, 'OG')).length, pn: base.filter(n => stIs(n, 'PN')).length, o: base.filter(n => asOff[n]).length, w: base.filter(maBad).length };
+  $('maSt').querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.f === maSt); b.textContent = { '': 'Semua', ug: 'Aktif UG', og: 'Aktif OG', pn: 'Aktif Pensiun', o: 'Tidak aktif', w: 'Belum lengkap' }[b.dataset.f] + ' ' + cnt[b.dataset.f]; });
+  const xs = base.filter(n => (!q || n.includes(q) || (asNip[n] || '').includes(q) || UP(asMet[n] || '').includes(q)) && (maSt === 'w' ? maBad(n) : maSt === 'o' ? asOff[n] : maSt === 'ug' ? stIs(n, 'UG') : maSt === 'og' ? stIs(n, 'OG') : maSt === 'pn' ? stIs(n, 'PN') : true));
   const mob = matchMedia('(max-width:600px)').matches;
   if (!xs.includes(maSel) && !mob) maSel = xs[0] || null;
   $('maNew').hidden = $('maUp').hidden = !isAdmin();
-  $('malist').innerHTML = xs.length ? xs.map(n => `<button type="button" class="mali${asOff[n] ? ' off' : ''}${n === maSel ? ' on' : ''}" data-ma="${esc(n)}"><span class="n">${esc(n)}</span>${maBad(n) ? '<span class="dt" title="Data belum lengkap" aria-label="Data belum lengkap"></span>' : ''}<span class="gt">›</span></button>`).join('')
+  $('malist').innerHTML = xs.length ? xs.map(n => `<button type="button" class="mali${asOff[n] ? ' off' : ''}${n === maSel ? ' on' : ''}" data-ma="${esc(n)}"><span class="n">${esc(n)}</span>${maBad(n) ? '<span class="dt" title="Data belum lengkap" aria-label="Data belum lengkap"></span>' : ''}<span class="mst s-${asOff[n] ? 'ta' : (asSt[n] || 'x').toLowerCase()}">${asOff[n] ? 'Tidak aktif' : AS_ST[asSt[n]] || 'Status?'}</span><span class="gt">›</span></button>`).join('')
     : '<p class="maemp">Tidak ada asesor yang cocok.</p>';
   maDet();
 }
@@ -2462,7 +2475,7 @@ function maDet() {
   d.innerHTML = `<div class="mdh"><button type="button" class="btn mdback" id="mdBack">‹ Kembali</button></div>
     <div class="mdh" style="margin-top:4px"><b>${esc(n)}</b><span class="sp"></span>${isAdmin() && !MOVED ? `<button type="button" class="btn" data-maed="${esc(n)}">Ubah</button>` : ''}</div>
     <dl><dt>NIP</dt><dd>${asNip[n] ? esc(asNip[n]) : miss}</dd><dt>MET</dt><dd>${asMet[n] ? esc(asMet[n]) : miss}</dd>
-    <dt>Skema</dt><dd>${sk.length ? sk.map(x => `<span class="mchip">${esc(x)}</span>`).join('') : 'Semua skema'}</dd><dt>Status</dt><dd>${asOff[n] ? 'Nonaktif' : 'Aktif'}</dd></dl>
+    <dt>Skema</dt><dd>${sk.length ? sk.map(x => `<span class="mchip">${esc(x)}</span>`).join('') : 'Semua skema'}</dd><dt>Status</dt><dd>${esc(asStL(n))}</dd></dl>
     <p class="mdu">${u ? `Dipakai oleh ${u.n} asesi di ${u.bs.size} batch.` : 'Belum dipakai di batch mana pun.'}</p>`;
 }
 function maOpen(n) {
@@ -2502,8 +2515,8 @@ $('meOk').addEventListener('click', async () => {
     if ((ren.length || ro.length) && !await ask('Ganti nama asesor?', `Nama "${old}" diganti jadi "${nm}" di ${ren.length} asesi.${ro.length ? `\n${ro.length} asesi di batch yang sudah selesai tidak diubah.` : ''}`, 'Ganti nama')) return; }
   const nip = NIPV($('meNip').value), met = NIPV($('meMet').value).toUpperCase(), sk = [...$('meSk').querySelectorAll('input:checked')].map(x => x.value), on = $('meOn').checked;
   asNip = { ...asNip }; asMet = { ...asMet }; asSk = { ...asSk }; asOff = { ...asOff };
-  if (old) { delete asNip[old]; delete asMet[old]; delete asSk[old]; delete asOff[old]; asList = asList.filter(x => x !== old); }
-  if (nip) asNip[nm] = nip; if (met) asMet[nm] = met; if (sk.length) asSk[nm] = sk; if (!on) asOff[nm] = true;
+  asSt = { ...asSt }; if (old) { delete asNip[old]; delete asMet[old]; delete asSk[old]; delete asOff[old]; delete asSt[old]; asList = asList.filter(x => x !== old); }
+  if (nip) asNip[nm] = nip; if (met) asMet[nm] = met; if (sk.length) asSk[nm] = sk; if (!on) asOff[nm] = true; { const sv = $('meSt')?.value || ''; if (AS_ST[sv]) asSt[nm] = sv; else delete asSt[nm]; }
   maAdd(nm); asNipSave();
   if (ren.length) { const now = Date.now(); for (const a of ren) { A.set(a.id, { ...a, asesor: nm, up: now }); queue('asesi/' + a.id, () => db.doc('asesi/' + a.id).update({ asesor: nm, up: now })); } }
   maSel = nm; $('mMaEd').close(); maDraw(); drawSk(); detKey = ''; render(); if (homeV) renderSum();
@@ -2513,7 +2526,7 @@ $('meDel').addEventListener('click', async () => {
   const n = maEdit; if (!n || maUse().get(n)) return;
   if (!await ask('Hapus asesor?', `"${n}" dihapus dari Data master beserta NIP, MET, dan skemanya.`, 'Hapus')) return;
   asNip = { ...asNip }; asMet = { ...asMet }; asSk = { ...asSk }; asOff = { ...asOff };
-  delete asNip[n]; delete asMet[n]; delete asSk[n]; delete asOff[n]; asList = asList.filter(x => x !== n); asNipSave();
+  delete asNip[n]; delete asMet[n]; delete asSk[n]; delete asOff[n]; asSt = { ...asSt }; delete asSt[n]; asList = asList.filter(x => x !== n); asNipSave();
   maSel = null; $('mMaEd').close(); maDraw(); toast(`Asesor ${n} dihapus.`);
 });
 $('maXl').addEventListener('click', () => {
@@ -2541,22 +2554,22 @@ $('maFile').addEventListener('change', async e => {
         const iP = r.findIndex(isNp), iM = r.findIndex(isMt), iS = r.findIndex(v => /skema/.test(v)), iA = r.findIndex(v => /status|aktif/.test(v));
         if (iP < 0 && iM < 0 && iS < 0 && iA < 0) continue;
         for (const row of g.slice(h + 1)) { const v = i => i >= 0 ? String(row[i] ?? '').trim() : null; const n = UP(v(iN)); if (!n) continue;
-          rows.push({ n, nip: iP >= 0 ? NIPV(v(iP)) : null, met: iM >= 0 ? NIPV(v(iM)).toUpperCase() : null, sk: iS >= 0 ? v(iS).split(/[;\n]+/).map(x => x.trim()).filter(Boolean) : null, on: iA >= 0 && v(iA) ? !/non|tidak|off|^0$/i.test(v(iA)) : null }); }
+          rows.push({ n, nip: iP >= 0 ? NIPV(v(iP)) : null, met: iM >= 0 ? NIPV(v(iM)).toUpperCase() : null, sk: iS >= 0 ? v(iS).split(/[;\n]+/).map(x => x.trim()).filter(Boolean) : null, on: iA >= 0 && v(iA) ? !/non|tidak|off|^0$/i.test(v(iA)) : null, st: iA >= 0 ? asStParse(v(iA)) : null }); }
         break; }
       if (rows.length) break; }
   } catch (x) { toast('File tidak bisa dibaca.'); return; }
   if (!rows.length) { toast('Kolom "Nama Asesor" dan NIP/MET/Skema tidak ditemukan.'); return; }
   const names = maNames(), skBad = new Set();
   const plan = rows.map(r => { if (r.sk) r.sk = r.sk.map(x => { const k = skemas.find(y => skNorm(y.nama) === skNorm(x)) || skemas.find(y => nk(y.nomor) === nk(x)); if (!k) skBad.add(x); return k ? k.nama : x; }); return r; });
-  const baru = plan.filter(r => !names.has(r.n)), ubah = plan.filter(r => names.has(r.n) && ((r.nip !== null && r.nip !== (asNip[r.n] || '')) || (r.met !== null && r.met !== (asMet[r.n] || '')) || (r.sk && JSON.stringify(r.sk) !== JSON.stringify(asSk[r.n] || [])) || (r.on !== null && r.on === !!asOff[r.n])));
+  const baru = plan.filter(r => !names.has(r.n)), ubah = plan.filter(r => names.has(r.n) && ((r.nip !== null && r.nip !== (asNip[r.n] || '')) || (r.met !== null && r.met !== (asMet[r.n] || '')) || (r.sk && JSON.stringify(r.sk) !== JSON.stringify(asSk[r.n] || [])) || (r.on !== null && r.on === !!asOff[r.n]) || (r.st && r.st !== 'TA' && r.st !== (asSt[r.n] || ''))));
   const mirip = baru.map(r => { const s_ = maSuggest(r.n, 1)[0]; return s_ && s_.s >= .75 ? `• ${r.n} → mirip ${s_.x}` : ''; }).filter(Boolean);
   if (!baru.length && !ubah.length) { toast('Data asesor di file sudah sama dengan Data master.'); return; }
   if (!await ask('Perbarui Data master asesor?', `${ubah.length} asesor diperbarui, ${baru.length} asesor baru ditambahkan.`
     + (mirip.length ? `\n\nNama baru yang mirip dengan asesor yang sudah ada (periksa salah ketik):\n${mirip.slice(0, 8).join('\n')}` : '')
     + (skBad.size ? `\n\nSkema tidak dikenal (tetap disimpan apa adanya): ${[...skBad].slice(0, 5).join(', ')}` : '')
     + (plan.some(r => /e\+/i.test((r.nip || '') + (r.met || ''))) ? '\n\nAda NIP terbaca seperti 1,98E+17: ubah kolom jadi format Teks lalu upload ulang.' : ''), 'Perbarui')) return;
-  asNip = { ...asNip }; asMet = { ...asMet }; asSk = { ...asSk }; asOff = { ...asOff };
-  for (const r of [...ubah, ...baru]) { maAdd(r.n);
+  asNip = { ...asNip }; asMet = { ...asMet }; asSk = { ...asSk }; asOff = { ...asOff }; asSt = { ...asSt };
+  for (const r of [...ubah, ...baru]) { maAdd(r.n); if (r.st && r.st !== 'TA') asSt[r.n] = r.st;
     if (r.nip !== null) { if (r.nip) asNip[r.n] = r.nip; else delete asNip[r.n]; }
     if (r.met !== null) { if (r.met) asMet[r.n] = r.met; else delete asMet[r.n]; }
     if (r.sk) { if (r.sk.length) asSk[r.n] = r.sk; else delete asSk[r.n]; }
@@ -2913,7 +2926,7 @@ const SheetDB = (() => {
 dl = {
   save: async ({ filename, data }) => {
     const ext = filename.split('.').pop().toLowerCase();
-    const type = { xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', json: 'application/json' }[ext] || 'application/octet-stream';
+    const type = { xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', json: 'application/json', pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation' }[ext] || 'application/octet-stream';
     const url = URL.createObjectURL(new Blob([data], { type }));
     const a = document.createElement('a'); a.href = url; a.download = filename;
     document.body.appendChild(a); a.click(); a.remove();
@@ -3163,7 +3176,7 @@ async function connect() {
   db.doc('config/asesor').onSnapshot(s => {
     const d = s.exists ? s.data() : {};
     asNip = d.nip && typeof d.nip === 'object' ? { ...d.nip } : {}; asMet = d.met && typeof d.met === 'object' ? { ...d.met } : {};
-    asList = Array.isArray(d.list) ? d.list.slice() : []; asSk = d.sk && typeof d.sk === 'object' ? { ...d.sk } : {}; asOff = d.off && typeof d.off === 'object' ? { ...d.off } : {};
+    asList = Array.isArray(d.list) ? d.list.slice() : []; asSk = d.sk && typeof d.sk === 'object' ? { ...d.sk } : {}; asOff = d.off && typeof d.off === 'object' ? { ...d.off } : {}; asSt = d.st && typeof d.st === 'object' ? { ...d.st } : {};
     detKey = ''; render(); if ($('mMaster')?.open) { maDraw(); drawSk(); }
   });
   db.doc('config/mapa').onSnapshot(s => {
@@ -4226,6 +4239,355 @@ body.home #popMore #bSet,#popMore #bMaster{display:none}
     if (H === 'as' || H === 'set') { const h0 = H; H = 'buat'; const t2 = setInterval(() => { if (live && myUser && mkOpenM) { clearInterval(t2); go(h0); } }, 300); setTimeout(() => clearInterval(t2), 30000); }
   }
   if (H) { history.replaceState(null, '', location.pathname); const t = setInterval(() => { if (live && myUser) { clearInterval(t); go(H); } }, 300); setTimeout(() => clearInterval(t), 30000); }
+})();
+/* ---------- Data master · Asesor: riwayat asesmen, jumlah asesi, urutan, unduhan (khusus admin) ---------- */
+(() => {
+  document.head.insertAdjacentHTML('beforeend', `<style>
+#maSum{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--mute);margin:0 0 10px}#maSum b{color:var(--ink)}
+#maSum .srt{margin-left:auto;display:flex;gap:6px;align-items:center}#maSum select{min-height:32px;border:1px solid var(--line);border-radius:8px;padding:0 8px;background:var(--bg);color:var(--ink);font:inherit;font-size:13px}
+.mali .mac{margin-left:auto;flex:none;font-size:12px;font-weight:700;color:var(--mute);background:light-dark(#eef0f4,#232a33);border-radius:999px;padding:1px 9px;min-width:28px;text-align:center}.mali .mac.z{background:none;font-weight:500;opacity:.65}
+.mali .dt+.mac{margin-left:8px}
+.rwA{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+.rwA h4{margin:0 0 10px;font-size:15px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.rwA h4 .adm{font-size:11px;font-weight:700;background:var(--warnbg);color:var(--warn);border-radius:6px;padding:1px 7px}
+.rwA h4 .btn{margin-left:auto;min-height:32px;padding:0 12px;font-size:13px}
+.rwK{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:8px}
+.rwK div{border-radius:11px;padding:9px 11px;min-width:0}.rwK small{display:block;font-size:11.5px;font-weight:700;color:var(--mute)}.rwK b{display:block;font-size:22px;line-height:1.2}.rwK i{font-style:normal;font-size:11.5px;color:var(--mute)}
+.rwT{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:12px}
+.rwBx{border:1px solid var(--line);border-radius:12px;padding:11px 13px;min-width:0}.rwBx h5,.rwBt h5{margin:0 0 8px;font-size:13px;color:var(--mute)}
+.rwH{display:grid;grid-template-columns:minmax(0,auto) minmax(40px,1fr) 28px;gap:6px 8px;align-items:center;font-size:13px}.rwH>span:first-child,.rwH .l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rwH .g{height:10px;border-radius:5px;background:light-dark(#eef0f4,#232a33);overflow:hidden}.rwH .g i{display:block;height:100%;border-radius:5px}.rwH .n{text-align:right;font-weight:700}
+.rwBt{margin-top:12px}
+.rwB{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:11px;padding:9px 12px;margin-top:7px;background:none;width:100%;text-align:left;font:inherit;color:inherit}
+button.rwB{cursor:pointer}button.rwB:hover{border-color:var(--ink)}
+.rwB .x{flex:1;min-width:0}.rwB b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rwB small{color:var(--mute);font-size:12.5px}.rwB .go{color:var(--blue-tx);font-weight:700}
+.rwTg{font-size:11.5px;font-weight:700;border-radius:6px;padding:2px 7px;white-space:nowrap}.rwTg.ok{background:var(--okbg);color:var(--ok)}.rwTg.bad{background:var(--badbg);color:var(--bad)}.rwTg.wr{background:var(--warnbg);color:var(--warn)}.rwTg.mu{background:light-dark(#eef0f4,#232a33);color:var(--mute)}
+.rwA details{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:0 13px}.rwA summary{cursor:pointer;padding:11px 0;font-weight:700;font-size:14px;color:var(--blue-tx)}
+.rwAs{overflow-x:auto}.rwAs table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:10px}.rwAs th{font-size:11.5px;color:var(--mute);text-align:left;font-weight:600;padding:6px;background:var(--card)}.rwAs td{padding:7px 6px;border-top:1px solid var(--line)}.rwAs .c{text-align:center}
+@media(max-width:600px){.rwK{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>`);
+  const BLS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+  const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+  const skB = b => b?.skema || b?.kegiatan || '';
+  const shortSk = s => String(s || '').replace(/^Jenjang\s+Kualifikasi\s+(\S+)\s+Bidang\s+(.+)$/i, '$2 · KKNI $1');
+  const tglB = b => { if (b?.tglMulai) { const d = new Date(b.tglMulai + 'T00:00:00'); return `${d.getDate()} ${BLS[d.getMonth()]} ${d.getFullYear()}`; } return b?.tanggal || ''; };
+  const tsB = b => b?.tglMulai || (b?.created ? new Date(b.created).toISOString().slice(0, 10) : '') || bYear(b);
+  const stOf = a => { try { return calc(a).s; } catch (e) { return ''; } };
+  const stTx = s => ({ lengkap: 'Lengkap', tidak: 'Tidak lengkap', proses: 'Belum dicek', metode: 'Metode belum diisi' }[s] || '-');
+  const stats = () => { const m = new Map(); for (const a of A.values()) { if (!a.asesor || !B.has(a.b)) continue; const k = UP(a.asesor); (m.get(k) || m.set(k, []).get(k)).push(a); } return m; };
+  const sum = xs => { const o = { n: xs.length, L: 0, T: 0, P: 0, SC: 0, K: 0, BK: 0, bs: new Map(), yr: new Map(), sk: new Map() };
+    for (const a of xs) { const s = stOf(a), b = B.get(a.b); if (s === 'lengkap') o.L++; else if (s === 'tidak') o.T++; else if (s === 'proses') o.P++; if (a.scan) o.SC++; if (a.hasil === 'K') o.K++; if (a.hasil === 'BK') o.BK++;
+      (o.bs.get(a.b) || o.bs.set(a.b, []).get(a.b)).push(a); const y = bYear(b) || '–'; o.yr.set(y, (o.yr.get(y) || 0) + 1); const k = skB(b) || '–'; o.sk.set(k, (o.sk.get(k) || 0) + 1); }
+    return o; };
+  let SORT = 'a'; try { SORT = sessionStorage.getItem('ma-sort') || 'a'; } catch (e) {}
+  let ST = null, showAll = false;
+
+  // daftar: ringkasan, angka di samping nama, urutan
+  $('maSplit').insertAdjacentHTML('beforebegin', '<div id="maSum" hidden></div>');
+  const _maDraw = maDraw;
+  maDraw = function () {
+    _maDraw();
+    const box = $('maSum'); if (!isAdmin()) { box.hidden = true; return; }
+    ST = stats(); const names = [...maNames()], used = names.filter(n => ST.has(n)).length;
+    box.hidden = false;
+    box.innerHTML = `<span><b>${names.length}</b> asesor · <b>${used}</b> pernah menguji · <b>${names.length - used}</b> belum pernah</span><span class="srt">Urutkan <select id="maSort" aria-label="Urutkan asesor"><option value="a"${SORT === 'a' ? ' selected' : ''}>Nama A–Z</option><option value="n"${SORT === 'n' ? ' selected' : ''}>Asesi terbanyak</option></select></span>`;
+    const L = $('malist'), items = [...L.querySelectorAll('.mali[data-ma]')];
+    for (const el of items) { const c = (ST.get(el.dataset.ma) || []).length; el.insertAdjacentHTML('beforeend', `<span class="mac${c ? '' : ' z'}" title="${c} asesi">${c}</span>`); }
+    if (SORT === 'n') items.sort((x, y) => (ST.get(y.dataset.ma) || []).length - (ST.get(x.dataset.ma) || []).length || x.dataset.ma.localeCompare(y.dataset.ma, 'id')).forEach(el => L.appendChild(el));
+  };
+  $('mMaster').addEventListener('change', e => { if (e.target.id !== 'maSort') return; SORT = e.target.value; try { sessionStorage.setItem('ma-sort', SORT); } catch (er) {} maDraw(); });
+
+  // detail: riwayat asesmen
+  const _maDet = maDet;
+  maDet = function () {
+    _maDet(); showAll = false;
+    if (!isAdmin()) return;
+    const n = maSel, xs = (ST || stats()).get(n); if (!n || !xs?.length) return;
+    const p = $('madet').querySelector('.mdu'); if (!p) return;
+    const o = sum(xs), yrs = [...o.yr.entries()].sort((a, b) => String(a[0]).localeCompare(String(b[0]))), my = Math.max(...yrs.map(x => x[1]));
+    const sks = [...o.sk.entries()].sort((a, b) => b[1] - a[1]), ms = Math.max(...sks.map(x => x[1]));
+    const bs = [...o.bs.entries()].map(([id, ys]) => ({ id, b: B.get(id), ys })).sort((a, b) => String(tsB(b.b)).localeCompare(String(tsB(a.b))));
+    const y0 = yrs.find(x => x[0] !== '–')?.[0], canOpen = window.MUK_PART !== 'muk' && typeof openFiltered === 'function';
+    const bRow = x => { const t = x.ys.filter(a => stOf(a) === 'tidak').length, pr = x.ys.filter(a => stOf(a) === 'proses').length, l = x.ys.filter(a => stOf(a) === 'lengkap').length;
+      const tg = t ? `<span class="rwTg bad">${t} tidak lengkap</span>` : pr ? `<span class="rwTg wr">${pr} belum dicek</span>` : l === x.ys.length ? '<span class="rwTg ok">Lengkap</span>' : '<span class="rwTg mu">Metode belum diisi</span>';
+      const inner = `<span class="x"><b title="${esc(bl(x.b))}">${esc(shortSk(bl(x.b)))}</b><small>${esc([tglB(x.b) || bYear(x.b), x.b.arsip ? 'Selesai' : 'Aktif', x.ys.length + ' asesi'].filter(Boolean).join(' · '))}</small></span>${tg}`;
+      return canOpen ? `<button type="button" class="rwB" data-rwb="${esc(x.id)}" title="Buka batch ini, tersaring ke ${esc(n)}">${inner}<span class="go" aria-hidden="true">›</span></button>` : `<div class="rwB">${inner}</div>`; };
+    const asRows = lim => [...xs].sort((a, b) => String(tsB(B.get(b.b))).localeCompare(String(tsB(B.get(a.b)))) || String(a.nama).localeCompare(String(b.nama), 'id')).slice(0, lim)
+      .map(a => { const s = stOf(a), b = B.get(a.b); return `<tr><td>${esc(a.nama || '')}</td><td>${esc(shortSk(skB(b)).replace(/ · KKNI \S+$/, ''))} · ${esc(b.batch || '')} · ${esc(bYear(b))}</td><td class="c"><span class="rwTg ${s === 'lengkap' ? 'ok' : s === 'tidak' ? 'bad' : s === 'proses' ? 'wr' : 'mu'}">${stTx(s)}</span></td><td class="c">${esc(a.hasil || '–')}</td></tr>`; }).join('');
+    const H = `<div class="rwA" id="rwA"><h4>Riwayat asesmen <span class="adm">khusus admin</span><button type="button" class="btn" id="rwDl" title="Unduh riwayat asesor ini (Excel), termasuk NIP asesi">⤓ Unduh</button></h4>
+      <div class="rwK">
+        <div style="background:var(--blue-bg)"><small>Asesi</small><b style="color:var(--blue-tx)">${o.n}</b><i>${y0 ? 'sejak ' + y0 : ''}</i></div>
+        <div style="background:light-dark(#eef0f4,#232a33)"><small>Batch</small><b>${o.bs.size}</b><i>${o.sk.size} skema</i></div>
+        <div style="background:var(--okbg)"><small>Lengkap</small><b style="color:var(--ok)">${pct(o.L, o.n)}%</b><i>${o.L} dari ${o.n}</i></div>
+        <div style="background:var(--badbg)"><small>Tidak lengkap</small><b style="color:var(--bad)">${o.T}</b><i>${o.P} belum dicek</i></div>
+        <div style="background:light-dark(#eeebfb,#25203f)"><small>Hasil</small><b style="color:light-dark(#5b4bc4,#b7acff)">K ${o.K}</b><i>BK ${o.BK} · ${o.n - o.K - o.BK} belum</i></div></div>
+      <div class="rwT"><div class="rwBx"><h5>Asesi per tahun</h5><div class="rwH">${yrs.map(([y, v]) => `<span>${esc(y)}</span><div class="g"><i style="width:${v / my * 100}%;background:var(--blue)"></i></div><span class="n">${v}</span>`).join('')}</div></div>
+        <div class="rwBx"><h5>Asesi per skema</h5><div class="rwH">${sks.map(([k, v]) => `<span class="l" title="${esc(k)}">${esc(shortSk(k))}</span><div class="g"><i style="width:${v / ms * 100}%;background:light-dark(#1d5fd1,#8fb3ff)"></i></div><span class="n">${v}</span>`).join('')}</div></div></div>
+      <div class="rwBt"><h5>Batch yang pernah ditangani${canOpen ? ' · klik untuk membuka asesi asesor ini' : ''}</h5>${bs.map(bRow).join('')}</div>
+      <details id="rwDt"><summary>Lihat ${o.n} asesi</summary><div class="rwAs"><table><thead><tr><th>Nama asesi</th><th>Batch</th><th class="c">Dokumen</th><th class="c">Hasil</th></tr></thead><tbody id="rwAsB">${asRows(50)}</tbody></table>
+        ${o.n > 50 ? `<button type="button" class="lnk" id="rwAll" style="margin:0 0 10px">Tampilkan semua (${o.n})</button>` : ''}</div></details></div>`;
+    p.outerHTML = H;
+    $('rwAll')?.addEventListener('click', () => { $('rwAsB').innerHTML = asRows(1e6); $('rwAll').remove(); });
+  };
+  $('madet').addEventListener('click', e => {
+    const b = e.target.closest('[data-rwb]'); if (b) { const nm = maSel; $('mMaster').close(); openFiltered(b.dataset.rwb, { as: nm }); return; }
+    if (e.target.closest('#rwDl')) rwXlsx(maSel);
+  });
+
+  // unduhan
+  const txt = (ws, r, c, v) => { ws[XLSX.utils.encode_cell({ r, c })] = { t: 's', v: String(v ?? ''), z: '@' }; };
+  const sheet = (wb, nm, aoa, w, tc = []) => { const ws = XLSX.utils.aoa_to_sheet(aoa); for (let r = 1; r < aoa.length; r++) for (const c of tc) txt(ws, r, c, aoa[r][c]); ws['!cols'] = w.map(x => ({ wch: x })); XLSX.utils.book_append_sheet(wb, ws, nm); return ws; };
+  const asRow = a => { const b = B.get(a.b); return [a.nama || '', a.nip || '', bl(b), skB(b), bYear(b), tglB(b), b?.arsip ? 'Selesai' : 'Aktif', stTx(stOf(a)), a.scan ? 'Sudah' : 'Belum', a.hasil || '']; };
+  const byTime = (a, b) => String(tsB(B.get(b.b))).localeCompare(String(tsB(B.get(a.b)))) || String(a.nama).localeCompare(String(b.nama), 'id');
+  const stamp = () => { const d = new Date(); return [d.toLocaleString('id-ID'), myName || '']; };
+  function rwXlsx(n) {
+    if (!isAdmin()) { toast(ADMIN_MSG); return; }
+    if (!window.XLSX) { toast('Pembuat Excel belum termuat.'); return; }
+    const xs = (stats().get(n) || []).sort(byTime); if (!xs.length) return;
+    const o = sum(xs), [t, by] = stamp(), wb = XLSX.utils.book_new();
+    const ws = sheet(wb, 'Ringkasan', [['Riwayat asesmen asesor'], ['Materi Uji Kompetensi · LSP Bank Mandiri'], [], ['Dibuat', t], ['Oleh', by], [],
+      ['Nama asesor', n], ['NIP', asNip[n] || ''], ['MET', asMet[n] || ''], ['Skema', (asSk[n] || []).join('; ') || 'Semua skema'], ['Status', asStL(n)], [],
+      ['Asesi', o.n], ['Batch', o.bs.size], ['Lengkap', o.L], ['% lengkap', o.n ? o.L / o.n : 0], ['Tidak lengkap', o.T], ['Belum dicek', o.P], ['Sudah discan', o.SC], ['Kompeten (K)', o.K], ['Belum Kompeten (BK)', o.BK], ['Belum ada hasil', o.n - o.K - o.BK], [],
+      ['Asesi per tahun'], ...[...o.yr.entries()].sort((a, b) => String(a[0]).localeCompare(String(b[0]))).map(([y, v]) => [String(y), v]), [], ['Asesi per skema'], ...[...o.sk.entries()].sort((a, b) => b[1] - a[1])], [44, 50]);
+    txt(ws, 7, 1, asNip[n] || ''); const c = ws['B16']; if (c) c.z = '0%';
+    sheet(wb, 'Batch', [['Batch', 'Skema', 'Tahun', 'Tanggal kegiatan', 'Status batch', 'Asesi', 'Lengkap', 'Tidak lengkap', 'Belum dicek', 'Sudah discan', 'K', 'BK'],
+      ...[...o.bs.entries()].map(([id, ys]) => ({ b: B.get(id), ys })).sort((a, b) => String(tsB(b.b)).localeCompare(String(tsB(a.b)))).map(({ b, ys }) => { const s = sum(ys); return [bl(b), skB(b), bYear(b), tglB(b), b.arsip ? 'Selesai' : 'Aktif', s.n, s.L, s.T, s.P, s.SC, s.K, s.BK]; })],
+      [32, 44, 7, 17, 12, 7, 9, 13, 12, 13, 5, 5]);
+    sheet(wb, 'Asesi', [['Nama asesi', 'NIP asesi', 'Batch', 'Skema', 'Tahun', 'Tanggal kegiatan', 'Status batch', 'Dokumen', 'Discan', 'Hasil'], ...xs.map(asRow)], [32, 22, 30, 44, 7, 17, 12, 16, 9, 7], [1]);
+    certSheet(wb, [[n, certOf(xs)]]);
+    save('Riwayat asesmen ' + n, wb).then(() => toast('Riwayat asesmen diunduh.'));
+  }
+  $('maXl').insertAdjacentHTML('afterend', '<button id="maRk">Unduh rekap asesmen semua asesor</button>');
+  $('maRk').addEventListener('click', () => {
+    closeMenus?.();
+    if (!isAdmin()) { toast(ADMIN_MSG); return; }
+    if (!window.XLSX) { toast('Pembuat Excel belum termuat.'); return; }
+    const S = stats(), all = [...new Set([...maNames(), ...S.keys()])].sort((x, y) => x.localeCompare(y, 'id'));
+    const yrs = [...new Set([...A.values()].filter(a => a.asesor && B.has(a.b)).map(a => bYear(B.get(a.b))).filter(Boolean))].sort();
+    const rek = all.map(n => { const xs = S.get(n) || [], o = sum(xs), last = [...o.yr.keys()].filter(y => y !== '–').sort().pop() || '';
+      return [n, asNip[n] || '', asMet[n] || '', (asSk[n] || []).join('; '), asStL(n), o.n, o.bs.size, o.L, o.n ? o.L / o.n : 0, o.T, o.P, o.SC, o.K, o.BK, ...yrs.map(y => o.yr.get(y) || 0), last]; });
+    const det = []; for (const n of all) for (const a of (S.get(n) || []).sort(byTime)) det.push([n, ...asRow(a)]);
+    const [t, by] = stamp(), wb = XLSX.utils.book_new();
+    const ws = sheet(wb, 'Rekap', [['Nama asesor', 'NIP', 'MET', 'Skema', 'Status', 'Asesi', 'Batch', 'Lengkap', '% lengkap', 'Tidak lengkap', 'Belum dicek', 'Sudah discan', 'K', 'BK', ...yrs, 'Terakhir menguji'], ...rek],
+      [32, 14, 24, 50, 9, 7, 7, 9, 10, 13, 12, 13, 5, 5, ...yrs.map(() => 7), 16], [1, 2]);
+    for (let r = 1; r <= rek.length; r++) { const c = ws[XLSX.utils.encode_cell({ r, c: 8 })]; if (c) c.z = '0%'; txt(ws, r, 14 + yrs.length, rek[r - 1][rek[r - 1].length - 1]); }
+    sheet(wb, 'Detail', [['Nama asesor', 'Nama asesi', 'NIP asesi', 'Batch', 'Skema', 'Tahun', 'Tanggal kegiatan', 'Status batch', 'Dokumen', 'Discan', 'Hasil'], ...det], [32, 32, 22, 30, 44, 7, 17, 12, 16, 9, 7], [2]);
+    certSheet(wb, all.map(n => [n, certOf(S.get(n) || [])]).filter(([, c]) => c.out.length));
+    sheet(wb, 'Keterangan', [['Rekap asesmen asesor · Materi Uji Kompetensi · LSP Bank Mandiri'], ['Dibuat', `${t}${by ? ' oleh ' + by : ''}`], ['Cakupan', 'Semua batch, termasuk yang sudah selesai'], ['Pencocokan', 'Asesor dicocokkan menurut nama di data asesi (huruf besar/kecil dan spasi diabaikan)'], ['Kerahasiaan', 'Memuat NIP asesi. Jangan disebarkan di luar keperluan LSP.']], [16, 80]);
+    save('Rekap asesmen asesor', wb).then(() => toast('Rekap asesmen asesor diunduh.'));
+  });
+
+  /* ===== tanggal asesmen per asesi ===== */
+  const BLF = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+  const okD = (y, m, d) => { const t = new Date(y, m - 1, d); return t.getFullYear() === +y && t.getMonth() === m - 1 && t.getDate() === +d; };
+  const iso = (y, m, d) => `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  const monIx = w => { w = String(w || '').toLowerCase(); if (w.length < 3) return -1; return BLF.findIndex(x => { x = x.toLowerCase(); return x.startsWith(w) || w.startsWith(x); }); };
+  const parseTgl = txt => { const t = String(txt || '').toLowerCase().replace(/[–—]/g, '-').replace(/\s+/g, ' ').trim(); if (!t) return null; let m;
+    if ((m = t.match(/(\d{4})-(\d{1,2})-(\d{1,2})/)) && okD(+m[1], +m[2], +m[3])) return { a: iso(m[1], m[2], m[3]), b: '' };
+    if ((m = t.match(/(\d{1,2})[\/.](\d{1,2})[\/.](\d{4})/)) && okD(+m[3], +m[2], +m[1])) return { a: iso(m[3], m[2], m[1]), b: '' };
+    if ((m = t.match(/(\d{1,2}) ([a-z]+) (?:(\d{4}) )?- ?(\d{1,2}) ([a-z]+) (\d{4})/)) && monIx(m[2]) >= 0 && monIx(m[5]) >= 0) { const y2 = +m[6], y1 = m[3] ? +m[3] : y2, m1 = monIx(m[2]) + 1, m2 = monIx(m[5]) + 1; if (okD(y1, m1, +m[1]) && okD(y2, m2, +m[4])) return { a: iso(y1, m1, m[1]), b: iso(y2, m2, m[4]) }; }
+    if ((m = t.match(/(\d{1,2})(?: ?- ?(\d{1,2}))? ([a-z]+),? (\d{4})/)) && monIx(m[3]) >= 0) { const mo = monIx(m[3]) + 1; if (okD(+m[4], mo, +m[1])) return { a: iso(m[4], mo, m[1]), b: m[2] && okD(+m[4], mo, +m[2]) ? iso(m[4], mo, m[2]) : '' }; }
+    return null; };
+  const fmtL = s => { if (!s) return ''; const d = new Date(s + 'T00:00:00'); return `${d.getDate()} ${BLF[d.getMonth()]} ${d.getFullYear()}`; };
+  const fmtS = s => { if (!s) return ''; const d = new Date(s + 'T00:00:00'); return `${d.getDate()} ${BLS[d.getMonth()]} ${d.getFullYear()}`; };
+  const bRange = b => b?.tglMulai ? { a: b.tglMulai, b: b.tglSampai && b.tglSampai > b.tglMulai ? b.tglSampai : '' } : parseTgl(b?.tanggal);
+  const multiDay = b => { const r = bRange(b); return !!(r && r.b); };
+  // tanggal sesi asesi: isian asesi; kalau kosong dan batch 1 hari, tanggal batch
+  const asTglOf = a => { if (a.tglAs) return a.tglAs; const r = bRange(B.get(a.b)); return r && !r.b ? r.a : ''; };
+  const fmtR = r => r ? (r.b ? `${fmtL(r.a)} – ${fmtL(r.b)}` : fmtL(r.a)) : '';
+  window.asTglHint = a => { const r = bRange(B.get(a?.b)); if (!r) return 'Batch belum punya tanggal kegiatan.'; return r.b ? `Batch: ${fmtR(r)}${a.tglAs ? '' : ' · isi tanggal sesi asesi ini'}` : `Batch: ${fmtL(r.a)}${a.tglAs ? '' : ' · dipakai bila kosong'}`; };
+  // singkatan skema untuk daftar tanggal sertifikasi (CO, KPT, GB; selain itu nama pendek)
+  const skCode = s => { const t = String(s || '').toLowerCase(); if (/credit officer/.test(t)) return 'CO'; if (/kepatuhan/.test(t)) return 'KPT'; if (/general banking/.test(t)) return 'GB';
+    return String(s || '–').replace(/^Jenjang\s+Kualifikasi\s+\S+\s+Bidang\s+/i, '').replace(/^Sertifikasi\s+/i, '').trim() || '–'; };
+  const skFull = s => { const t = String(s || '').replace(/^Jenjang\s+Kualifikasi\s+\S+\s+Bidang\s+/i, '').replace(/^Sertifikasi\s+/i, '').trim(); return t ? 'Sertifikasi ' + t : '–'; };
+  // tanggal sertifikasi per asesor: [{ sk, list: [[tgl, n]] }], miss
+  const certOf = xs => { const m = new Map(); let miss = 0, missB = new Set();
+    for (const a of xs) { const t = asTglOf(a), b = B.get(a.b); if (!t) { miss++; missB.add(a.b); continue; } const k = skCode(skB(b)); const g = m.get(k) || m.set(k, new Map()).get(k); g.set(t, (g.get(t) || 0) + 1); }
+    const out = [...m.entries()].map(([sk, g]) => ({ sk, list: [...g.entries()].sort((x, y) => x[0].localeCompare(y[0])) })).sort((x, y) => x.list[0][0].localeCompare(y.list[0][0]));
+    return { out, miss, missB }; };
+  const certCols = c => { const multi = c.out.length > 1, t = [], n = [];
+    for (const g of c.out) { if (multi) { t.push(g.sk + ':'); n.push(''); } for (const [d, v] of g.list) { t.push(fmtL(d)); n.push(String(v)); } }
+    return [t.join('\n'), n.join('\n')]; };
+  const serial = s => (Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)) - Date.UTC(1899, 11, 30)) / 864e5;
+
+  // panel riwayat: tabel tanggal sertifikasi
+  const _maDet2 = maDet;
+  maDet = function () {
+    _maDet2();
+    const box = $('rwA'); if (!box) return;
+    const xs = (ST || stats()).get(maSel) || [], c = certOf(xs), BT = box.querySelector('.rwBt');
+    const rows = c.out.flatMap(g => g.list.map(([d, v], i) => `<tr><td class="sk">${i ? '' : esc(g.sk)}</td><td>${fmtL(d)}</td><td class="n">${v}</td></tr>`)).join('');
+    BT.insertAdjacentHTML('beforebegin', `<div class="rwBx rwC"><h5>Tanggal sertifikasi</h5>${rows ? `<table><thead><tr><th>Skema</th><th>Tanggal</th><th class="n">Jumlah asesi</th></tr></thead><tbody>${rows}</tbody></table>` : ''}${c.miss ? `<p class="rwMiss">⚠ Tanggal belum diisi: ${c.miss} asesi (${esc([...c.missB].map(id => shortSk(bl(B.get(id)))).slice(0, 3).join(', '))}${c.missB.size > 3 ? ', …' : ''})</p>` : ''}</div>`);
+  };
+  document.head.insertAdjacentHTML('beforeend', `<style>
+.rwC{margin-top:12px}.rwC table{width:100%;border-collapse:collapse;font-size:13px}.rwC th{font-size:11.5px;color:var(--mute);text-align:left;font-weight:600;padding:5px 6px;background:var(--card)}.rwC td{padding:6px;border-top:1px solid var(--line)}.rwC .n{text-align:right;font-weight:700}.rwC td.sk{font-weight:700;color:var(--blue-tx)}
+.rwMiss{margin:8px 0 0;font-size:13px;color:var(--warn)}
+.mali .mst{flex:none;font-size:11px;font-weight:700;border-radius:6px;padding:1px 7px;margin-left:8px;white-space:nowrap}.mali .mst+.gt{margin-left:6px}
+.mst.s-ug{background:var(--okbg);color:var(--ok)}.mst.s-og{background:light-dark(#e8f0fe,#14233b);color:light-dark(#1d5fd1,#8fb3ff)}.mst.s-pn{background:light-dark(#eeebfb,#25203f);color:light-dark(#5b4bc4,#b7acff)}.mst.s-ta{background:light-dark(#eef0f4,#232a33);color:var(--mute)}.mst.s-x{background:var(--warnbg);color:var(--warn)}
+.mali .mac{margin-left:8px}.mali .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#meStW{display:block;font-weight:600;margin-top:12px}#meStW select{display:block;width:100%;margin-top:5px;min-height:42px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg);color:var(--ink);font:inherit;font-weight:400}
+.tgNote{display:flex;gap:10px;align-items:center;background:var(--warnbg);color:var(--warn);border-radius:10px;padding:9px 12px;font-size:13.5px;margin:0 0 10px;flex-wrap:wrap}.tgNote b{font-weight:700}.tgNote>span{flex:1;min-width:200px}.tgNote .btn{margin-left:auto;min-height:34px}
+#mTgl .tool{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}#mTgl .tool select{min-height:38px;border:1px solid var(--line);border-radius:9px;padding:0 8px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px}
+#mTgl .tqW{display:block;width:100%;max-height:min(52vh,460px);overflow:auto;border:1px solid var(--line);border-radius:10px}
+#mTgl table{width:100%;border-collapse:collapse;font-size:14px}#mTgl th{position:sticky;top:0;background:var(--card);font-size:12px;color:var(--mute);text-align:left;font-weight:600;padding:7px 8px;z-index:1}#mTgl td{padding:7px 8px;border-top:1px solid var(--line)}
+#mTgl tr.g td{background:var(--card);font-weight:700;font-size:12.5px;color:var(--blue-tx)}#mTgl tr.g button{all:unset;cursor:pointer;margin-left:10px;font-weight:600;text-decoration:underline;font-size:12px}
+#mTgl td.no{color:var(--mute)}#mTgl .ap{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-top:12px}#mTgl .ap label{font-weight:600;font-size:14px}#mTgl .ap input{display:block;margin-top:4px;min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg);color:var(--ink);font:inherit}
+#mTgl .ap small{color:var(--mute);font-size:13px}#mTgl .ap .sp{flex:1}
+#mMlp label{display:block;font-weight:600;margin-top:10px}#mMlp select,#mMlp input{display:block;width:100%;margin-top:5px;min-height:42px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg);color:var(--ink);font:inherit;font-weight:400}
+#mMlp .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 10px}#mMlp .inf{margin-top:12px;font-size:13.5px;color:var(--mute)}#mMlp .inf b{color:var(--ink)}#mMlp .wr{color:var(--warn)}
+@media(max-width:600px){#mMlp .g3{grid-template-columns:1fr 1fr}}
+</style>`);
+
+  // status asesor di form Ubah asesor
+  { const lb = $('meOn')?.closest('label');
+    if (lb) { lb.hidden = true; lb.insertAdjacentHTML('beforebegin', `<label id="meStW">Status asesor <select id="meSt"><option value="">— Pilih status —</option><option value="UG">Aktif UG</option><option value="OG">Aktif OG</option><option value="PN">Aktif Pensiun</option><option value="TA">Tidak aktif</option></select></label>`);
+      $('meSt').addEventListener('change', () => { $('meOn').checked = $('meSt').value !== 'TA'; }); }
+    const _maOpen = maOpen; maOpen = function (n) { _maOpen(n); const N = n || ''; if ($('meSt')) { $('meSt').value = asOff[N] ? 'TA' : (asSt[N] || (n ? '' : '')); $('meOn').checked = $('meSt').value !== 'TA'; } }; }
+
+  // unduhan Excel dengan teks bertumpuk (wrap) — perapian XML setelah SheetJS
+  const xbuf = async (wb, wrap) => { let buf = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+    if (!wrap || !window.JSZip) return buf;
+    try { const z = await JSZip.loadAsync(buf), st = await z.file('xl/styles.xml').async('string');
+      const m = st.match(/<cellXfs count="(\d+)">/); if (!m) return buf; const ix = +m[1];
+      const st2 = st.replace(/<cellXfs count="\d+">([\s\S]*?)<\/cellXfs>/, (all, inner) => `<cellXfs count="${ix + 1}">${inner}<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf></cellXfs>`);
+      z.file('xl/styles.xml', st2);
+      const names = wb.SheetNames; for (const [sn, cols] of Object.entries(wrap)) { const i = names.indexOf(sn) + 1; if (i < 1) continue; const p = `xl/worksheets/sheet${i}.xml`, x = await z.file(p).async('string');
+        z.file(p, x.replace(new RegExp(`<c r="(${cols.join('|')})(\\d+)"(?![^>]* s=)`, 'g'), (all, c, r) => +r > 1 ? `${all} s="${ix}"` : all)); }
+      return await z.generateAsync({ type: 'arraybuffer', compression: 'DEFLATE' }); } catch (e) { return buf; } };
+  const saveBuf = async (name, buf) => { if (!dl) { toast('Unduhan tidak tersedia di tampilan ini.'); return false; } try { await dl.save({ filename: safeName(name) + '.xlsx', data: buf }); return true; } catch (e) { if (e?.code !== 'declined') toast('File tidak bisa diunduh sekarang.'); return false; } };
+  const dateCell = (ws, r, c, s) => { if (!s) return; ws[XLSX.utils.encode_cell({ r, c })] = { t: 'n', v: serial(s), z: 'd mmmm yyyy' }; };
+  const certSheet = (wb, list) => { const aoa = [['Asesor', 'Skema', 'Tanggal', 'Jumlah asesi']]; for (const [n, c] of list) for (const g of c.out) for (const [d, v] of g.list) aoa.push([n, g.sk, d, v]);
+    const ws = XLSX.utils.aoa_to_sheet(aoa); for (let r = 1; r < aoa.length; r++) dateCell(ws, r, 2, aoa[r][2]); ws['!cols'] = [{ wch: 32 }, { wch: 22 }, { wch: 18 }, { wch: 12 }]; XLSX.utils.book_append_sheet(wb, ws, 'Tanggal sertifikasi'); };
+
+  // Unduh data asesor (Excel): status baru + tanggal sertifikasi
+  { const old = $('maXl'), nb = old.cloneNode(true); old.replaceWith(nb);
+    nb.addEventListener('click', async () => {
+      closeMenus?.(); if (!isAdmin()) { toast(ADMIN_MSG); return; } if (!window.XLSX) { toast('Pembuat Excel belum termuat.'); return; }
+      const S = stats(), all = [...maNames()].sort((x, y) => x.localeCompare(y, 'id')), cs = all.map(n => [n, certOf(S.get(n) || [])]);
+      const aoa = [['Nama Asesor', 'NIP Asesor', 'MET Asesor', 'Skema', 'Status', 'Jumlah asesi', 'Jumlah batch', 'Tanggal sertifikasi', 'Jumlah asesi per tanggal'],
+        ...cs.map(([n, c]) => { const xs = S.get(n) || []; return [n, asNip[n] || '', asMet[n] || '', (asSk[n] || []).join('; '), asStL(n).replace(' (status belum dipilih)', ''), xs.length, new Set(xs.map(a => a.b)).size, ...certCols(c)]; })];
+      const ws = XLSX.utils.aoa_to_sheet(aoa);
+      for (let r = 1; r < aoa.length; r++) for (const c of [1, 2]) txt(ws, r, c, aoa[r][c]);
+      ws['!cols'] = [{ wch: 34 }, { wch: 16 }, { wch: 24 }, { wch: 50 }, { wch: 14 }, { wch: 12 }, { wch: 12 }, { wch: 24 }, { wch: 14 }];
+      const wsk = XLSX.utils.aoa_to_sheet([['Nama skema (salin ke kolom Skema, pisahkan dengan ;)', 'Nomor skema'], ...skemas.map(x => [x.nama, x.nomor])]); wsk['!cols'] = [{ wch: 60 }, { wch: 30 }];
+      const wst = XLSX.utils.aoa_to_sheet([['Isi kolom Status dengan salah satu:'], ['Aktif UG'], ['Aktif OG'], ['Aktif Pensiun'], ['Tidak aktif'], [], ['Kolom Tanggal sertifikasi dan Jumlah asesi per tanggal dihitung otomatis dari aplikasi dan tidak dibaca saat upload.']]); wst['!cols'] = [{ wch: 90 }];
+      const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Asesor'); XLSX.utils.book_append_sheet(wb, wsk, 'Daftar skema'); certSheet(wb, cs.filter(([, c]) => c.out.length)); XLSX.utils.book_append_sheet(wb, wst, 'Petunjuk');
+      if (await saveBuf('Data master asesor', await xbuf(wb, { Asesor: ['H', 'I'] }))) toast('Data asesor diunduh.');
+    }); }
+
+  /* ===== perolehan MLP asesor ===== */
+  const MLPB = ['JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN', 'JUL', 'AGUST', 'SEP', 'OKT', 'NOV', 'DES'];
+  document.body.insertAdjacentHTML('beforeend', `<dialog id="mMlp" aria-labelledby="mlT"><div class="mb">
+    <h3 id="mlT">Unduh perolehan MLP asesor</h3>
+    <p style="color:var(--mute);margin:0">Satu baris per asesor per tanggal sertifikasi. Asesor Aktif UG tidak mendapat poin.</p>
+    <div class="g3"><label>Tahun <select id="mlY"></select></label><label>Dari bulan <select id="mlA"></select></label><label>Sampai bulan <select id="mlB"></select></label></div>
+    <label>Poin per asesi (MLP) <input id="mlP" type="number" min="0" step="1" value="200" inputmode="numeric"></label>
+    <div class="inf" id="mlI"></div>
+    <div class="mact"><span class="sp"></span><button type="button" class="btn" data-close>Batal</button><button type="button" class="btn pri" id="mlGo">Unduh</button></div>
+  </div></dialog>`);
+  $('maRk').insertAdjacentHTML('afterend', '<button id="maMlp">Unduh perolehan MLP asesor</button>');
+  const mlRange = () => { const y = $('mlY').value, a = +$('mlA').value, b = +$('mlB').value; return [`${y}-${String(Math.min(a, b) + 1).padStart(2, '0')}-01`, `${y}-${String(Math.max(a, b) + 1).padStart(2, '0')}-31`, Math.min(a, b), Math.max(a, b), y]; };
+  const mlData = () => { const [d1, d2] = mlRange(), per = new Map(); let miss = 0;
+    for (const a of A.values()) { if (!a.asesor || !B.has(a.b)) continue; const t = asTglOf(a), b = B.get(a.b);
+      if (!t) { const r = bRange(b); if (r ? (r.a <= d2 && (r.b || r.a) >= d1) : bYear(b) === d1.slice(0, 4)) miss++; continue; }
+      if (t < d1 || t > d2) continue; const n = UP(a.asesor), k = t + '|' + skB(b) + '|' + (b.batch || ''); const o = per.get(n) || per.set(n, new Map()).get(n); const x = o.get(k) || o.set(k, { t, sk: skB(b), bat: b.batch || '', n: 0 }).get(k); x.n++; }
+    return { per, miss }; };
+  const mlInfo = () => { const { per, miss } = mlData(), n = [...per.values()].reduce((s, m) => s + [...m.values()].reduce((q, x) => q + x.n, 0), 0);
+    $('mlI').innerHTML = `<b>${per.size}</b> asesor · <b>${n}</b> asesi pada periode ini.${miss ? `<br><span class="wr">⚠ ${miss} asesi di batch periode ini belum punya tanggal asesmen dan tidak masuk laporan. Lengkapi lewat Atur tanggal asesmen di batch.</span>` : ''}`; $('mlGo').disabled = !per.size; };
+  $('maMlp').addEventListener('click', () => {
+    closeMenus?.(); if (!isAdmin()) { toast(ADMIN_MSG); return; }
+    const ys = [...new Set([...A.values()].map(a => asTglOf(a).slice(0, 4)).filter(Boolean))].sort().reverse(), now = new Date(), cy = String(now.getFullYear());
+    if (!ys.includes(cy)) ys.unshift(cy);
+    $('mlY').innerHTML = ys.map(y => `<option>${y}</option>`).join(''); $('mlY').value = cy;
+    const opt = BLF.map((m, i) => `<option value="${i}">${m}</option>`).join(''); $('mlA').innerHTML = $('mlB').innerHTML = opt; $('mlA').value = '0'; $('mlB').value = String(now.getMonth());
+    mlInfo(); $('mMlp').showModal();
+  });
+  for (const id of ['mlY', 'mlA', 'mlB']) $(id).addEventListener('change', mlInfo);
+  const X = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const col = i => { let s = ''; i++; while (i) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
+  $('mlGo').addEventListener('click', async () => {
+    if (!window.JSZip) { toast('Pembuat Excel belum termuat.'); return; }
+    const [, , mA, mB, y] = mlRange(), pts = Math.max(0, parseInt($('mlP').value, 10) || 0), { per, miss } = mlData(), per_ = `${MLPB[mA]}${mA !== mB ? '-' + MLPB[mB] : ''} ${y}`;
+    const C = (r, c, v, s, kind) => { const ref = col(c) + r; if (v === null || v === undefined || v === '') return s ? `<c r="${ref}" s="${s}"/>` : '';
+      if (kind === 'f') return `<c r="${ref}" s="${s}"><f>${X(v)}</f></c>`; if (typeof v === 'number') return `<c r="${ref}" s="${s}"><v>${v}</v></c>`;
+      return `<c r="${ref}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${X(v)}</t></is></c>`; };
+    const H = ['NO', 'NIP', 'NAMA', 'STATUS ASESOR', 'POSISI', 'DEPARTMENT', 'GROUP', `JUMLAH ASESI\n(${per_})`, 'JUMLAH ASESI\nPER TANGGAL', `JUMLAH POIN\n(1 ASESI = ${pts}MLP)`, 'SKEMA SERTIFIKASI', 'BATCH', 'TANGGAL SERTIFIKASI', 'SURAT TUGAS', 'BAST', 'ABSEN'];
+    const rows = [`<row r="1" ht="34" customHeight="1">${H.map((h, i) => C(1, i, h, 1)).join('')}</row>`]; let r = 1, no = 0;
+    for (const n of [...per.keys()].sort((a, b) => a.localeCompare(b, 'id'))) { const items = [...per.get(n).values()].sort((a, b) => a.t.localeCompare(b.t) || a.sk.localeCompare(b.sk)), f = r + 1, l = r + items.length, stl = asStL(n).replace(' (status belum dipilih)', ''); no++;
+      items.forEach((x, j) => { r++;
+        rows.push(`<row r="${r}">${[C(r, 0, j ? '' : no, 3), C(r, 1, j ? '' : (asNip[n] || ''), 6), C(r, 2, n, 2), C(r, 3, stl, 2), C(r, 4, '', 2), C(r, 5, '', 2), C(r, 6, '', 2),
+          j ? C(r, 7, '', 4) : C(r, 7, `SUM(I${f}:I${l})`, 4, 'f'), C(r, 8, x.n, 4), C(r, 9, `IF(D${r}="Aktif UG",0,I${r}*${pts})`, 3, 'f'), C(r, 10, skFull(x.sk), 2), C(r, 11, x.bat, 2),
+          `<c r="M${r}" s="5"><v>${serial(x.t)}</v></c>`, C(r, 13, '', 3), C(r, 14, '', 3), C(r, 15, '', 3)].join('')}</row>`); }); }
+    const tr = r + 1; rows.push(`<row r="${tr}">${[C(tr, 0, '', 7), C(tr, 1, '', 7), C(tr, 2, 'TOTAL', 7), C(tr, 3, '', 7), C(tr, 4, '', 7), C(tr, 5, '', 7), C(tr, 6, '', 7), C(tr, 7, `SUM(I2:I${r})`, 8, 'f'), C(tr, 8, `SUM(I2:I${r})`, 8, 'f'), C(tr, 9, `SUM(J2:J${r})`, 8, 'f')].join('')}</row>`);
+    const W = [4, 12, 32, 15, 30, 30, 30, 17, 14, 20, 32, 9, 14, 10, 8, 8];
+    const sh1 = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetViews><sheetView workbookViewId="0"><pane xSplit="3" ySplit="1" topLeftCell="D2" activePane="bottomRight" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>${W.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${rows.join('')}</sheetData><pageSetup orientation="landscape"/></worksheet>`;
+    const now = new Date(), K = [['Perolehan MLP asesor · Materi Uji Kompetensi · LSP Bank Mandiri'], ['Periode', `${BLF[mA]}${mA !== mB ? '–' + BLF[mB] : ''} ${y}`], ['Poin per asesi', `${pts} MLP`], ['Aturan poin', 'Asesor berstatus Aktif UG tidak mendapat poin (JUMLAH POIN = 0)'], ['Susunan', 'Satu baris per asesor per tanggal sertifikasi; JUMLAH ASESI (periode) ada di baris pertama tiap asesor'], ['Dasar hitung', 'Tanggal asesmen per asesi; kalau kosong dan batch 1 hari, tanggal batch'], ...(miss ? [['Belum masuk', `${miss} asesi di batch periode ini belum punya tanggal asesmen`]] : []), ['Kolom manual', 'POSISI, DEPARTMENT, GROUP, SURAT TUGAS, BAST, ABSEN diisi sendiri'], ['Dibuat', `${now.toLocaleString('id-ID')}${myName ? ' oleh ' + myName : ''}`]];
+    const sh2 = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="1" width="16" customWidth="1"/><col min="2" max="2" width="90" customWidth="1"/></cols><sheetData>${K.map((k, i) => `<row r="${i + 1}">${C(i + 1, 0, k[0], i ? 9 : 9)}${k[1] ? C(i + 1, 1, k[1], 0) : ''}</row>`).join('')}</sheetData></worksheet>`;
+    const sn = ('MLP ' + per_).replace(/[\[\]:*?\/\\]/g, '').slice(0, 31);
+    const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="d\\-mmm\\-yy"/></numFmts>
+<fonts count="2"><font><sz val="11"/><name val="Times New Roman"/></font><font><b/><sz val="11"/><name val="Times New Roman"/></font></fonts>
+<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill></fills>
+<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FF999999"/></left><right style="thin"><color rgb="FF999999"/></right><top style="thin"><color rgb="FF999999"/></top><bottom style="thin"><color rgb="FF999999"/></bottom><diagonal/></border></borders>
+<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+<cellXfs count="10"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>
+<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf numFmtId="0" fontId="0" fillId="2" borderId="1" xfId="0" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+<xf numFmtId="49" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>
+<xf numFmtId="0" fontId="1" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1"/>
+<xf numFmtId="0" fontId="1" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center"/></xf>
+<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs>
+<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+    const z = new JSZip(), CT = 'application/vnd.openxmlformats-officedocument.spreadsheetml';
+    z.file('[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${CT}.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="${CT}.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="${CT}.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="${CT}.styles+xml"/></Types>`, { createFolders: false });
+    z.file('_rels/.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`, { createFolders: false });
+    z.file('xl/workbook.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView/></bookViews><sheets><sheet name="${X(sn)}" sheetId="1" r:id="rId1"/><sheet name="Keterangan" sheetId="2" r:id="rId2"/></sheets><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>`, { createFolders: false });
+    z.file('xl/_rels/workbook.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`, { createFolders: false });
+    z.file('xl/styles.xml', styles, { createFolders: false }); z.file('xl/worksheets/sheet1.xml', sh1, { createFolders: false }); z.file('xl/worksheets/sheet2.xml', sh2, { createFolders: false });
+    const buf = await z.generateAsync({ type: 'arraybuffer', compression: 'DEFLATE', mimeType: CT + '.sheet' });
+    if (await saveBuf('Perolehan MLP asesor ' + per_, buf)) { $('mMlp').close(); toast('Laporan MLP diunduh.'); }
+  });
+
+  /* ===== Cek MUK: atur tanggal asesmen (halaman utama saja) ===== */
+  if (window.MUK_PART !== 'muk' && $('popMore')) {
+    $('bSet').insertAdjacentHTML('afterend', '<button id="bTglAs">Atur tanggal asesmen</button>');
+    document.head.insertAdjacentHTML('beforeend', '<style>body.home #bTglAs,body.r-tamu #bTglAs{display:none!important}</style>');
+    document.querySelector('main.work .filt')?.insertAdjacentHTML('beforebegin', '<div class="tgNote" id="tgNote" hidden></div>');
+    document.body.insertAdjacentHTML('beforeend', `<dialog id="mTgl" class="wide" aria-labelledby="tqT"><div class="mb">
+      <h3 id="tqT">Atur tanggal asesmen</h3><p id="tqS" style="color:var(--mute);margin:0 0 10px"></p>
+      <div class="tool"><select id="tqF" aria-label="Saring"><option value="">Semua asesi</option><option value="x">Belum ada tanggal</option></select><select id="tqAs" aria-label="Asesor"></select></div>
+      <div class="tqW"><table><thead><tr><th style="width:34px"><input type="checkbox" id="tqAll" aria-label="Pilih semua"></th><th>Nama asesi</th><th>Tanggal asesmen</th></tr></thead><tbody id="tqBody"></tbody></table></div>
+      <div class="ap"><label>Tanggal <input type="date" id="tqD"></label><small id="tqN">0 asesi dipilih</small><span class="sp"></span><button type="button" class="btn" id="tqClr">Kosongkan tanggal</button><button type="button" class="btn pri" id="tqGo">Terapkan</button></div>
+      <div class="mact"><span class="sp"></span><button type="button" class="btn" data-close>Tutup</button></div></div></dialog>`);
+    const inB = () => [...A.values()].filter(a => a.b === cur);
+    const tgNote = () => { const el = $('tgNote'); if (!el) return; const b = B.get(cur); if (homeV || !b || !multiDay(b) || isGuest()) { el.hidden = true; return; }
+      const m = inB().filter(a => !a.tglAs).length; el.hidden = !m;
+      if (m) el.innerHTML = `⚠ <span><b>${m} asesi</b> belum ada tanggal asesmen. Batch ini berlangsung ${esc(fmtR(bRange(b)))}, jadi tanggal perlu diisi per asesi.</span>${isRO(cur) ? '' : '<button type="button" class="btn" id="tgOpen">Atur tanggal</button>'}`; };
+    const _render = render; render = function () { const r = _render.apply(this, arguments); try { tgNote(); } catch (e) {} return r; };
+    let tgSel = new Set();
+    const tgDraw = () => { const f = $('tqF').value, as = $('tqAs').value, xs = inB().filter(a => (!f || !a.tglAs) && (!as || UP(a.asesor) === as)), g = new Map();
+      for (const a of xs.sort((x, y) => (Number(x.no) || 0) - (Number(y.no) || 0))) { const k = UP(a.asesor) || 'Tanpa asesor'; (g.get(k) || g.set(k, []).get(k)).push(a); }
+      $('tqBody').innerHTML = [...g.entries()].sort((x, y) => x[0].localeCompare(y[0], 'id')).map(([k, ys]) => `<tr class="g"><td colspan="3">${esc(k)} · ${ys.length} asesi <button type="button" data-tgg="${esc(k)}">pilih semua</button></td></tr>`
+        + ys.map(a => `<tr><td><input type="checkbox" data-tga="${esc(a.id)}"${tgSel.has(a.id) ? ' checked' : ''} aria-label="${esc(a.nama)}"></td><td>${esc(a.nama)}</td><td class="${a.tglAs ? '' : 'no'}">${a.tglAs ? fmtS(a.tglAs) : asTglOf(a) ? fmtS(asTglOf(a)) + ' (batch)' : 'Belum diisi'}</td></tr>`).join('')).join('') || '<tr><td colspan="3" style="color:var(--mute)">Tidak ada asesi.</td></tr>';
+      $('tqN').textContent = `${tgSel.size} asesi dipilih`; $('tqGo').disabled = !tgSel.size || !$('tqD').value; $('tqClr').disabled = !tgSel.size; };
+    const tgOpen = () => { if (homeV || !B.get(cur)) return; if (isGuest()) { toast(RO_MSG); return; } if (isRO(cur)) { toast(RO_MSG); return; }
+      const b = B.get(cur), r = bRange(b); tgSel = new Set(); $('tqS').textContent = `${shortSk(bl(b))} · ${r ? fmtR(r) : 'tanggal kegiatan belum diisi'} · centang asesi, pilih tanggal, lalu Terapkan`;
+      const ass = [...new Set(inB().map(a => UP(a.asesor)).filter(Boolean))].sort((x, y) => x.localeCompare(y, 'id'));
+      $('tqAs').innerHTML = '<option value="">Semua asesor</option>' + ass.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('');
+      $('tqF').value = inB().some(a => !a.tglAs) && multiDay(b) ? 'x' : ''; $('tqD').value = r?.a || ''; $('tqD').min = ''; $('tqD').max = '';
+      tgDraw(); $('mTgl').showModal(); };
+    $('bTglAs').addEventListener('click', () => { closeMenus?.(); tgOpen(); });
+    $('tgNote').addEventListener('click', e => { if (e.target.closest('#tgOpen')) tgOpen(); });
+    for (const id of ['tqF', 'tqAs']) $(id).addEventListener('change', tgDraw);
+    $('tqD').addEventListener('input', tgDraw);
+    $('mTgl').addEventListener('change', e => { const c = e.target.closest('[data-tga]'); if (c) { c.checked ? tgSel.add(c.dataset.tga) : tgSel.delete(c.dataset.tga); tgDraw(); }
+      if (e.target.id === 'tqAll') { $('tqBody').querySelectorAll('[data-tga]').forEach(x => { e.target.checked ? tgSel.add(x.dataset.tga) : tgSel.delete(x.dataset.tga); }); tgDraw(); } });
+    $('mTgl').addEventListener('click', e => { const g = e.target.closest('[data-tgg]'); if (g) { const k = g.dataset.tgg; for (const a of inB()) if ((UP(a.asesor) || 'Tanpa asesor') === k && $('tqBody').querySelector(`[data-tga="${CSS.escape(a.id)}"]`)) tgSel.add(a.id); tgDraw(); } });
+    const tgApply = v => { const ids = [...tgSel]; for (const id of ids) patchAsesi(id, { tglAs: v }); toast(v ? `Tanggal ${fmtL(v)} diterapkan ke ${ids.length} asesi.` : `Tanggal asesmen ${ids.length} asesi dikosongkan.`); tgSel = new Set(); $('tqAll').checked = false; tgDraw(); tgNote(); };
+    $('tqGo').addEventListener('click', () => { const v = $('tqD').value; if (v && tgSel.size) tgApply(v); });
+    $('tqClr').addEventListener('click', () => { if (tgSel.size) tgApply(''); });
+  }
 })();
 
 // ===== Skema & template MUK (khusus admin): folder Word per skema di Google Drive =====
