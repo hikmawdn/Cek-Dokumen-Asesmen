@@ -468,7 +468,7 @@ dialog .mb>.mact:last-child{position:sticky;bottom:0;z-index:3;background:var(--
 .foot{max-width:1240px;margin:8px auto 0;padding:18px clamp(16px,4vw,40px) 28px;border-top:1px solid var(--line);color:var(--mute);font-size:13px;line-height:1.6;text-align:center}
 .foot b{color:var(--ink);font-weight:600}
 </style>
-<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Buat MUK · Versi 20261229.1102</span></footer>
+<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Buat MUK · Versi 20261229.1359</span></footer>
 <script>document.getElementById('fYear').textContent = new Date().getFullYear();</script>
 
 <dialog id="mUp"><div class="mb">
@@ -4584,7 +4584,7 @@ button.rwB{cursor:pointer}button.rwB:hover{border-color:var(--ink)}
     const inB = () => [...A.values()].filter(a => a.b === cur);
     const tgNote = () => { const el = $('tgNote'); if (!el) return; const b = B.get(cur); if (homeV || !b || !multiDay(b) || isGuest()) { el.hidden = true; return; }
       const m = inB().filter(a => !a.tglAs).length; el.hidden = !m;
-      if (m) el.innerHTML = `⚠ <span><b>${m} asesi</b> belum ada tanggal asesmen. Batch ini berlangsung ${esc(fmtR(bRange(b)))}, jadi tanggal perlu diisi per asesi.</span>${isRO(cur) ? '' : '<button type="button" class="btn" id="tgOpen">Atur tanggal</button>'}`; };
+      if (m) el.innerHTML = `⚠ <span><b>${m} asesi</b> belum ada tanggal asesmen. Batch ini berlangsung ${esc(fmtR(bRange(b)))}, jadi tanggal perlu diisi per asesi.</span><button type="button" class="btn" id="tgOpen">Atur tanggal</button>`; };
     const _render = render; render = function () { const r = _render.apply(this, arguments); try { tgNote(); } catch (e) {} return r; };
     let tgSel = new Set();
     const tgDraw = () => { const f = $('tqF').value, as = $('tqAs').value, xs = inB().filter(a => (!f || !a.tglAs) && (!as || UP(a.asesor) === as)), g = new Map();
@@ -4592,7 +4592,7 @@ button.rwB{cursor:pointer}button.rwB:hover{border-color:var(--ink)}
       $('tqBody').innerHTML = [...g.entries()].sort((x, y) => x[0].localeCompare(y[0], 'id')).map(([k, ys]) => `<tr class="g"><td colspan="3">${esc(k)} · ${ys.length} asesi <button type="button" data-tgg="${esc(k)}">pilih semua</button></td></tr>`
         + ys.map(a => `<tr><td><input type="checkbox" data-tga="${esc(a.id)}"${tgSel.has(a.id) ? ' checked' : ''} aria-label="${esc(a.nama)}"></td><td>${esc(a.nama)}</td><td class="${a.tglAs ? '' : 'no'}">${a.tglAs ? fmtS(a.tglAs) : asTglOf(a) ? fmtS(asTglOf(a)) + ' (batch)' : 'Belum diisi'}</td></tr>`).join('')).join('') || '<tr><td colspan="3" style="color:var(--mute)">Tidak ada asesi.</td></tr>';
       $('tqN').textContent = `${tgSel.size} asesi dipilih`; $('tqGo').disabled = !tgSel.size || !$('tqD').value; $('tqClr').disabled = !tgSel.size; };
-    const tgOpen = () => { if (homeV || !B.get(cur)) return; if (isGuest()) { toast(RO_MSG); return; } if (isRO(cur)) { toast(RO_MSG); return; }
+    const tgOpen = () => { if (homeV || !B.get(cur)) return; if (isGuest() || MOVED) { toast(RO_MSG); return; }
       const b = B.get(cur), r = bRange(b); tgSel = new Set(); $('tqS').textContent = `${shortSk(bl(b))} · ${r ? fmtR(r) : 'tanggal kegiatan belum diisi'} · centang asesi, pilih tanggal, lalu Terapkan`;
       const ass = [...new Set(inB().map(a => UP(a.asesor)).filter(Boolean))].sort((x, y) => x.localeCompare(y, 'id'));
       $('tqAs').innerHTML = '<option value="">Semua asesor</option>' + ass.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('');
@@ -4605,9 +4605,103 @@ button.rwB{cursor:pointer}button.rwB:hover{border-color:var(--ink)}
     $('mTgl').addEventListener('change', e => { const c = e.target.closest('[data-tga]'); if (c) { c.checked ? tgSel.add(c.dataset.tga) : tgSel.delete(c.dataset.tga); tgDraw(); }
       if (e.target.id === 'tqAll') { $('tqBody').querySelectorAll('[data-tga]').forEach(x => { e.target.checked ? tgSel.add(x.dataset.tga) : tgSel.delete(x.dataset.tga); }); tgDraw(); } });
     $('mTgl').addEventListener('click', e => { const g = e.target.closest('[data-tgg]'); if (g) { const k = g.dataset.tgg; for (const a of inB()) if ((UP(a.asesor) || 'Tanpa asesor') === k && $('tqBody').querySelector(`[data-tga="${CSS.escape(a.id)}"]`)) tgSel.add(a.id); tgDraw(); } });
-    const tgApply = v => { const ids = [...tgSel]; for (const id of ids) patchAsesi(id, { tglAs: v }); toast(v ? `Tanggal ${fmtL(v)} diterapkan ke ${ids.length} asesi.` : `Tanggal asesmen ${ids.length} asesi dikosongkan.`); tgSel = new Set(); $('tqAll').checked = false; tgDraw(); tgNote(); };
+    const tgApply = v => { const ids = [...tgSel]; for (const id of ids) window.__setTgl(id, v); render(); toast(v ? `Tanggal ${fmtL(v)} diterapkan ke ${ids.length} asesi.` : `Tanggal asesmen ${ids.length} asesi dikosongkan.`); tgSel = new Set(); $('tqAll').checked = false; tgDraw(); tgNote(); };
     $('tqGo').addEventListener('click', () => { const v = $('tqD').value; if (v && tgSel.size) tgApply(v); });
     $('tqClr').addEventListener('click', () => { if (tgSel.size) tgApply(''); });
+  }
+
+  /* ===== isi tanggal asesmen dari Excel ===== */
+  if (window.MUK_PART !== 'muk' && $('popMore')) {
+    // tanggal asesmen boleh diisi juga di batch yang sudah selesai (data administrasi), tidak untuk tamu
+    const setTgl = (id, v) => { const a = A.get(id); if (!a || MOVED || isGuest()) return false; const up = Date.now(); A.set(id, { ...a, tglAs: v, up }); queue('asesi/' + id, () => db.doc('asesi/' + id).update({ tglAs: v, up })); return true; };
+    window.__setTgl = setTgl;
+    $('bTglAs').insertAdjacentHTML('afterend', '<button id="bTglXl">Isi tanggal asesmen dari Excel</button>');
+    document.head.insertAdjacentHTML('beforeend', `<style>body.r-tamu #bTglXl{display:none!important}
+#mTqX label.r{display:flex;gap:8px;align-items:flex-start;margin:8px 0;font-size:14px;font-weight:400}#mTqX label.r small{display:block;color:var(--mute);font-size:12.5px}
+#mTqX ol{margin:6px 0 0;padding-left:20px;font-size:13.5px}#mTqX ol li{margin:3px 0}
+#mTqX .sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:4px 0 12px}#mTqX .sum div{border-radius:10px;padding:8px 10px}#mTqX .sum b{display:block;font-size:20px}#mTqX .sum small{font-size:12px;font-weight:700;color:var(--mute)}
+#mTqX .tabs{display:flex;gap:14px;border-bottom:1px solid var(--line);margin-bottom:8px;font-size:13.5px;flex-wrap:wrap}#mTqX .tabs button{all:unset;cursor:pointer;padding:6px 0}#mTqX .tabs button.on{border-bottom:2px solid var(--ink);font-weight:700}
+#mTqX .tw{display:block;max-height:min(46vh,420px);overflow:auto;border:1px solid var(--line);border-radius:10px}
+#mTqX table{width:100%;border-collapse:collapse;font-size:13.5px;table-layout:fixed}#mTqX th:nth-child(1){width:34%}#mTqX th:nth-child(2){width:96px}#mTqX td{overflow-wrap:anywhere}#mTqX th{position:sticky;top:0;background:var(--card);font-size:12px;color:var(--mute);text-align:left;font-weight:600;padding:7px 8px;z-index:1}#mTqX td{padding:7px 8px;border-top:1px solid var(--line);vertical-align:top}
+#mTqX td small{display:block;color:var(--mute);font-size:12px}#mTqX td select{width:100%;min-height:32px;border:1px solid var(--line);border-radius:8px;padding:0 6px;background:var(--bg);color:var(--ink);font:inherit;font-size:13px;max-width:100%}
+#mTqX .tg{display:inline-block;margin-top:4px;font-size:11.5px;font-weight:700;border-radius:6px;padding:2px 7px;background:var(--warnbg);color:var(--warn);margin-right:4px}
+@media(max-width:600px){#mTqX .sum{grid-template-columns:1fr 1fr}#mTqX th:nth-child(1){width:38%}#mTqX th:nth-child(2){width:72px}}</style>`);
+    document.body.insertAdjacentHTML('beforeend', `<dialog id="mTqX" class="wide" aria-labelledby="tqxT"><div class="mb">
+      <h3 id="tqxT">Isi tanggal asesmen dari Excel</h3>
+      <div id="tqx1"><p style="color:var(--mute);margin:0 0 6px">Excel berisi satu baris per asesi: <b>Nama Asesi</b> dan <b>Tanggal Asesmen</b>. Kolom <b>Asesor</b> dan <b>NIP Asesi</b> membantu pencocokan. Kolom lain diabaikan.</p>
+        <label class="r"><input type="radio" name="tqxS" value="b"><span>Batch ini saja<small id="tqxB"></small></span></label>
+        <label class="r"><input type="radio" name="tqxS" value="a" checked><span>Semua batch<small>Batch dipilih otomatis dari tanggal asesmen</small></span></label>
+        <label class="r"><input type="checkbox" id="tqxO"><span>Timpa tanggal yang sudah terisi<small>Kalau tidak dicentang, tanggal yang sudah ada dibiarkan</small></span></label>
+        <p style="font-size:13px;font-weight:700;margin:12px 0 0">Urutan pencocokan</p>
+        <ol><li><b>NIP asesi</b> sama → langsung cocok.</li><li><b>Nama asesi</b> sama. Kalau ada di beberapa batch, dipilih batch yang rentang tanggal kegiatannya mencakup tanggal asesmen.</li><li>Masih lebih dari satu → dibedakan dengan <b>nama asesor</b>.</li><li>Masih ragu, nama hanya mirip, asesor berbeda, atau tanggal di luar rentang batch → <b>Perlu dicek</b>.</li></ol>
+        <div class="mact"><span class="sp"></span><button type="button" class="btn" data-close>Batal</button><button type="button" class="btn pri" id="tqxPick">Pilih file Excel…</button></div></div>
+      <div id="tqx2" hidden><p id="tqxF" style="color:var(--mute);margin:0 0 8px"></p><div class="sum" id="tqxSum"></div><div class="tabs" id="tqxTabs" role="tablist"></div><div class="tw"><table><thead id="tqxH"></thead><tbody id="tqxBody"></tbody></table></div>
+        <div class="mact"><button type="button" class="btn" id="tqxDl">Unduh yang tidak cocok</button><span class="sp"></span><button type="button" class="btn" data-close>Batal</button><button type="button" class="btn pri" id="tqxGo">Simpan</button></div></div>
+      <input type="file" id="tqxFile" accept=".xlsx,.xls,.csv" hidden></div></dialog>`);
+    const NN = s => String(s || '').toUpperCase().replace(/[^A-Z0-9 ]+/g, ' ').replace(/\b(MUH|MOH|MOCH|MOHD|MHD|MUHAMAD|MOHAMAD|MOHAMMAD|MUCHAMMAD|M)\b/g, 'MUHAMMAD').replace(/\s+/g, ' ').trim();
+    const NIPN = s => String(s ?? '').replace(/\D/g, '');
+    const inR = (a, t) => { const r = bRange(B.get(a.b)); if (r) return t >= r.a && t <= (r.b || r.a); return bYear(B.get(a.b)) === t.slice(0, 4); };
+    const near = (a, t) => { const r = bRange(B.get(a.b)); if (!r) return bYear(B.get(a.b)) === t.slice(0, 4) ? 1 : 999; const d = x => Math.abs(new Date(x) - new Date(t)) / 864e5; return t >= r.a && t <= (r.b || r.a) ? 0 : Math.min(d(r.a), d(r.b || r.a)); };
+    const fuzzy = (q, s) => { if (!q || !s) return false; if (s.startsWith(q) || q.startsWith(s)) return true; const qa = q.split(' '), sa = new Set(s.split(' ')); return qa.length >= 2 && qa.filter(w => sa.has(w) || [...sa].some(x => x.length > 2 && (x.startsWith(w) || w.startsWith(x)))).length >= Math.min(qa.length, sa.size); };
+    let TQ = null, tqTab = 'c';
+    const fmtRS = r => { if (!r.b) return fmtS(r.a); const x = new Date(r.a + 'T00:00:00'), y = new Date(r.b + 'T00:00:00'); return x.getMonth() === y.getMonth() && x.getFullYear() === y.getFullYear() ? `${x.getDate()}–${fmtS(r.b)}` : `${fmtS(r.a)} – ${fmtS(r.b)}`; };
+    const lbA = a => `${a.nama} · ${shortSk(bl(B.get(a.b)))}${(() => { const r = bRange(B.get(a.b)); return r ? ` (${fmtRS(r)})` : ''; })()}`;
+    $('bTglXl').addEventListener('click', () => { closeMenus?.(); if (isGuest() || MOVED) { toast(RO_MSG); return; }
+      const b = homeV ? null : B.get(cur); const rb = document.querySelector('#mTqX input[value="b"]'); rb.disabled = !b; $('tqxB').textContent = b ? `${shortSk(bl(b))}${bRange(b) ? ' · ' + fmtR(bRange(b)) : ''}` : 'Buka batch dulu untuk memakai pilihan ini';
+      document.querySelector(`#mTqX input[value="${b ? 'b' : 'a'}"]`).checked = true; $('tqx1').hidden = false; $('tqx2').hidden = true; $('mTqX').showModal(); });
+    $('tqxPick').addEventListener('click', () => { $('tqxFile').value = ''; $('tqxFile').click(); });
+    $('tqxFile').addEventListener('change', async () => {
+      const f = $('tqxFile').files[0]; if (!f) return; let rows;
+      try { const wb = XLSX.read(await f.arrayBuffer(), { type: 'array', cellDates: true }); rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '', raw: true }); } catch (e) { toast('File tidak bisa dibaca.'); return; }
+      let h = -1, iN = -1, iT = -1, iA = -1, iP = -1;
+      for (let r = 0; r < Math.min(rows.length, 15); r++) { const c = rows[r].map(v => String(v).toLowerCase().trim());
+        const n = c.findIndex(v => /nama/.test(v) && !/asesor/.test(v)), t = c.findIndex(v => /tanggal|tgl/.test(v)); if (n >= 0 && t >= 0) { h = r; iN = n; iT = t; iA = c.findIndex(v => /asesor/.test(v) && !/nip|met/.test(v)); iP = c.findIndex(v => /nip/.test(v) && !/asesor/.test(v)); break; } }
+      if (h < 0) { toast('Kolom Nama Asesi dan Tanggal Asesmen tidak ditemukan.'); return; }
+      const scope = document.querySelector('#mTqX input[name="tqxS"]:checked').value, ow = $('tqxO').checked;
+      const pool = [...A.values()].filter(a => B.has(a.b) && (scope === 'a' || a.b === cur)), byN = new Map(), byP = new Map();
+      for (const a of pool) { const k = NN(a.nama); (byN.get(k) || byN.set(k, []).get(k)).push(a); const p = NIPN(a.nip); if (p.length >= 6) (byP.get(p) || byP.set(p, []).get(p)).push(a); }
+      const out = { ok: [], chk: [], skip: [], none: [] }, used = new Map();
+      for (let r = h + 1; r < rows.length; r++) { const row = rows[r], nm = String(row[iN] ?? '').trim(); if (!nm) continue;
+        const raw = row[iT], t = xlDate(raw), as = iA >= 0 ? String(row[iA] ?? '').trim() : '', nip = iP >= 0 ? NIPN(row[iP]) : '', x = { r: r + 1, nm, t, as, raw: String(raw ?? ''), nip };
+        if (!t) { out.skip.push({ ...x, why: raw === '' ? 'Tanggal kosong' : 'Tanggal tidak terbaca' }); continue; }
+        let c = nip.length >= 6 ? byP.get(nip) || [] : [], why = '';
+        if (!c.length) c = byN.get(NN(nm)) || [];
+        let fuzz = false; if (!c.length) { const q = NN(nm); c = pool.filter(a => fuzzy(q, NN(a.nama))); fuzz = c.length > 0; }
+        if (!c.length) { out.none.push(x); continue; }
+        let pick = null; const all = c;
+        if (c.length > 1) { const inr = c.filter(a => inR(a, t)); if (inr.length === 1) pick = inr[0]; else { const pool2 = inr.length ? inr : c, ua = UP(as); const sa = ua ? pool2.filter(a => UP(a.asesor) === ua) : []; if (sa.length === 1) pick = sa[0]; } }
+        else pick = c[0];
+        if (fuzz) why = 'Nama mirip'; else if (!pick) why = `Nama di ${c.length} batch`; else if (!inR(pick, t)) why = 'Tanggal di luar rentang batch'; else if (as && UP(pick.asesor) !== UP(as)) why = `Asesor berbeda (di aplikasi: ${pick.asesor || '-'})`;
+        const opts = [...all].sort((p, q) => near(p, t) - near(q, t)), best = pick || (opts.length && near(opts[0], t) === 0 && (opts.length === 1 || near(opts[1], t) > 0) ? opts[0] : null);
+        if (why) { out.chk.push({ ...x, why, opts, sel: best?.id || (opts.length === 1 ? opts[0].id : '') }); continue; }
+        if (pick.tglAs === t) { out.skip.push({ ...x, a: pick, why: 'Sudah sama' }); continue; }
+        if (pick.tglAs && !ow) { out.skip.push({ ...x, a: pick, why: `Sudah terisi ${fmtS(pick.tglAs)}` }); continue; }
+        if (used.has(pick.id)) { out.chk.push({ ...x, why: `Asesi sama dengan baris ${used.get(pick.id)}`, opts, sel: '' }); continue; }
+        used.set(pick.id, x.r); out.ok.push({ ...x, a: pick });
+      }
+      TQ = { out, f: f.name, n: rows.length - h - 1, scope, ow }; tqTab = out.chk.length ? 'c' : 'o'; $('tqx1').hidden = true; $('tqx2').hidden = false; tqDraw();
+    });
+    const tqDraw = () => { const { out } = TQ, k = { c: out.chk, o: out.ok, s: out.skip, n: out.none };
+      $('tqxF').textContent = `${TQ.f} · ${out.ok.length + out.chk.length + out.skip.length + out.none.length} baris · cakupan ${TQ.scope === 'a' ? 'semua batch' : 'batch ini'}`;
+      $('tqxSum').innerHTML = `<div style="background:var(--okbg)"><small>Akan diisi</small><b style="color:var(--ok)">${out.ok.length}</b></div><div style="background:var(--warnbg)"><small>Perlu dicek</small><b style="color:var(--warn)">${out.chk.length}</b></div><div style="background:light-dark(#eef0f4,#232a33)"><small>Dilewati</small><b>${out.skip.length}</b></div><div style="background:var(--badbg)"><small>Tidak ditemukan</small><b style="color:var(--bad)">${out.none.length}</b></div>`;
+      $('tqxTabs').innerHTML = [['c', 'Perlu dicek', out.chk], ['o', 'Akan diisi', out.ok], ['s', 'Dilewati', out.skip], ['n', 'Tidak ditemukan', out.none]].map(([id, l, xs]) => `<button type="button" role="tab" data-tqt="${id}" class="${tqTab === id ? 'on' : ''}" aria-selected="${tqTab === id}">${l} (${xs.length})</button>`).join('');
+      const xs = k[tqTab], hd = tqTab === 'c' ? '<tr><th>Baris Excel</th><th>Tanggal</th><th>Masuk ke</th></tr>' : '<tr><th>Baris Excel</th><th>Tanggal</th><th>' + (tqTab === 'n' ? 'Keterangan' : 'Asesi di aplikasi') + '</th></tr>';
+      $('tqxH').innerHTML = hd;
+      $('tqxBody').innerHTML = xs.length ? xs.map((x, i) => `<tr><td><b>${esc(x.nm)}</b><small>Baris ${x.r}${x.as ? ' · Asesor: ' + esc(x.as) : ''}</small></td><td>${x.t ? fmtS(x.t) : esc(x.raw || '–')}</td><td>${
+        tqTab === 'c' ? `<select data-tqc="${i}" aria-label="Pilih asesi untuk ${esc(x.nm)}"><option value="">— jangan diisi —</option>${x.opts.map(a => `<option value="${esc(a.id)}"${a.id === x.sel ? ' selected' : ''}>${esc(lbA(a))}${a.tglAs ? ' · sekarang ' + fmtS(a.tglAs) : ''}</option>`).join('')}</select><small><span class="tg">${esc(x.why)}</span></small>`
+        : tqTab === 'n' ? 'Nama tidak ada di ' + (TQ.scope === 'a' ? 'aplikasi' : 'batch ini') : `${x.a ? esc(lbA(x.a)) : ''}${x.why ? `<small>${esc(x.why)}</small>` : ''}`}</td></tr>`).join('') : '<tr><td colspan="3" style="color:var(--mute)">Tidak ada.</td></tr>';
+      const n = out.ok.length + out.chk.filter(x => x.sel).length; $('tqxGo').textContent = `Simpan ${n} tanggal`; $('tqxGo').disabled = !n; $('tqxDl').disabled = !(out.none.length + out.chk.filter(x => !x.sel).length + out.skip.length); };
+    $('mTqX').addEventListener('click', e => { const t = e.target.closest('[data-tqt]'); if (t) { tqTab = t.dataset.tqt; tqDraw(); } });
+    $('mTqX').addEventListener('change', e => { const s = e.target.closest('[data-tqc]'); if (s) { TQ.out.chk[+s.dataset.tqc].sel = s.value; tqDraw(); } });
+    $('tqxGo').addEventListener('click', () => { if (!TQ) return; const L = [...TQ.out.ok.map(x => [x.a.id, x.t]), ...TQ.out.chk.filter(x => x.sel).map(x => [x.sel, x.t])], seen = new Set(); let n = 0;
+      for (const [id, t] of L) { if (seen.has(id)) continue; seen.add(id); if (setTgl(id, t)) n++; }
+      render(); $('mTqX').close(); toast(`Tanggal asesmen ${n} asesi tersimpan.`); TQ = null; });
+    $('tqxDl').addEventListener('click', async () => { if (!TQ) return; const { out } = TQ, aoa = [['Baris Excel', 'Nama asesi', 'Asesor', 'Tanggal (Excel)', 'Status', 'Keterangan']];
+      for (const x of out.chk.filter(x => !x.sel)) aoa.push([x.r, x.nm, x.as, x.raw || x.t, 'Perlu dicek', x.why]);
+      for (const x of out.none) aoa.push([x.r, x.nm, x.as, x.raw || x.t, 'Tidak ditemukan', '']);
+      for (const x of out.skip) aoa.push([x.r, x.nm, x.as, x.raw || x.t, 'Dilewati', x.why]);
+      const ws = XLSX.utils.aoa_to_sheet(aoa); ws['!cols'] = [{ wch: 11 }, { wch: 34 }, { wch: 28 }, { wch: 16 }, { wch: 16 }, { wch: 44 }]; const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Tidak cocok');
+      if (await saveBuf('Tanggal asesmen tidak cocok', XLSX.write(wb, { bookType: 'xlsx', type: 'array' }))) toast('Daftar diunduh.'); });
   }
 })();
 
