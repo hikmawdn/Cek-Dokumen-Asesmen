@@ -467,7 +467,7 @@ dialog .mb>.mact:last-child{position:sticky;bottom:0;z-index:3;background:var(--
 .foot{max-width:1240px;margin:8px auto 0;padding:18px clamp(16px,4vw,40px) 28px;border-top:1px solid var(--line);color:var(--mute);font-size:13px;line-height:1.6;text-align:center}
 .foot b{color:var(--ink);font-weight:600}
 </style>
-<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Versi 20261229.1037</span></footer>
+<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Versi 20261229.1102</span></footer>
 <script>document.getElementById('fYear').textContent = new Date().getFullYear();</script>
 
 <dialog id="mUp"><div class="mb">
@@ -4432,8 +4432,8 @@ button.rwB{cursor:pointer}button.rwB:hover{border-color:var(--ink)}
 #mTgl td.no{color:var(--mute)}#mTgl .ap{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-top:12px}#mTgl .ap label{font-weight:600;font-size:14px}#mTgl .ap input{display:block;margin-top:4px;min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg);color:var(--ink);font:inherit}
 #mTgl .ap small{color:var(--mute);font-size:13px}#mTgl .ap .sp{flex:1}
 #mMlp label{display:block;font-weight:600;margin-top:10px}#mMlp select,#mMlp input{display:block;width:100%;margin-top:5px;min-height:42px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg);color:var(--ink);font:inherit;font-weight:400}
-#mMlp .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 10px}#mMlp .inf{margin-top:12px;font-size:13.5px;color:var(--mute)}#mMlp .inf b{color:var(--ink)}#mMlp .wr{color:var(--warn)}
-@media(max-width:600px){#mMlp .g3{grid-template-columns:1fr 1fr}}
+#mMlp .g2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}#mMlp .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 10px}#mMlp .inf{margin-top:12px;font-size:13.5px;color:var(--mute)}#mMlp .inf b{color:var(--ink)}#mMlp .wr{color:var(--warn)}
+@media(max-width:600px){#mMlp .g2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}#mMlp .g3{grid-template-columns:1fr 1fr}}
 </style>`);
 
   // status asesor di form Ubah asesor
@@ -4476,14 +4476,14 @@ button.rwB{cursor:pointer}button.rwB:hover{border-color:var(--ink)}
   /* ===== perolehan MLP asesor ===== */
   const MLPB = ['JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN', 'JUL', 'AGUST', 'SEP', 'OKT', 'NOV', 'DES'];
   document.body.insertAdjacentHTML('beforeend', `<dialog id="mMlp" aria-labelledby="mlT"><div class="mb">
-    <h3 id="mlT">Unduh perolehan MLP asesor</h3>
-    <p style="color:var(--mute);margin:0">Satu baris per asesor per tanggal sertifikasi. Asesor Aktif UG tidak mendapat poin.</p>
+    <h3 id="mlT">Unduh perolehan MLP &amp; honor asesor</h3>
+    <p style="color:var(--mute);margin:0">Satu baris per asesor per tanggal sertifikasi. Aktif UG: poin 0 · Aktif OG: poin MLP · Aktif Pensiun: honor di sheet terpisah · Tidak aktif: tidak dihitung.</p>
     <div class="g3"><label>Tahun <select id="mlY"></select></label><label>Dari bulan <select id="mlA"></select></label><label>Sampai bulan <select id="mlB"></select></label></div>
-    <label>Poin per asesi (MLP) <input id="mlP" type="number" min="0" step="1" value="200" inputmode="numeric"></label>
+    <div class="g2"><label>Poin per asesi (MLP) <input id="mlP" type="number" min="0" step="1" value="200" inputmode="numeric"></label><label>Honor per asesi (Rp) <input id="mlH" type="number" min="0" step="1000" value="500000" inputmode="numeric"></label></div>
     <div class="inf" id="mlI"></div>
     <div class="mact"><span class="sp"></span><button type="button" class="btn" data-close>Batal</button><button type="button" class="btn pri" id="mlGo">Unduh</button></div>
   </div></dialog>`);
-  $('maRk').insertAdjacentHTML('afterend', '<button id="maMlp">Unduh perolehan MLP asesor</button>');
+  $('maRk').insertAdjacentHTML('afterend', '<button id="maMlp">Unduh perolehan MLP &amp; honor asesor</button>');
   const mlRange = () => { const y = $('mlY').value, a = +$('mlA').value, b = +$('mlB').value; return [`${y}-${String(Math.min(a, b) + 1).padStart(2, '0')}-01`, `${y}-${String(Math.max(a, b) + 1).padStart(2, '0')}-31`, Math.min(a, b), Math.max(a, b), y]; };
   const mlData = () => { const [d1, d2] = mlRange(), per = new Map(); let miss = 0;
     for (const a of A.values()) { if (!a.asesor || !B.has(a.b)) continue; const t = asTglOf(a), b = B.get(a.b);
@@ -4491,7 +4491,8 @@ button.rwB{cursor:pointer}button.rwB:hover{border-color:var(--ink)}
       if (t < d1 || t > d2) continue; const n = UP(a.asesor), k = t + '|' + skB(b) + '|' + (b.batch || ''); const o = per.get(n) || per.set(n, new Map()).get(n); const x = o.get(k) || o.set(k, { t, sk: skB(b), bat: b.batch || '', n: 0 }).get(k); x.n++; }
     return { per, miss }; };
   const mlInfo = () => { const { per, miss } = mlData(), n = [...per.values()].reduce((s, m) => s + [...m.values()].reduce((q, x) => q + x.n, 0), 0);
-    $('mlI').innerHTML = `<b>${per.size}</b> asesor · <b>${n}</b> asesi pada periode ini.${miss ? `<br><span class="wr">⚠ ${miss} asesi di batch periode ini belum punya tanggal asesmen dan tidak masuk laporan. Lengkapi lewat Atur tanggal asesmen di batch.</span>` : ''}`; $('mlGo').disabled = !per.size; };
+    const ks = [...per.keys()], cnt = f => ks.filter(f).length, off = cnt(k => asOff[k]), pn = cnt(k => !asOff[k] && asSt[k] === 'PN');
+    $('mlI').innerHTML = `<b>${per.size}</b> asesor · <b>${n}</b> asesi pada periode ini: <b>${per.size - pn - off}</b> di sheet MLP, <b>${pn}</b> di sheet Honor pensiun${off ? `, <b>${off}</b> Tidak aktif (tidak dihitung)` : ''}.${miss ? `<br><span class="wr">⚠ ${miss} asesi di batch periode ini belum punya tanggal asesmen dan tidak masuk laporan. Lengkapi lewat Atur tanggal asesmen di batch.</span>` : ''}`; $('mlGo').disabled = !per.size; };
   $('maMlp').addEventListener('click', () => {
     closeMenus?.(); if (!isAdmin()) { toast(ADMIN_MSG); return; }
     const ys = [...new Set([...A.values()].map(a => asTglOf(a).slice(0, 4)).filter(Boolean))].sort().reverse(), now = new Date(), cy = String(now.getFullYear());
@@ -4505,29 +4506,47 @@ button.rwB{cursor:pointer}button.rwB:hover{border-color:var(--ink)}
   const col = i => { let s = ''; i++; while (i) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
   $('mlGo').addEventListener('click', async () => {
     if (!window.JSZip) { toast('Pembuat Excel belum termuat.'); return; }
-    const [, , mA, mB, y] = mlRange(), pts = Math.max(0, parseInt($('mlP').value, 10) || 0), { per, miss } = mlData(), per_ = `${MLPB[mA]}${mA !== mB ? '-' + MLPB[mB] : ''} ${y}`;
+    const [, , mA, mB, y] = mlRange(), pts = Math.max(0, parseInt($('mlP').value, 10) || 0), hon = Math.max(0, parseInt(String($('mlH').value).replace(/\D/g, ''), 10) || 0), { per, miss } = mlData(), per_ = `${MLPB[mA]}${mA !== mB ? '-' + MLPB[mB] : ''} ${y}`;
+    const all = [...per.keys()].sort((a, b) => a.localeCompare(b, 'id')), off = all.filter(n => asOff[n]), pn = all.filter(n => !asOff[n] && asSt[n] === 'PN'), ml = all.filter(n => !asOff[n] && asSt[n] !== 'PN');
+    const nOf = n => [...per.get(n).values()].reduce((q, x) => q + x.n, 0);
     const C = (r, c, v, s, kind) => { const ref = col(c) + r; if (v === null || v === undefined || v === '') return s ? `<c r="${ref}" s="${s}"/>` : '';
       if (kind === 'f') return `<c r="${ref}" s="${s}"><f>${X(v)}</f></c>`; if (typeof v === 'number') return `<c r="${ref}" s="${s}"><v>${v}</v></c>`;
       return `<c r="${ref}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${X(v)}</t></is></c>`; };
-    const H = ['NO', 'NIP', 'NAMA', 'STATUS ASESOR', 'POSISI', 'DEPARTMENT', 'GROUP', `JUMLAH ASESI\n(${per_})`, 'JUMLAH ASESI\nPER TANGGAL', `JUMLAH POIN\n(1 ASESI = ${pts}MLP)`, 'SKEMA SERTIFIKASI', 'BATCH', 'TANGGAL SERTIFIKASI', 'SURAT TUGAS', 'BAST', 'ABSEN'];
-    const rows = [`<row r="1" ht="34" customHeight="1">${H.map((h, i) => C(1, i, h, 1)).join('')}</row>`]; let r = 1, no = 0;
-    for (const n of [...per.keys()].sort((a, b) => a.localeCompare(b, 'id'))) { const items = [...per.get(n).values()].sort((a, b) => a.t.localeCompare(b.t) || a.sk.localeCompare(b.sk)), f = r + 1, l = r + items.length, stl = asStL(n).replace(' (status belum dipilih)', ''); no++;
-      items.forEach((x, j) => { r++;
-        rows.push(`<row r="${r}">${[C(r, 0, j ? '' : no, 3), C(r, 1, j ? '' : (asNip[n] || ''), 6), C(r, 2, n, 2), C(r, 3, stl, 2), C(r, 4, '', 2), C(r, 5, '', 2), C(r, 6, '', 2),
-          j ? C(r, 7, '', 4) : C(r, 7, `SUM(I${f}:I${l})`, 4, 'f'), C(r, 8, x.n, 4), C(r, 9, `IF(D${r}="Aktif UG",0,I${r}*${pts})`, 3, 'f'), C(r, 10, skFull(x.sk), 2), C(r, 11, x.bat, 2),
-          `<c r="M${r}" s="5"><v>${serial(x.t)}</v></c>`, C(r, 13, '', 3), C(r, 14, '', 3), C(r, 15, '', 3)].join('')}</row>`); }); }
-    const tr = r + 1; rows.push(`<row r="${tr}">${[C(tr, 0, '', 7), C(tr, 1, '', 7), C(tr, 2, 'TOTAL', 7), C(tr, 3, '', 7), C(tr, 4, '', 7), C(tr, 5, '', 7), C(tr, 6, '', 7), C(tr, 7, `SUM(I2:I${r})`, 8, 'f'), C(tr, 8, `SUM(I2:I${r})`, 8, 'f'), C(tr, 9, `SUM(J2:J${r})`, 8, 'f')].join('')}</row>`);
-    const W = [4, 12, 32, 15, 30, 30, 30, 17, 14, 20, 32, 9, 14, 10, 8, 8];
-    const sh1 = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetViews><sheetView workbookViewId="0"><pane xSplit="3" ySplit="1" topLeftCell="D2" activePane="bottomRight" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>${W.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${rows.join('')}</sheetData><pageSetup orientation="landscape"/></worksheet>`;
-    const now = new Date(), K = [['Perolehan MLP asesor · Materi Uji Kompetensi · LSP Bank Mandiri'], ['Periode', `${BLF[mA]}${mA !== mB ? '–' + BLF[mB] : ''} ${y}`], ['Poin per asesi', `${pts} MLP`], ['Aturan poin', 'Asesor berstatus Aktif UG tidak mendapat poin (JUMLAH POIN = 0)'], ['Susunan', 'Satu baris per asesor per tanggal sertifikasi; JUMLAH ASESI (periode) ada di baris pertama tiap asesor'], ['Dasar hitung', 'Tanggal asesmen per asesi; kalau kosong dan batch 1 hari, tanggal batch'], ...(miss ? [['Belum masuk', `${miss} asesi di batch periode ini belum punya tanggal asesmen`]] : []), ['Kolom manual', 'POSISI, DEPARTMENT, GROUP, SURAT TUGAS, BAST, ABSEN diisi sendiri'], ['Dibuat', `${now.toLocaleString('id-ID')}${myName ? ' oleh ' + myName : ''}`]];
-    const sh2 = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="1" width="16" customWidth="1"/><col min="2" max="2" width="90" customWidth="1"/></cols><sheetData>${K.map((k, i) => `<row r="${i + 1}">${C(i + 1, 0, k[0], i ? 9 : 9)}${k[1] ? C(i + 1, 1, k[1], 0) : ''}</row>`).join('')}</sheetData></worksheet>`;
-    const sn = ('MLP ' + per_).replace(/[\[\]:*?\/\\]/g, '').slice(0, 31);
-    const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="d\\-mmm\\-yy"/></numFmts>
+    // mode 'mlp' : NO NIP NAMA STATUS POSISI DEPT GROUP | TOT PER POIN | SKEMA BATCH TGL | ST BAST ABSEN
+    // mode 'hon' : NO NIP NAMA STATUS | TOT PER HONOR | SKEMA BATCH TGL | ST BAST ABSEN
+    const build = (names, mode) => {
+      const M = mode === 'mlp', o = M ? 3 : 0, cT = 4 + o, cP = 5 + o, cV = 6 + o, L = col;
+      const H = M ? ['NO', 'NIP', 'NAMA', 'STATUS ASESOR', 'POSISI', 'DEPARTMENT', 'GROUP', `JUMLAH ASESI\n(${per_})`, 'JUMLAH ASESI\nPER TANGGAL', `JUMLAH POIN\n(1 ASESI = ${pts}MLP)`, 'SKEMA SERTIFIKASI', 'BATCH', 'TANGGAL SERTIFIKASI', 'SURAT TUGAS', 'BAST', 'ABSEN']
+        : ['NO', 'NIP', 'NAMA', 'STATUS ASESOR', `JUMLAH ASESI\n(${per_})`, 'JUMLAH ASESI\nPER TANGGAL', `HONOR (Rp)\n(1 ASESI = Rp${hon.toLocaleString('id-ID')})`, 'SKEMA SERTIFIKASI', 'BATCH', 'TANGGAL SERTIFIKASI', 'SURAT TUGAS', 'BAST', 'ABSEN'];
+      const rows = [`<row r="1" ht="34" customHeight="1">${H.map((h, i) => C(1, i, h, 1)).join('')}</row>`]; let r = 1, no = 0;
+      for (const n of names) { const items = [...per.get(n).values()].sort((a, b) => a.t.localeCompare(b.t) || a.sk.localeCompare(b.sk)), f = r + 1, l = r + items.length, stl = asStL(n).replace(' (status belum dipilih)', ''); no++;
+        items.forEach((x, j) => { r++; const cells = [C(r, 0, j ? '' : no, 3), C(r, 1, j ? '' : (asNip[n] || ''), 6), C(r, 2, n, 2), C(r, 3, stl, 2)];
+          if (M) cells.push(C(r, 4, '', 2), C(r, 5, '', 2), C(r, 6, '', 2));
+          cells.push(j ? C(r, cT, '', 4) : C(r, cT, `SUM(${L(cP)}${f}:${L(cP)}${l})`, 4, 'f'), C(r, cP, x.n, 4),
+            M ? C(r, cV, `IF(D${r}="Aktif UG",0,${L(cP)}${r}*${pts})`, 3, 'f') : C(r, cV, `${L(cP)}${r}*${hon}`, 10, 'f'),
+            C(r, cV + 1, skFull(x.sk), 2), C(r, cV + 2, x.bat, 2), `<c r="${L(cV + 3)}${r}" s="5"><v>${serial(x.t)}</v></c>`, C(r, cV + 4, '', 3), C(r, cV + 5, '', 3), C(r, cV + 6, '', 3));
+          rows.push(`<row r="${r}">${cells.join('')}</row>`); }); }
+      const tr = r + 1, tc = []; for (let c = 0; c < cT; c++) tc.push(C(tr, c, c === 2 ? 'TOTAL' : '', 7));
+      const last = Math.max(r, 2); tc.push(C(tr, cT, `SUM(${L(cP)}2:${L(cP)}${last})`, 8, 'f'), C(tr, cP, `SUM(${L(cP)}2:${L(cP)}${last})`, 8, 'f'), C(tr, cV, `SUM(${L(cV)}2:${L(cV)}${last})`, M ? 8 : 11, 'f'));
+      rows.push(`<row r="${tr}">${tc.join('')}</row>`);
+      const W = M ? [4, 12, 32, 15, 30, 30, 30, 17, 14, 20, 32, 9, 14, 10, 8, 8] : [4, 12, 32, 15, 17, 14, 22, 32, 9, 14, 10, 8, 8];
+      return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetViews><sheetView workbookViewId="0"${M ? ' tabSelected="1"' : ''}><pane xSplit="3" ySplit="1" topLeftCell="D2" activePane="bottomRight" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>${W.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${rows.join('')}</sheetData><pageSetup orientation="landscape"/></worksheet>`; };
+    const sh1 = build(ml, 'mlp'), sh2 = build(pn, 'hon');
+    const now = new Date(), nOff = off.reduce((q, n) => q + nOf(n), 0);
+    const K = [['Perolehan MLP dan honor asesor · Materi Uji Kompetensi · LSP Bank Mandiri'], ['Periode', `${BLF[mA]}${mA !== mB ? '–' + BLF[mB] : ''} ${y}`],
+      ['Aktif UG', 'Masuk sheet MLP, JUMLAH POIN = 0'], ['Aktif OG', `Masuk sheet MLP, 1 asesi = ${pts} MLP`], ['Aktif Pensiun', `Hanya di sheet Honor pensiun, 1 asesi = Rp${hon.toLocaleString('id-ID')} (tanpa poin MLP)`],
+      ['Tidak aktif', off.length ? `Tidak dihitung dan tidak masuk laporan (periode ini: ${off.length} asesor, ${nOff} asesi: ${off.join(', ')})` : 'Tidak dihitung dan tidak masuk laporan (periode ini: tidak ada)'],
+      ...(ml.some(n => !AS_ST[asSt[n]]) ? [['Status belum dipilih', `Dihitung seperti Aktif OG: ${ml.filter(n => !AS_ST[asSt[n]]).join(', ')}. Pilih statusnya di Data master asesor.`]] : []),
+      ['Status', 'Mengikuti status asesor saat laporan diunduh'], ['Susunan', 'Satu baris per asesor per tanggal sertifikasi; JUMLAH ASESI (periode) ada di baris pertama tiap asesor'], ['Dasar hitung', 'Tanggal asesmen per asesi; kalau kosong dan batch 1 hari, tanggal batch'],
+      ...(miss ? [['Belum masuk', `${miss} asesi di batch periode ini belum punya tanggal asesmen`]] : []), ['Kolom manual', 'POSISI, DEPARTMENT, GROUP, SURAT TUGAS, BAST, ABSEN diisi sendiri'], ['Dibuat', `${now.toLocaleString('id-ID')}${myName ? ' oleh ' + myName : ''}`]];
+    const sh3 = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="1" width="18" customWidth="1"/><col min="2" max="2" width="100" customWidth="1"/></cols><sheetData>${K.map((k, i) => `<row r="${i + 1}">${C(i + 1, 0, k[0], 9)}${k[1] ? C(i + 1, 1, k[1], 0) : ''}</row>`).join('')}</sheetData></worksheet>`;
+    const nm = t => (t + ' ' + per_).replace(/[\[\]:*?\/\\]/g, '').slice(0, 31), sn1 = nm('MLP'), sn2 = nm('Honor pensiun');
+    const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="164" formatCode="d\\-mmm\\-yy"/><numFmt numFmtId="165" formatCode="&quot;Rp&quot;#,##0"/></numFmts>
 <fonts count="2"><font><sz val="11"/><name val="Times New Roman"/></font><font><b/><sz val="11"/><name val="Times New Roman"/></font></fonts>
 <fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill></fills>
 <borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FF999999"/></left><right style="thin"><color rgb="FF999999"/></right><top style="thin"><color rgb="FF999999"/></top><bottom style="thin"><color rgb="FF999999"/></bottom><diagonal/></border></borders>
 <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
-<cellXfs count="10"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+<cellXfs count="12"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
 <xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
 <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>
 <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
@@ -4536,16 +4555,18 @@ button.rwB{cursor:pointer}button.rwB:hover{border-color:var(--ink)}
 <xf numFmtId="49" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>
 <xf numFmtId="0" fontId="1" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1"/>
 <xf numFmtId="0" fontId="1" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center"/></xf>
-<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs>
+<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+<xf numFmtId="165" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+<xf numFmtId="165" fontId="1" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right"/></xf></cellXfs>
 <cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
-    const z = new JSZip(), CT = 'application/vnd.openxmlformats-officedocument.spreadsheetml';
-    z.file('[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${CT}.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="${CT}.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="${CT}.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="${CT}.styles+xml"/></Types>`, { createFolders: false });
-    z.file('_rels/.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`, { createFolders: false });
-    z.file('xl/workbook.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView/></bookViews><sheets><sheet name="${X(sn)}" sheetId="1" r:id="rId1"/><sheet name="Keterangan" sheetId="2" r:id="rId2"/></sheets><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>`, { createFolders: false });
-    z.file('xl/_rels/workbook.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`, { createFolders: false });
-    z.file('xl/styles.xml', styles, { createFolders: false }); z.file('xl/worksheets/sheet1.xml', sh1, { createFolders: false }); z.file('xl/worksheets/sheet2.xml', sh2, { createFolders: false });
+    const z = new JSZip(), CT = 'application/vnd.openxmlformats-officedocument.spreadsheetml', NF = { createFolders: false };
+    z.file('[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${CT}.sheet.main+xml"/>${[1, 2, 3].map(i => `<Override PartName="/xl/worksheets/sheet${i}.xml" ContentType="${CT}.worksheet+xml"/>`).join('')}<Override PartName="/xl/styles.xml" ContentType="${CT}.styles+xml"/></Types>`, NF);
+    z.file('_rels/.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`, NF);
+    z.file('xl/workbook.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView/></bookViews><sheets><sheet name="${X(sn1)}" sheetId="1" r:id="rId1"/><sheet name="${X(sn2)}" sheetId="2" r:id="rId2"/><sheet name="Keterangan" sheetId="3" r:id="rId3"/></sheets><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>`, NF);
+    z.file('xl/_rels/workbook.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${[1, 2, 3].map(i => `<Relationship Id="rId${i}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i}.xml"/>`).join('')}<Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`, NF);
+    z.file('xl/styles.xml', styles, NF); z.file('xl/worksheets/sheet1.xml', sh1, NF); z.file('xl/worksheets/sheet2.xml', sh2, NF); z.file('xl/worksheets/sheet3.xml', sh3, NF);
     const buf = await z.generateAsync({ type: 'arraybuffer', compression: 'DEFLATE', mimeType: CT + '.sheet' });
-    if (await saveBuf('Perolehan MLP asesor ' + per_, buf)) { $('mMlp').close(); toast('Laporan MLP diunduh.'); }
+    if (await saveBuf('Perolehan MLP dan honor asesor ' + per_, buf)) { $('mMlp').close(); toast('Laporan MLP & honor diunduh.'); }
   });
 
   /* ===== Cek MUK: atur tanggal asesmen (halaman utama saja) ===== */
