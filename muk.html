@@ -468,7 +468,7 @@ dialog .mb>.mact:last-child{position:sticky;bottom:0;z-index:3;background:var(--
 .foot{max-width:1240px;margin:8px auto 0;padding:18px clamp(16px,4vw,40px) 28px;border-top:1px solid var(--line);color:var(--mute);font-size:13px;line-height:1.6;text-align:center}
 .foot b{color:var(--ink);font-weight:600}
 </style>
-<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Buat MUK · Versi 20261229.1359</span></footer>
+<footer class="foot">© <span id="fYear">2026</span> <b>Lembaga Sertifikasi Profesi (LSP) Bank Mandiri</b><br>Hikmawati DN<br><span style="font-size:12px">Buat MUK · Versi 20261230.0908</span></footer>
 <script>document.getElementById('fYear').textContent = new Date().getFullYear();</script>
 
 <dialog id="mUp"><div class="mb">
@@ -5866,6 +5866,258 @@ $('mkeOk').addEventListener('click', async () => {
   mkSel = id; mkPut(id, m); document.body.classList.add('bkDet'); toast(mkEid ? 'Kegiatan diperbarui.' : 'Kegiatan dibuat.');
 });
 
+/* ---------- menu dikelompokkan · panduan "?" · perlu dilengkapi · keluar otomatis ---------- */
+{
+  const PART_X = window.MUK_PART || 'index';
+  document.head.insertAdjacentHTML('beforeend', `<style>
+.pop .mh{font-size:11px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;padding:9px 12px 2px;border-top:1px solid var(--line);margin-top:4px}
+#popMore,#popMa{min-width:min(300px,calc(100vw - 24px))}#popMore>button,#popMa>button{height:auto;padding-top:8px;padding-bottom:8px;line-height:1.3}
+@media(max-width:600px){.lkB .x{top:10px;transform:none}}
+.pop .mh.f{border-top:0;margin-top:0;padding-top:4px}.pop .mh[hidden]{display:none}
+.qh{display:inline-grid;place-items:center;width:19px;height:19px;min-height:0;padding:0;border-radius:50%;border:1.5px solid var(--mute);background:var(--bg);color:var(--mute);font:800 11px/1 system-ui,sans-serif;cursor:pointer;margin-left:6px;vertical-align:1px;flex:none}
+.qh:hover,.qh[aria-expanded=true]{border-color:var(--blue-tx);color:var(--blue-tx)}
+.qTip{position:fixed;z-index:2147483000;max-width:min(330px,calc(100vw - 24px));background:light-dark(#101418,#eef1f4);color:light-dark(#fff,#101418);border-radius:10px;padding:10px 12px;font-size:13px;font-weight:400;line-height:1.45;box-shadow:0 10px 30px #0000004d;text-align:left;text-transform:none;letter-spacing:0;white-space:normal}
+.qTip b{color:light-dark(#ffd84a,#7a5200)}.qTip p{margin:0}.qTip p+p{margin-top:6px}
+.lkB{position:relative;display:flex;gap:10px;align-items:center;padding-right:44px!important;background:var(--warnbg);color:var(--warn);border-radius:12px;padding:10px 14px;font-size:14px;margin:0 0 14px;flex-wrap:wrap}
+.lkB b{font-weight:800}.lkB .t{flex:1;min-width:200px}.lkB .btn{min-height:34px;font-size:13.5px}.lkB .x{position:absolute;top:50%;right:8px;transform:translateY(-50%);border:0;background:none;color:var(--warn);font-size:20px;line-height:1;cursor:pointer;padding:0 4px;min-height:0}
+#mLkp .sub{margin:0 0 12px;color:var(--mute);font-size:13.5px}
+.lkG{border:1px solid var(--line);border-radius:12px;margin-top:10px;overflow:hidden}
+.lkG>.h{display:flex;gap:10px;align-items:center;padding:10px 12px;background:var(--card);font-weight:700;font-size:14px}
+.lkG>.h .ic{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:14px;background:var(--bg);flex:none}
+.lkG>.h .n{margin-left:auto;font-size:12px;font-weight:700;border-radius:999px;padding:1px 9px;background:var(--warnbg);color:var(--warn)}
+.lkI{display:flex;gap:10px;align-items:center;padding:9px 12px;border-top:1px solid var(--line);font-size:13.5px;flex-wrap:wrap}
+.lkI .x{flex:1;min-width:180px}.lkI small{display:block;color:var(--mute);font-size:12.5px}.lkI .btn{min-height:32px;font-size:12.5px;padding:0 11px}
+.lkM{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:9px 12px;font:inherit;font-size:13px;font-weight:600;color:var(--blue-tx);cursor:pointer}
+.lkOk{padding:18px 4px 6px;text-align:center;color:var(--ok);font-weight:600}
+#mLkC ol{margin:8px 0 0;padding-left:20px;font-size:14px;line-height:1.55}#mLkC li{margin:4px 0}#mLkC code{background:var(--card);border-radius:5px;padding:1px 5px;font-size:13px}
+#mIdle .cd{font-size:34px;font-weight:800;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+</style>`);
+
+  /* ===== 2 · menu ⋯ dikelompokkan ===== */
+  const mGroups = (pop, groups) => {
+    const P = $(pop); if (!P) return;
+    for (const [title, ids] of groups) {
+      const bs = ids.map(id => $(id)).filter(Boolean); if (!bs.length) continue;
+      const h = document.createElement('div'); h.className = 'mh'; h.textContent = title; h.setAttribute('role', 'presentation');
+      P.append(h); bs.forEach(b => P.append(b));
+    }
+    const sync = () => { let first = true;
+      P.querySelectorAll('.mh').forEach(h => { let n = h.nextElementSibling, any = false;
+        while (n && !n.classList.contains('mh')) { if (!n.hidden && getComputedStyle(n).display !== 'none') any = true; n = n.nextElementSibling; }
+        h.hidden = !any; h.classList.toggle('f', any && first); if (any) first = false; }); };
+    document.addEventListener('click', e => { if (e.target.closest(`[data-menu="${pop}"]`)) setTimeout(sync, 0); }, true);
+    sync();
+  };
+
+  /* ===== 3 · panduan "?" ===== */
+  const QH = {
+    st: '<p><b>Aktif UG</b>: tidak dapat poin MLP (poin 0).</p><p><b>Aktif OG</b>: dapat poin MLP.</p><p><b>Aktif Pensiun</b>: tidak dapat poin, dibayar honor per asesi di sheet terpisah.</p><p><b>Tidak aktif</b>: tidak dihitung di laporan MLP dan honor.</p>',
+    tglas: '<p>Tanggal sesi asesi ini. Asesi di batch yang sama boleh beda tanggal.</p><p>Kalau kosong dan batch hanya 1 hari, tanggal batch yang dipakai. Dasar hitung tanggal sertifikasi asesor dan laporan MLP.</p>',
+    tgkeg: '<p>Tanggal pelaksanaan batch, bukan tanggal upload. Menentukan bulan batch di grafik dashboard.</p><p>Kalau batch berlangsung beberapa hari, isi juga tanggal sampai.</p>',
+    tren: '<p>Tinggi batang = jumlah asesi per bulan, menurut tanggal kegiatan batch. Bagian <b>merah</b> = asesi yang dokumennya tidak lengkap.</p><p>Garis putus-putus = rata-rata per bulan. Batch tanpa tanggal kegiatan dikumpulkan di "Tanpa tanggal".</p>',
+    tl: '<p>Batch yang masih punya asesi tidak lengkap, belum dicek, atau belum discan.</p><p><b>Tinggi</b> = 20% atau lebih asesinya tidak lengkap. <b>Sedang</b> = kurang dari 20%. Tombol di kanan langsung membuka asesi yang dimaksud.</p>',
+    kpi: '<p>Angka dihitung sesuai filter di atas (tahun, skema, status batch, asesor). Klik kartu untuk membuka asesinya di Cek MUK.</p><p>Persen kenaikan dibandingkan dengan tahun sebelumnya.</p>',
+    rw: '<p>Semua asesi yang pernah diases asesor ini di aplikasi, dari semua batch.</p><p>Tanggal sertifikasi diambil dari tanggal asesmen tiap asesi. File unduhan berisi NIP asesi, jadi khusus admin.</p>',
+    mlp: '<p>Satu baris per asesor per tanggal asesmen. Poin = jumlah asesi × poin per asesi; Aktif UG tetap tercantum dengan poin 0.</p><p>Aktif Pensiun masuk sheet Honor (jumlah asesi × honor). Asesor yang statusnya belum dipilih ikut sheet MLP dan dicatat di sheet Keterangan.</p><p>Asesi tanpa tanggal asesmen tidak terhitung, jadi lengkapi dulu lewat <b>Perlu dilengkapi</b>.</p>',
+    tq: '<p>Centang asesi, isi tanggal, lalu klik Terapkan. Asesi di batch yang sama boleh beda tanggal.</p><p>Kalau batch hanya 1 hari, asesi yang kosong otomatis memakai tanggal batch.</p>',
+    tqx: '<p>Satu file bisa berisi asesi dari banyak batch. Pencocokan memakai NIP, nama asesi, tanggal kegiatan batch, lalu nama asesor.</p><p>Yang masuk <b>Perlu dicek</b> baru disimpan kalau Anda memilih batchnya.</p>',
+    lkp: '<p>Daftar ini dihitung ulang dari data terbaru setiap kali dibuka. Kelompok yang sudah beres tidak ditampilkan.</p><p>Lengkapi terutama sebelum menarik laporan MLP dan honor.</p>'
+  };
+  const qBtn = k => `<button type="button" class="qh" data-qh="${k}" aria-label="Penjelasan" aria-expanded="false">?</button>`;
+  let qOpen = null;
+  const qClose = () => { if (!qOpen) return; qOpen.tip.remove(); qOpen.btn.setAttribute('aria-expanded', 'false'); qOpen = null; };
+  const qShow = btn => {
+    const same = qOpen?.btn === btn; qClose(); if (same) return;
+    const tip = document.createElement('div'); tip.className = 'qTip'; tip.setAttribute('role', 'tooltip'); tip.innerHTML = QH[btn.dataset.qh] || '';
+    (btn.closest('dialog[open]') || document.body).append(tip);
+    const r = btn.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+    let x = Math.min(Math.max(8, r.left - 14), innerWidth - w - 8), y = r.bottom + 8; if (y + h > innerHeight - 8) y = Math.max(8, r.top - h - 8);
+    tip.style.left = x + 'px'; tip.style.top = y + 'px'; btn.setAttribute('aria-expanded', 'true'); qOpen = { btn, tip };
+  };
+  document.addEventListener('click', e => {
+    const b = e.target.closest?.('.qh'); if (b) { e.preventDefault(); e.stopPropagation(); qShow(b); return; }
+    if (qOpen && !e.target.closest?.('.qTip')) qClose();
+  }, true);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && qOpen) { e.preventDefault(); e.stopPropagation(); qClose(); } }, true);
+  addEventListener('scroll', qClose, true); addEventListener('resize', qClose);
+  // tempat "?" (ditambahkan lagi bila bagian itu digambar ulang)
+  const QAT = [
+    ['#meStW', 'st', el => el.firstChild],
+    ['label[for=dTgl]', 'tglas'],
+    ['#upTgBox .t', 'tgkeg'], ['#tgBox .t', 'tgkeg'],
+    ['.dsTr h3', 'tren'],
+    ['#rwA h4', 'rw', el => el.querySelector('.adm')],
+    ['#mlT', 'mlp'], ['#tqT', 'tq'], ['#tqxT', 'tqx'], ['#lkT', 'lkp']
+  ];
+  const qPlace = () => {
+    for (const [s, k, after] of QAT) document.querySelectorAll(s).forEach(el => {
+      if (el.querySelector(':scope>.qh')) return;
+      const ref = after ? after(el) : null;
+      const t = document.createElement('template'); t.innerHTML = qBtn(k); const q = t.content.firstChild;
+      if (ref && ref.parentNode === el) ref.after(q); else el.append(q);
+    });
+    document.querySelectorAll('#hSum .dsCard>h3').forEach(h => { if (/tindak lanjut/i.test(h.textContent) && !h.querySelector('.qh')) h.insertAdjacentHTML('beforeend', qBtn('tl')); });
+    const f = document.querySelector('#hSum .dsF #dsRs'); if (f && !f.parentNode.querySelector('.qh')) f.insertAdjacentHTML('afterend', qBtn('kpi'));
+  };
+  let qRaf = 0; new MutationObserver(() => { if (!qRaf) qRaf = requestAnimationFrame(() => { qRaf = 0; qPlace(); }); }).observe(document.body, { childList: true, subtree: true });
+  qPlace();
+  // label "Status asesor" adalah <label>: klik "?" jangan membuka pilihan
+  document.addEventListener('mousedown', e => { if (e.target.closest?.('label .qh')) e.preventDefault(); }, true);
+
+  /* ===== 6 · keluar otomatis setelah 8 jam tidak ada aktivitas ===== */
+  {
+    const IDLE = window.__IDLE_MS || 8 * 3600e3, WARN = Math.min(60e3, IDLE / 4), KEY = 'muk-aktivitas';
+    const on = () => !!(myUser && sheetCfg?.kode);
+    const get = () => { try { return +localStorage.getItem(KEY) || 0; } catch (e) { return 0; } };
+    let wTimer = 0, busy = false;
+    const touch = force => { const n = Date.now(); if (!force && n - get() < 15e3) return; try { localStorage.setItem(KEY, String(n)); } catch (e) {} };
+    ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(ev => addEventListener(ev, () => { if (!$('mIdle')?.open) touch(!on()); }, { capture: true, passive: true }));
+    document.body.insertAdjacentHTML('beforeend', `<dialog id="mIdle" aria-labelledby="idT"><div class="mb"><h3 id="idT">Masih di sini?</h3>
+      <p style="margin:0;color:var(--mute)">Tidak ada aktivitas selama 8 jam. Untuk menjaga data NIP dan honor tetap aman, Anda akan keluar otomatis dalam</p>
+      <div class="cd" id="idCd">60 detik</div>
+      <div class="mact"><button type="button" class="btn" id="idOut">Keluar sekarang</button><span class="sp"></span><button type="button" class="btn pri" id="idStay" autofocus>Tetap masuk</button></div></div></dialog>`);
+    const out = async () => {
+      if (busy) return; busy = true; clearInterval(wTimer); $('mIdle').open && $('mIdle').close();
+      try { await SheetDB.flush(); } catch (e) {}
+      if (SheetDB.pendingCount()) { busy = false; touch(true); toast('Belum bisa keluar otomatis: masih ada perubahan yang belum terkirim.'); return; }
+      try { leave(); } catch (e) {}
+      try { await SheetDB.act({ act: 'logout', token: sheetCfg.kode }); } catch (e) {}
+      try { sessionStorage.removeItem('cekdok-sheets-sesi'); sessionStorage.setItem('muk-idle-out', '1'); } catch (e) {}
+      location.reload();
+    };
+    const warn = () => {
+      if ($('mIdle').open) return;
+      document.querySelectorAll('dialog[open]').forEach(d => d !== $('mIdle') && d.close());
+      $('mIdle').showModal();
+      const tick = () => { const left = Math.max(0, Math.ceil((get() + IDLE - Date.now()) / 1000)); $('idCd').textContent = left + ' detik'; if (left <= 0) out(); else if (Date.now() - get() < IDLE - WARN) { clearInterval(wTimer); $('mIdle').close(); } };
+      tick(); clearInterval(wTimer); wTimer = setInterval(tick, 1000);
+    };
+    $('idStay').addEventListener('click', () => { clearInterval(wTimer); touch(true); $('mIdle').close(); });
+    $('idOut').addEventListener('click', () => { clearInterval(wTimer); $('mIdle').close(); keluar(); });
+    $('mIdle').addEventListener('cancel', e => { e.preventDefault(); $('idStay').click(); });
+    const check = () => { if (!on() || busy) return; let t = get(); if (!t) { touch(true); return; }
+      const idle = Date.now() - t; if (idle >= IDLE) out(); else if (idle >= IDLE - WARN) warn(); };
+    setInterval(check, Math.min(15e3, WARN / 4));
+    addEventListener('storage', e => { if (e.key === KEY && $('mIdle').open && Date.now() - get() < IDLE - WARN) { clearInterval(wTimer); $('mIdle').close(); } });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+    // saat halaman dibuka: kalau sesi lama sudah lewat 8 jam tanpa aktivitas, langsung keluar
+    const t0 = setInterval(() => { if (!on()) return; clearInterval(t0); const t = get(); if (t && Date.now() - t >= IDLE) out(); else touch(true); }, 300);
+    try { if (sessionStorage.getItem('muk-idle-out')) { sessionStorage.removeItem('muk-idle-out'); setTimeout(() => toast('Anda keluar otomatis karena tidak ada aktivitas selama 8 jam.'), 800); } } catch (e) {}
+  }
+
+  /* ===== menu Data master · Asesor (kedua halaman) ===== */
+  mGroups('popMa', [['Ubah data', ['maNew', 'maUp']], ['Unduh', ['maXl', 'maRk', 'maMlp']]]);
+  ($('maXl') || {}).textContent = 'Data asesor (Excel)';
+  ($('maRk') || {}).textContent = 'Rekap asesmen semua asesor';
+  ($('maMlp') || {}).textContent = 'Perolehan MLP & honor asesor';
+
+  if (PART_X === 'index') {
+    /* ===== 1 · perlu dilengkapi (khusus admin) ===== */
+    $('bBak').insertAdjacentHTML('beforebegin', '<button id="bLkp">Perlu dilengkapi</button>');
+    document.head.insertAdjacentHTML('beforeend', '<style>body:not(.r-admin) #bLkp{display:none!important}</style>');
+    mGroups('popMore', [['Batch ini', ['bSet', 'bRenum', 'bRenumU', 'bDrv']], ['Tanggal asesmen', ['bTglAs', 'bTglXl']], ['Aplikasi', ['bMaster', 'bLkp', 'bBak']]]);
+    ($('bTglXl') || {}).textContent = 'Isi tanggal asesmen dari Excel';
+    document.body.insertAdjacentHTML('beforeend', `<dialog id="mLkp" class="wide" aria-labelledby="lkT"><div class="mb">
+      <h3 id="lkT">Perlu dilengkapi</h3><p class="sub">Semua yang belum beres, dari Data master dan semua batch. Klik tombol untuk langsung memperbaiki.</p>
+      <div id="lkBody"></div><div class="mact"><span class="sp"></span><button type="button" class="btn" data-close>Tutup</button></div></div></dialog>
+      <dialog id="mLkC" aria-labelledby="lkCT"><div class="mb"><h3 id="lkCT">Menyalakan cadangan otomatis</h3>
+      <p style="margin:0;color:var(--mute)">Setiap malam sekitar pukul 02.00 WIB, spreadsheet database disalin ke folder Drive <b>Cadangan Materi Uji Kompetensi</b> milik akun pemilik spreadsheet. 30 salinan terakhir disimpan, yang lebih lama masuk Sampah Drive.</p>
+      <ol><li>Buka spreadsheet database → <b>Ekstensi</b> → <b>Apps Script</b>.</li><li>Ganti seluruh isi <code>Code.gs</code> dengan versi 20 (isi lagi kode akses tim Anda di baris <code>KODE_AKSES</code>), lalu <b>Simpan</b>.</li>
+      <li>Di daftar fungsi di bagian atas, pilih <code>nyalakanCadanganHarian</code> → klik <b>Jalankan</b> → izinkan akses. Cadangan pertama langsung dibuat.</li>
+      <li><b>Terapkan</b> → <b>Kelola deployment</b> → ikon pensil → Versi: <b>Versi baru</b> → <b>Terapkan</b>.</li></ol>
+      <div class="mact"><span class="sp"></span><button type="button" class="btn pri" data-close>Mengerti</button></div></div></dialog>`);
+    const regN = () => { const s = new Set(asList.map(UP)); for (const k of Object.keys(asNip)) s.add(UP(k)); for (const k of Object.keys(asMet)) s.add(UP(k)); s.delete(''); return s; };
+    const NNx = s => UP(s).replace(/[^A-Z0-9 ]+/g, ' ').replace(/\b(MUH|MOH|MOCH|MOHD|MHD|MUHAMAD|MOHAMAD|MOHAMMAD|MUCHAMMAD|M)\b/g, 'MUHAMMAD').replace(/\s+/g, ' ').trim();
+    const lev = (a, b) => { if (Math.abs(a.length - b.length) > 2) return 9; let p = [...Array(b.length + 1).keys()];
+      for (let i = 1; i <= a.length; i++) { const c = [i]; for (let j = 1; j <= b.length; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; } return p[b.length]; };
+    const wEq = (x, y) => x === y || (x.length === 1 && y[0] === x) || (y.length === 1 && x[0] === y) || (Math.min(x.length, y.length) >= 4 && lev(x, y) <= (Math.min(x.length, y.length) >= 7 ? 2 : 1));
+    const mirip = (n, reg) => { const a = NNx(n), at = a.split(' '); let best = '', bs = 0;
+      for (const r of reg) { const b = NNx(r); if (b === a) return r; const bt = b.split(' '), used = new Set(); let m = 0;
+        for (const w of at) { const k = bt.findIndex((v, i) => !used.has(i) && wEq(w, v)); if (k >= 0) { used.add(k); m++; } }
+        const sc = m / Math.max(at.length, bt.length), sub = m === Math.min(at.length, bt.length) && m >= 2;
+        if ((sc >= .67 || sub) && sc > bs) { bs = sc; best = r; } }
+      return best; };
+    let cad = null, cadAt = 0;
+    const cadLoad = async () => { if (Date.now() - cadAt < 5 * 60e3 && cad) return cad; try { const j = await SheetDB.act({ act: 'cadInfo', token: sheetCfg.kode }); cad = j && j.ok ? j : { ok: false, err: j?.error }; } catch (e) { cad = null; } cadAt = Date.now(); return cad; };
+    const tStr = ms => new Date(ms).toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    const collect = () => {
+      const reg = regN(), G = [];
+      // data asesor (sama dengan saringan "Belum lengkap" di Data master)
+      const names = [...maNames()].filter(n => !asOff[n]).sort((a, b) => a.localeCompare(b, 'id'));
+      const noSt = names.filter(n => !AS_ST[asSt[n]]), noNip = names.filter(n => !asNip[n] || !asMet[n]), bad = names.filter(maBad);
+      const unk = new Map(); for (const a of A.values()) { const r = String(a.asesor || '').trim(); if (!r || reg.has(UP(r))) continue; const o = unk.get(UP(r)) || unk.set(UP(r), { raw: r, n: 0 }).get(UP(r)); o.n++; }
+      const typo = [...unk.entries()].map(([k, o]) => ({ ...o, m: mirip(k, reg) })).filter(o => o.m).sort((a, b) => b.n - a.n);
+      const lst = xs => xs.slice(0, 3).join(', ') + (xs.length > 3 ? ` +${xs.length - 3}` : '');
+      const asI = [];
+      if (noSt.length) asI.push({ x: `<b>${noSt.length} asesor</b> belum dipilih statusnya (UG/OG/Pensiun)`, s: 'Dipakai untuk laporan MLP dan honor · ' + lst(noSt), b: 'Buka Data master', go: 'ma' });
+      if (noNip.length) asI.push({ x: `<b>${noNip.length} asesor</b> belum ada NIP atau MET`, s: lst(noNip), b: 'Buka Data master', go: 'ma' });
+      for (const o of typo) asI.push({ x: `Nama asesor <b>"${esc(o.raw)}"</b> (${o.n} asesi) mirip <b>"${esc(o.m)}"</b> di Data master`, s: 'Mungkin salah ketik. Kalau benar, jumlah asesi asesor itu jadi kurang di laporan', b: 'Lihat asesi', go: 'as:' + o.raw });
+      const nAsr = bad.length + typo.filter(o => !bad.includes(UP(o.raw))).length;
+      if (asI.length) G.push({ ic: '👤', t: 'Data asesor', n: nAsr, it: asI });
+      // tanggal
+      const bs = [...B.entries()].sort((a, b) => bl(a[1]).localeCompare(bl(b[1]), 'id', { numeric: true }));
+      const noD = bs.filter(([, b]) => !b.tglMulai), tgI = [];
+      for (const [id, b] of noD) { const n = [...A.values()].filter(a => a.b === id).length; tgI.push({ x: `<b>${esc(bl(b))}</b> belum ada tanggal kegiatan`, s: [bYear(b), n + ' asesi', b.arsip ? 'Selesai' : ''].filter(Boolean).join(' · '), b: 'Isi tanggal', go: 'tg:' + id }); }
+      if (tgI.length) G.push({ ic: '📅', t: 'Tanggal kegiatan batch', n: noD.length, it: tgI.splice(0) });
+      let nAs = 0;
+      for (const [id, b] of bs) { if (!b.tglMulai) continue; const xs = [...A.values()].filter(a => a.b === id && !(a.tglAs || (!b.tglSampai || b.tglSampai === b.tglMulai ? b.tglMulai : '')));
+        if (!xs.length) continue; nAs += xs.length; tgI.push({ x: `<b>${esc(bl(b))}</b>: ${xs.length} asesi belum ada tanggal asesmen`, s: 'Batch ' + fmtTglX(b.tglMulai, b.tglSampai), b: 'Atur tanggal', go: 'tq:' + id }); }
+      if (tgI.length) G.push({ ic: '🗓️', t: 'Tanggal asesmen asesi', n: nAs, it: tgI, more: { t: 'Isi banyak sekaligus: Isi tanggal asesmen dari Excel ›', go: 'tqx' } });
+      // NIP asesi
+      const nipI = []; let nN = 0;
+      for (const [id, b] of bs) { const n = [...A.values()].filter(a => a.b === id && !String(a.nip || '').trim()).length; if (!n) continue; nN += n; nipI.push({ x: `<b>${esc(bl(b))}</b>: ${n} asesi belum ada NIP`, s: [bYear(b), b.arsip ? 'Selesai' : ''].filter(Boolean).join(' · '), b: 'Buka batch', go: 'b:' + id }); }
+      if (nipI.length) G.push({ ic: '🪪', t: 'NIP asesi', n: nN, it: nipI });
+      // cadangan otomatis
+      if (cad !== null) { const c = cad || {}, ci = [];
+        if (!c.ok || !c.aktif) ci.push({ x: '<b>Cadangan otomatis harian</b> belum dinyalakan', s: c.ok ? 'Perlu dijalankan sekali dari editor Apps Script' : 'Perlu Code.gs versi 20, lalu dijalankan sekali dari editor Apps Script', b: 'Cara menyalakan', go: 'cad' });
+        else if (c.gagal) ci.push({ x: '<b>Cadangan terakhir gagal</b>', s: c.gagal.slice(0, 160), b: 'Cara menyalakan', go: 'cad' });
+        else if (!c.terakhir || Date.now() - c.terakhir > 2.2 * 864e5) ci.push({ x: '<b>Cadangan otomatis</b> tidak berjalan sejak ' + (c.terakhir ? tStr(c.terakhir) : 'dinyalakan'), s: 'Coba jalankan lagi nyalakanCadanganHarian dari editor Apps Script', b: 'Cara menyalakan', go: 'cad' });
+        if (ci.length) G.push({ ic: '💾', t: 'Cadangan', n: ci.length, it: ci });
+      }
+      return { G, c: { as: nAsr, bt: noD.length, ta: nAs, nip: nN, cad: G.some(g => g.t === 'Cadangan') } };
+    };
+    const BLx = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    const fmtTglX = (a, b) => { const f = s => { const [y, m, d] = s.split('-'); return +d + ' ' + BLx[+m - 1] + ' ' + y; }; return a ? (b && b !== a ? f(a) + ' – ' + f(b) : f(a)) : ''; };
+    const MAXI = 6, lkOpenG = new Set();
+    const lkDraw = () => {
+      const { G } = collect();
+      $('lkBody').innerHTML = G.length ? G.map((g, gi) => { const all = lkOpenG.has(gi), its = all ? g.it : g.it.slice(0, MAXI);
+        return `<div class="lkG"><div class="h"><span class="ic" aria-hidden="true">${g.ic}</span>${g.t}<span class="n">${g.n}</span></div>${its.map(i => `<div class="lkI"><span class="x">${i.x}${i.s ? `<small>${esc(i.s)}</small>` : ''}</span><button type="button" class="btn" data-lk="${esc(i.go)}">${i.b}</button></div>`).join('')}
+          ${g.it.length > MAXI ? `<button type="button" class="lkM" data-lkall="${gi}">${all ? 'Tampilkan lebih sedikit' : `Lihat semua (${g.it.length})`}</button>` : ''}${g.more ? `<button type="button" class="lkM" data-lk="${g.more.go}">${g.more.t}</button>` : ''}</div>`; }).join('')
+        : '<div class="lkOk">✓ Semua sudah lengkap. Tidak ada yang perlu dilengkapi.</div>';
+    };
+    const lkOpen = async () => { closeMenus?.(); if (!isAdmin()) { toast(ADMIN_MSG); return; } lkOpenG.clear(); lkDraw(); $('mLkp').showModal(); const c0 = cad; await cadLoad(); if ($('mLkp').open && c0 !== cad) lkDraw(); };
+    $('bLkp').addEventListener('click', lkOpen);
+    $('mLkp').addEventListener('click', e => {
+      const m = e.target.closest('[data-lkall]'); if (m) { const i = +m.dataset.lkall; lkOpenG.has(i) ? lkOpenG.delete(i) : lkOpenG.add(i); lkDraw(); return; }
+      const b = e.target.closest('[data-lk]'); if (!b) return; const go = b.dataset.lk, [k, ...r] = go.split(':'), id = r.join(':');
+      if (k === 'cad') { $('mLkC').showModal(); return; }
+      $('mLkp').close();
+      if (k === 'ma') { $('bMaster').click(); setTimeout(() => { maTab('as'); $('maSt')?.querySelector('[data-f=w]')?.click(); }, 50); return; }
+      if (k === 'as') { const cnt = new Map(); for (const a of A.values()) if (String(a.asesor || '').trim() === id) cnt.set(a.b, (cnt.get(a.b) || 0) + 1); pickBatch(cnt, 'Asesor ' + id, bid => openFiltered(bid, { as: id })); return; }
+      if (k === 'tg') { openBatch(id); setTimeout(() => { $('bSet').click(); setTimeout(() => $('tgA')?.focus(), 80); }, 30); return; }
+      if (k === 'tq') { openBatch(id); setTimeout(() => $('bTglAs').click(), 30); return; }
+      if (k === 'tqx') { if (!homeV) goHome(); setTimeout(() => $('bTglXl').click(), 30); return; }
+      if (k === 'b') { openBatch(id); return; }
+    });
+    // pengingat di Home
+    const DKEY = 'muk-lkp-tutup';
+    const _rs = renderSum; renderSum = function () {
+      const r = _rs.apply(this, arguments);
+      if (!isAdmin() || !B.size) return r;
+      const { c } = collect(), parts = [];
+      if (c.as) parts.push(`<b>${c.as}</b> asesor`); if (c.bt) parts.push(`<b>${c.bt}</b> batch tanpa tanggal kegiatan`); if (c.ta) parts.push(`<b>${c.ta}</b> asesi tanpa tanggal asesmen`); if (c.nip) parts.push(`<b>${c.nip}</b> asesi tanpa NIP`); if (c.cad) parts.push('cadangan otomatis');
+      if (!parts.length) return r;
+      const sig = JSON.stringify(c); let tut = ''; try { tut = sessionStorage.getItem(DKEY) || ''; } catch (e) {}
+      if (tut === sig) return r;
+      $('hSum').insertAdjacentHTML('afterbegin', `<div class="lkB" id="lkB" role="status">⚠<span class="t">Perlu dilengkapi: ${parts.join(' · ')}.</span><button type="button" class="btn" id="lkBGo">Lihat</button><button type="button" class="x" id="lkBX" aria-label="Sembunyikan sampai ada perubahan" title="Sembunyikan sampai ada perubahan">×</button></div>`);
+      $('lkBGo').onclick = lkOpen; $('lkBX').onclick = () => { try { sessionStorage.setItem(DKEY, sig); } catch (e) {} $('lkB').remove(); };
+      return r;
+    };
+    // status cadangan dimuat sekali setelah login admin, supaya pengingatnya ikut muncul
+    const tc = setInterval(async () => { if (!myUser || !myRole) return; clearInterval(tc); if (!isAdmin()) return; await cadLoad(); if (homeV && document.body.classList.contains('hsum')) renderSum(); }, 500);
+  }
+}
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input:not([data-live]),select:not([data-live]),textarea:not([data-live])').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>

@@ -337,5 +337,25 @@ addEventListener('beforeunload',v=>{if(tunggu){v.preventDefault();v.returnValue=
 let hr=kini();setInterval(()=>{if(hr!=kini()){hr=kini();gambar()}},60000);
 }
 </script>
+<dialog id="dIdle" aria-labelledby="hIdle"><h2 id="hIdle" style="margin:0 0 8px">Masih di sini?</h2>
+<p style="margin:0">Tidak ada aktivitas selama 8 jam. Untuk menjaga data tetap aman, Anda akan keluar otomatis dalam</p>
+<p id="idCd" style="font-size:34px;font-weight:800;margin:8px 0 14px">60 detik</p>
+<div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap"><button type="button" id="idOut">Keluar sekarang</button><button type="button" class="go" id="idStay" autofocus style="background:var(--fill)">Tetap masuk</button></div></dialog>
+<script>(()=>{ // keluar otomatis setelah 8 jam tidak ada aktivitas (sama dengan halaman utama)
+const IDLE=window.__IDLE_MS||8*3600e3,WARN=Math.min(60e3,IDLE/4),KEY='muk-aktivitas',$i=id=>document.getElementById(id),D=$i('dIdle');let wT=0,busy=false;
+const on=()=>{try{return !!JSON.parse(sessionStorage.getItem('cekdok-sheets-sesi')||'{}').t}catch(e){return false}};
+const get=()=>{try{return +localStorage.getItem(KEY)||0}catch(e){return 0}};
+const touch=f=>{const n=Date.now();if(!f&&n-get()<15e3)return;try{localStorage.setItem(KEY,String(n))}catch(e){}};
+['pointerdown','keydown','wheel','touchstart'].forEach(ev=>addEventListener(ev,()=>{if(!D.open)touch()},{capture:true,passive:true}));
+const out=()=>{if(busy)return;busy=true;clearInterval(wT);if(D.open)D.close();try{sessionStorage.setItem('muk-idle-out','1')}catch(e){}$i('bKeluar').onclick()};
+const warn=()=>{if(D.open)return;document.querySelectorAll('dialog[open]').forEach(d=>d!==D&&d.close());D.showModal();
+  const tick=()=>{const l=Math.max(0,Math.ceil((get()+IDLE-Date.now())/1000));$i('idCd').textContent=l+' detik';if(l<=0)out();else if(Date.now()-get()<IDLE-WARN){clearInterval(wT);D.close()}};tick();clearInterval(wT);wT=setInterval(tick,1000)};
+$i('idStay').onclick=()=>{clearInterval(wT);touch(true);D.close()};$i('idOut').onclick=()=>{clearInterval(wT);D.close();$i('bKeluar').onclick()};
+D.addEventListener('cancel',e=>{e.preventDefault();$i('idStay').click()});
+const check=()=>{if(!on()||busy)return;const t=get();if(!t){touch(true);return}const i=Date.now()-t;if(i>=IDLE)out();else if(i>=IDLE-WARN)warn()};
+setInterval(check,Math.min(15e3,WARN/4));document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
+addEventListener('storage',e=>{if(e.key===KEY&&D.open&&Date.now()-get()<IDLE-WARN){clearInterval(wT);D.close()}});
+if(on()){const t=get();if(t&&Date.now()-t>=IDLE)out();else touch(true)}
+})();</script>
 </body>
 </html>
